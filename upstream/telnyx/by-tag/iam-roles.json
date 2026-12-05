@@ -1,0 +1,1107 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "IamPaginationMeta": {
+        "properties": {
+          "page_number": {
+            "description": "The page returned, counting from 1.",
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "The number of results per page.",
+            "type": "integer"
+          },
+          "total_pages": {
+            "description": "The number of pages.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The number of results across all pages.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page_number",
+          "page_size",
+          "total_pages",
+          "total_results"
+        ],
+        "type": "object"
+      },
+      "IamRole": {
+        "properties": {
+          "created_at": {
+            "description": "When the role was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "description": {
+            "description": "What the role is for.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The role's ID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "description": "The role's name, unique in the organization without regard to case.",
+            "type": "string"
+          },
+          "organization_id": {
+            "description": "The organization the role belongs to.",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "iam_role"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "When the role was last changed.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "name",
+          "description",
+          "record_type",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "IamRoleCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "description": "What the role is for.",
+            "maxLength": 255,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The role's name, unique in the organization without regard to case.",
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      },
+      "IamRoleResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IamRole"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamRoleUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "description": "The role's new description.",
+            "maxLength": 255,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "The role's new name, unique in the organization without regard to case.",
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "IamRolesListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IamRole"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IamPaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/roles": {
+      "get": {
+        "description": "Lists the organization's roles, newest first.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.read`. Other users and service account tokens get `403`.",
+        "operationId": "ListIamRoles",
+        "parameters": [
+          {
+            "description": "The page to return, counting from 1.",
+            "in": "query",
+            "name": "page[number]",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The number of results per page.",
+            "in": "query",
+            "name": "page[size]",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 250,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "created_at": "2026-11-24T10:15:30.123456Z",
+                      "description": "Searches, orders and assigns test numbers",
+                      "id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                      "name": "test-number-provisioner",
+                      "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                      "record_type": "iam_role",
+                      "updated_at": "2026-11-24T10:15:30.123456Z"
+                    },
+                    {
+                      "created_at": "2026-11-22T16:03:11.482019Z",
+                      "description": null,
+                      "id": "3741a8a1-5c2e-4b9d-a7f0-6e1c8d2b4f95",
+                      "name": "billing-reader",
+                      "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                      "record_type": "iam_role",
+                      "updated_at": "2026-11-22T16:03:11.482019Z"
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 25,
+                    "total_pages": 1,
+                    "total_results": 2
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRolesListResponse"
+                }
+              }
+            },
+            "description": "One page of roles."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.read`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10033",
+                      "detail": "The 'size' parameter must be less than or equal to 250.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10033"
+                      },
+                      "source": {
+                        "pointer": "/page/size",
+                        "value": 500
+                      },
+                      "title": "Value outside of range"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "Invalid paging or filter parameters."
+          }
+        },
+        "summary": "List IAM roles",
+        "tags": [
+          "IAM Roles"
+        ]
+      },
+      "post": {
+        "description": "Creates a role with a name and an optional description. The name must be unique in the organization, without regard to case. A new role allows nothing until it has a statement. Add statements with `POST /v2/iam/roles/{role_id}/statements`, and give the role to users and service accounts with `POST /v2/iam/grants`.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.create`. Other users and service account tokens get `403`.",
+        "operationId": "CreateIamRole",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "role": {
+                  "summary": "A role for provisioning test numbers",
+                  "value": {
+                    "description": "Searches, orders and assigns test numbers",
+                    "name": "test-number-provisioner"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamRoleCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "created_at": "2026-11-24T10:15:30.123456Z",
+                    "description": "Searches, orders and assigns test numbers",
+                    "id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                    "name": "test-number-provisioner",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_role",
+                    "updated_at": "2026-11-24T10:15:30.123456Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleResponse"
+                }
+              }
+            },
+            "description": "The new role."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.create",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.create`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "duplicate_name": {
+                    "summary": "Another role of the organization has this name",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10012",
+                          "detail": "This role name has already been taken.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10012"
+                          },
+                          "source": {
+                            "pointer": "/name"
+                          },
+                          "title": "Duplicate resource"
+                        }
+                      ]
+                    }
+                  },
+                  "missing_name": {
+                    "summary": "The name is missing",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10004",
+                          "detail": "A required parameter was missing.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10004"
+                          },
+                          "source": {
+                            "pointer": "/name"
+                          },
+                          "title": "Missing required parameter"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The name is missing, too long, or already taken."
+          }
+        },
+        "summary": "Create an IAM role",
+        "tags": [
+          "IAM Roles"
+        ]
+      }
+    },
+    "/iam/roles/{id}": {
+      "delete": {
+        "description": "Deletes a role and its statements. A role that is still granted to a user or a service account cannot be deleted and answers `409`, so revoke its grants first.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.delete`. Other users and service account tokens get `403`.",
+        "operationId": "DeleteIamRole",
+        "parameters": [
+          {
+            "description": "The role's ID.",
+            "example": "2f9c4e71-6a05-4d38-9b1e-c4a7f2d8e530",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "created_at": "2026-11-21T08:44:19.307115Z",
+                    "description": "Reads port-out requests",
+                    "id": "2f9c4e71-6a05-4d38-9b1e-c4a7f2d8e530",
+                    "name": "port-out-reviewer",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_role",
+                    "updated_at": "2026-11-21T08:44:19.307115Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleResponse"
+                }
+              }
+            },
+            "description": "The deleted role."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.delete",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.delete`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/roles/:id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no role with this ID."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10021",
+                      "detail": "The role is granted to one or more principals. Revoke its grants first.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10021"
+                      },
+                      "source": {
+                        "pointer": "/id"
+                      },
+                      "title": "Resource in use"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The role is still granted."
+          }
+        },
+        "summary": "Delete an IAM role",
+        "tags": [
+          "IAM Roles"
+        ]
+      },
+      "get": {
+        "description": "Returns one of the organization's roles. A role of another organization answers `404`.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.read`. Other users and service account tokens get `403`.",
+        "operationId": "GetIamRole",
+        "parameters": [
+          {
+            "description": "The role's ID.",
+            "example": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "created_at": "2026-11-24T10:15:30.123456Z",
+                    "description": "Searches, orders and assigns test numbers",
+                    "id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                    "name": "test-number-provisioner",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_role",
+                    "updated_at": "2026-11-24T10:15:30.123456Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleResponse"
+                }
+              }
+            },
+            "description": "The role."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.read`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/roles/:id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no role with this ID."
+          }
+        },
+        "summary": "Get an IAM role",
+        "tags": [
+          "IAM Roles"
+        ]
+      },
+      "patch": {
+        "description": "Changes a role's name, its description, or both. A field left out keeps its value. What a role allows is changed through its statements.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.update`. Other users and service account tokens get `403`.",
+        "operationId": "UpdateIamRole",
+        "parameters": [
+          {
+            "description": "The role's ID.",
+            "example": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "description": {
+                  "summary": "A new description",
+                  "value": {
+                    "description": "Searches, orders, updates and assigns test numbers"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamRoleUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "created_at": "2026-11-24T10:15:30.123456Z",
+                    "description": "Searches, orders, updates and assigns test numbers",
+                    "id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                    "name": "test-number-provisioner",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_role",
+                    "updated_at": "2026-11-25T08:41:07.000000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleResponse"
+                }
+              }
+            },
+            "description": "The updated role."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.update`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/roles/:id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no role with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10012",
+                      "detail": "This role name has already been taken.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10012"
+                      },
+                      "source": {
+                        "pointer": "/name"
+                      },
+                      "title": "Duplicate resource"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The name is too long or already taken."
+          }
+        },
+        "summary": "Update an IAM role",
+        "tags": [
+          "IAM Roles"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

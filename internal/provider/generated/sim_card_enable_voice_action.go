@@ -12,7 +12,7 @@ func SimCardEnableVoiceAction() *engine.Action {
 		Description: "Enables voice on a SIM card, optionally with a connection for its calls.",
 		Op:          &engine.Op{Method: "POST", Path: "/sim_cards/{id}/actions/enable_voice", Envelope: false},
 		Attrs: []*engine.Attr{
-			{Name: "connection_id", JSON: "connection_id", Kind: engine.KindString, Optional: true, InCreate: true, Description: "The identifier of the Mobile Voice Connection to associate with this SIM card. The connection must be owned by the same user and of type <code>mobile_voice</code>. If omitted, voice is enabled without a connection association."},
+			{Name: "connection_id", JSON: "connection_id", Kind: engine.KindString, Optional: true, InCreate: true, Description: "The identifier of the Mobile Voice Connection to associate with this SIM card. The connection must be owned by the same user and of type <code>mobile_voice</code>. If omitted, a default Mobile Voice Connection is created and assigned automatically."},
 			{Name: "sim_card_id", Kind: engine.KindString, Required: true, Local: true, PathParams: []string{"id"}, Description: "The sim card id."},
 		},
 	}

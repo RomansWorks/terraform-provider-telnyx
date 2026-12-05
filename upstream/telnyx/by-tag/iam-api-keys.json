@@ -1,0 +1,992 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamApiKey": {
+        "properties": {
+          "created_at": {
+            "description": "When the key was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "expires_at": {
+            "description": "When the key expires. `null` for a key that never expires.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The API key's ID, starting with `KEY`. It is the part of the key before the `_`.",
+            "type": "string"
+          },
+          "last_used_at": {
+            "description": "When the key last authenticated a request. `null` until it is used.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "organization_id": {
+            "description": "The organization the key belongs to.",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "api_key"
+            ],
+            "type": "string"
+          },
+          "status": {
+            "description": "The key's status.",
+            "enum": [
+              "active",
+              "inactive",
+              "expired",
+              "deleted"
+            ],
+            "type": "string"
+          },
+          "tags": {
+            "description": "Labels the key's user set on it.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "updated_at": {
+            "description": "When the key was last changed.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "The user the key belongs to.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "user_id",
+          "organization_id",
+          "status",
+          "tags",
+          "record_type",
+          "expires_at",
+          "created_at",
+          "updated_at",
+          "last_used_at"
+        ],
+        "type": "object"
+      },
+      "IamApiKeyResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IamApiKey"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamApiKeysListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IamApiKey"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IamPaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "IamPaginationMeta": {
+        "properties": {
+          "page_number": {
+            "description": "The page returned, counting from 1.",
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "The number of results per page.",
+            "type": "integer"
+          },
+          "total_pages": {
+            "description": "The number of pages.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The number of results across all pages.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page_number",
+          "page_size",
+          "total_pages",
+          "total_results"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/api_keys": {
+      "get": {
+        "description": "Lists the API keys of every user of the organization, the owner's included, newest first, with each key's user, status, and when it was last used. Deleted keys and the keys of blocked users are not listed. API keys are created in Mission Control Portal or at `POST /v2/api_keys`, and a key's value is never returned here.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.read`. Other users and service account tokens get `403`.",
+        "operationId": "ListIamApiKeys",
+        "parameters": [
+          {
+            "description": "Keeps the keys with these statuses. One value, or several separated by commas.",
+            "example": [
+              "active"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[status]",
+            "required": false,
+            "schema": {
+              "items": {
+                "enum": [
+                  "active",
+                  "inactive"
+                ],
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Leaves out the keys with this status.",
+            "example": "inactive",
+            "in": "query",
+            "name": "filter[status][ne]",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "inactive"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keeps the keys of this user.",
+            "example": "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13",
+            "in": "query",
+            "name": "filter[user_id]",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page to return, counting from 1.",
+            "in": "query",
+            "name": "page[number]",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The number of results per page.",
+            "in": "query",
+            "name": "page[size]",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 250,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "created_at": "2026-11-18T09:30:00.000000Z",
+                      "expires_at": null,
+                      "id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                      "last_used_at": "2026-11-25T08:41:07.000000Z",
+                      "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                      "record_type": "api_key",
+                      "status": "active",
+                      "tags": [
+                        "provisioning"
+                      ],
+                      "updated_at": "2026-11-18T09:30:00.000000Z",
+                      "user_id": "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13"
+                    },
+                    {
+                      "created_at": "2026-10-02T13:12:44.000000Z",
+                      "expires_at": "2027-01-31T00:00:00.000000Z",
+                      "id": "KEY019A4B1D3C6E8F0A2B4C6D8E0F1A3B5C",
+                      "last_used_at": "2026-11-19T22:10:51.000000Z",
+                      "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                      "record_type": "api_key",
+                      "status": "inactive",
+                      "tags": [],
+                      "updated_at": "2026-11-20T17:45:03.000000Z",
+                      "user_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64"
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 25,
+                    "total_pages": 1,
+                    "total_results": 2
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeysListResponse"
+                }
+              }
+            },
+            "description": "One page of API keys."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.read`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10033",
+                      "detail": "The 'size' parameter must be less than or equal to 250.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10033"
+                      },
+                      "source": {
+                        "pointer": "/page/size",
+                        "value": 500
+                      },
+                      "title": "Value outside of range"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "Invalid paging or filter parameters."
+          }
+        },
+        "summary": "List organization API keys",
+        "tags": [
+          "IAM API Keys"
+        ]
+      }
+    },
+    "/iam/api_keys/{id}": {
+      "delete": {
+        "description": "Deletes an API key of any user of the organization, which revokes it for good. The response shows the key as it was just before the deletion.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.delete`. Other users and service account tokens get `403`.",
+        "operationId": "DeleteIamApiKey",
+        "parameters": [
+          {
+            "description": "The API key's ID, starting with `KEY`.",
+            "example": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "created_at": "2026-11-18T09:30:00.000000Z",
+                    "expires_at": null,
+                    "id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                    "last_used_at": "2026-11-25T08:41:07.000000Z",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "api_key",
+                    "status": "active",
+                    "tags": [
+                      "provisioning"
+                    ],
+                    "updated_at": "2026-11-18T09:30:00.000000Z",
+                    "user_id": "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeyResponse"
+                }
+              }
+            },
+            "description": "The key, as it was before the deletion."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.delete",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.delete`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/organization_api_keys/:id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no API key with this ID."
+          }
+        },
+        "summary": "Delete an API key",
+        "tags": [
+          "IAM API Keys"
+        ]
+      }
+    },
+    "/iam/api_keys/{id}/actions/activate": {
+      "post": {
+        "description": "Sets an API key of any user of the organization to `active`, so it authenticates again. An expired key cannot be activated and answers `422`.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.activate`. Other users and service account tokens get `403`.",
+        "operationId": "ActivateIamApiKey",
+        "parameters": [
+          {
+            "description": "The API key's ID, starting with `KEY`.",
+            "example": "KEY019A4B1D3C6E8F0A2B4C6D8E0F1A3B5C",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "created_at": "2026-10-02T13:12:44.000000Z",
+                    "expires_at": "2027-01-31T00:00:00.000000Z",
+                    "id": "KEY019A4B1D3C6E8F0A2B4C6D8E0F1A3B5C",
+                    "last_used_at": "2026-11-19T22:10:51.000000Z",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "api_key",
+                    "status": "active",
+                    "tags": [],
+                    "updated_at": "2026-11-26T09:00:12.000000Z",
+                    "user_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeyResponse"
+                }
+              }
+            },
+            "description": "The activated key."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.activate",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.activate`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/organization_api_keys/:id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no API key with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10027",
+                      "detail": "The requested API key is expired. It cannot be activated.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                      },
+                      "source": {
+                        "pointer": "/organization_api_keys/:id"
+                      },
+                      "title": "Unprocessable Entity"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The key has expired."
+          }
+        },
+        "summary": "Activate an API key",
+        "tags": [
+          "IAM API Keys"
+        ]
+      }
+    },
+    "/iam/api_keys/{id}/actions/deactivate": {
+      "post": {
+        "description": "Sets an API key of any user of the organization to `inactive`, so it stops authenticating until it is activated again. An expired key answers `422`.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.deactivate`. Other users and service account tokens get `403`.",
+        "operationId": "DeactivateIamApiKey",
+        "parameters": [
+          {
+            "description": "The API key's ID, starting with `KEY`.",
+            "example": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "created_at": "2026-11-18T09:30:00.000000Z",
+                    "expires_at": null,
+                    "id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                    "last_used_at": "2026-11-25T08:41:07.000000Z",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "api_key",
+                    "status": "inactive",
+                    "tags": [
+                      "provisioning"
+                    ],
+                    "updated_at": "2026-11-26T09:00:12.000000Z",
+                    "user_id": "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeyResponse"
+                }
+              }
+            },
+            "description": "The deactivated key."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.deactivate",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.deactivate`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/organization_api_keys/:id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no API key with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10027",
+                      "detail": "The requested API key is expired. It cannot be deactivated.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                      },
+                      "source": {
+                        "pointer": "/organization_api_keys/:id"
+                      },
+                      "title": "Unprocessable Entity"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The key has expired."
+          }
+        },
+        "summary": "Deactivate an API key",
+        "tags": [
+          "IAM API Keys"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

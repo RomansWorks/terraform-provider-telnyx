@@ -759,7 +759,7 @@
         "type": "string"
       },
       "AvatarSettings": {
-        "description": "**Beta:** Saved Telnyx avatar configuration returned for this assistant.",
+        "description": "Saved Telnyx avatar configuration returned for this assistant.",
         "discriminator": {
           "mapping": {
             "telnyx": "#/components/schemas/TelnyxAvatarSettings"
@@ -774,7 +774,7 @@
         "title": "AvatarSettings"
       },
       "AvatarSettingsRequest": {
-        "description": "**Beta:** Telnyx avatar configuration accepted when creating or updating an assistant. Set `provider` to `telnyx`.",
+        "description": "Telnyx avatar configuration accepted when creating or updating an assistant. Set `provider` to `telnyx`.",
         "discriminator": {
           "mapping": {
             "telnyx": "#/components/schemas/TelnyxAvatarSettings"
@@ -1342,6 +1342,42 @@
         "type": "object"
       },
       "CreateAssistantRequest": {
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "transcription": {
+                  "properties": {
+                    "model": {
+                      "pattern": "^(?!(?:custom|deepgram|deepgram[-_]flux|azure|telnyx|google|xai|assemblyai|speechmatics|soniox|parakeet|nvidia|omi[-_]health|humain|reson8|cohere|openai|distil[-_]whisper|flux|flux[-_]multi|nova[-_]2|nova[-_]3|nova[-_]3[-_]medical|a|b)(?:/|$))[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_.-]{0,31})?$",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "model"
+                  ]
+                }
+              },
+              "required": [
+                "transcription"
+              ]
+            },
+            "then": {
+              "properties": {
+                "transcription": {
+                  "properties": {
+                    "api_key_ref": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "api_key_ref"
+                  ]
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "a2a_agents": {
             "default": [],
@@ -1360,7 +1396,7 @@
                 "type": "null"
               }
             ],
-            "description": "**Beta:** Optional avatar configuration for supported realtime browser conversations. Omit or set to `null` to create the assistant without an avatar."
+            "description": "Optional avatar configuration for supported realtime browser conversations. Omit or set to `null` to create the assistant without an avatar."
           },
           "conversation_flow": {
             "$ref": "#/components/schemas/ConversationFlowReq"
@@ -1784,7 +1820,7 @@
         "type": "object"
       },
       "DelegationSettings": {
-        "description": "Splits the conversation between a frontend model that talks to the caller and a backend model that does the work. On the GPT-Live route the frontend model cannot call tools at all — when it needs something done it raises a delegation and waits. On the chat completion route the frontend keeps a single `delegate` tool that returns immediately, so the conversation carries on while the backend works. Either way the backend's answer is spoken as commentary or kept as silent context, depending on `speak_results`. Beta feature.",
+        "description": "Splits the conversation between a frontend model that talks to the caller and a backend model that does the work. On the GPT-Live route the frontend model cannot call tools at all — when it needs something done it raises a delegation and waits. On the chat completion route the frontend keeps a single `delegate` tool that returns immediately, so the conversation carries on while the backend works. Either way the backend's answer is spoken as commentary or kept as silent context, depending on `speak_results`.",
         "properties": {
           "enabled": {
             "default": true,
@@ -2080,7 +2116,7 @@
               "pattern": "^(?:[!-~]|[!-~][ -~]*[!-~])?$",
               "type": "string"
             },
-            "description": "Custom HTTP headers Telnyx sets on every request to the external LLM endpoint, in addition to the authentication header. Keys are header names, values are static strings. At most 32 headers. Reserved names are rejected: accept-encoding, authorization, connection, content-encoding, content-length, content-type, cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization, proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-* or x-stainless-* header; '_' counts as '-' when names are compared. Names must be valid HTTP header names (RFC 7230 token, at most 128 characters) and must not repeat (case-insensitive). Values must be printable ASCII, at most 4096 characters, with no leading or trailing whitespace. Values are stored as plain text and returned when the assistant is retrieved.",
+            "description": "Custom HTTP headers Telnyx sets on every request to the external LLM endpoint, in addition to the authentication header. Keys are header names. A value may contain {{dynamic_variable}} placeholders and {{#integration_secret}}identifier{{/integration_secret}} sections, filled in for each conversation; a header whose variables do not resolve is left out of that request, and every referenced integration secret must exist when the assistant is saved. At most 32 headers. Reserved names are rejected: accept-encoding, authorization, connection, content-encoding, content-length, content-type, cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization, proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-* or x-stainless-* header; '_' counts as '-' when names are compared. Names must be valid HTTP header names (RFC 7230 token, at most 128 characters) and must not repeat (case-insensitive). Values must be printable ASCII, at most 4096 characters, with no leading or trailing whitespace. Values are stored as configured, so a retrieved assistant returns the template, never a resolved secret.",
             "maxProperties": 32,
             "propertyNames": {
               "pattern": "^(?!(?:[Aa][Cc][Cc][Ee][Pp][Tt][-_][Ee][Nn][Cc][Oo][Dd][Ii][Nn][Gg]|[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]|[Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ii][Oo][Nn]|[Cc][Oo][Nn][Tt][Ee][Nn][Tt][-_][Ee][Nn][Cc][Oo][Dd][Ii][Nn][Gg]|[Cc][Oo][Nn][Tt][Ee][Nn][Tt][-_][Ll][Ee][Nn][Gg][Tt][Hh]|[Cc][Oo][Nn][Tt][Ee][Nn][Tt][-_][Tt][Yy][Pp][Ee]|[Cc][Oo][Oo][Kk][Ii][Ee]|[Ee][Xx][Pp][Ee][Cc][Tt]|[Hh][Oo][Ss][Tt]|[Kk][Ee][Ee][Pp][-_][Aa][Ll][Ii][Vv][Ee]|[Pp][Rr][Oo][Xx][Yy][-_][Aa][Uu][Tt][Hh][Ee][Nn][Tt][Ii][Cc][Aa][Tt][Ee]|[Pp][Rr][Oo][Xx][Yy][-_][Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]|[Pp][Rr][Oo][Xx][Yy][-_][Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ii][Oo][Nn]|[Ss][Ee][Tt][-_][Cc][Oo][Oo][Kk][Ii][Ee]|[Tt][Ee]|[Tt][Rr][Aa][Ii][Ll][Ee][Rr]|[Tt][Rr][Aa][Nn][Ss][Ff][Ee][Rr][-_][Ee][Nn][Cc][Oo][Dd][Ii][Nn][Gg]|[Uu][Pp][Gg][Rr][Aa][Dd][Ee]|[Xx][-_][Hh][Oo][Ss][Tt][-_][Rr][Ee][Ww][Rr][Ii][Tt][Ee]|[Xx][-_][Rr][Ee][Qq][Uu][Ee][Ss][Tt][-_][Ii][Dd]|[Xx][-_][Tt][Rr][Aa][Cc][Ee][-_][Ii][Dd])$|[Xx][-_][Tt][Ee][Ll][Nn][Yy][Xx][-_]|[Xx][-_][Ss][Tt][Aa][Ii][Nn][Ll][Ee][Ss][Ss][-_]|[-_]{4}[Ss][Tt][Aa][Ii][Nn][Ll][Ee][Ss][Ss])[!#$%\u0026'*+.^_`|~0-9A-Za-z-]{1,128}$",
@@ -2135,7 +2171,7 @@
               "pattern": "^(?:[!-~]|[!-~][ -~]*[!-~])?$",
               "type": "string"
             },
-            "description": "Custom HTTP headers Telnyx sets on every request to the external LLM endpoint, in addition to the authentication header. Keys are header names, values are static strings. At most 32 headers. Reserved names are rejected: accept-encoding, authorization, connection, content-encoding, content-length, content-type, cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization, proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-* or x-stainless-* header; '_' counts as '-' when names are compared. Names must be valid HTTP header names (RFC 7230 token, at most 128 characters) and must not repeat (case-insensitive). Values must be printable ASCII, at most 4096 characters, with no leading or trailing whitespace. Values are stored as plain text and returned when the assistant is retrieved.",
+            "description": "Custom HTTP headers Telnyx sets on every request to the external LLM endpoint, in addition to the authentication header. Keys are header names. A value may contain {{dynamic_variable}} placeholders and {{#integration_secret}}identifier{{/integration_secret}} sections, filled in for each conversation; a header whose variables do not resolve is left out of that request, and every referenced integration secret must exist when the assistant is saved. At most 32 headers. Reserved names are rejected: accept-encoding, authorization, connection, content-encoding, content-length, content-type, cookie, expect, host, keep-alive, proxy-authenticate, proxy-authorization, proxy-connection, set-cookie, te, trailer, transfer-encoding, upgrade, x-host-rewrite, x-request-id, x-trace-id, and any x-telnyx-* or x-stainless-* header; '_' counts as '-' when names are compared. Names must be valid HTTP header names (RFC 7230 token, at most 128 characters) and must not repeat (case-insensitive). Values must be printable ASCII, at most 4096 characters, with no leading or trailing whitespace. Values are stored as configured, so a retrieved assistant returns the template, never a resolved secret.",
             "maxProperties": 32,
             "propertyNames": {
               "pattern": "^(?!(?:[Aa][Cc][Cc][Ee][Pp][Tt][-_][Ee][Nn][Cc][Oo][Dd][Ii][Nn][Gg]|[Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]|[Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ii][Oo][Nn]|[Cc][Oo][Nn][Tt][Ee][Nn][Tt][-_][Ee][Nn][Cc][Oo][Dd][Ii][Nn][Gg]|[Cc][Oo][Nn][Tt][Ee][Nn][Tt][-_][Ll][Ee][Nn][Gg][Tt][Hh]|[Cc][Oo][Nn][Tt][Ee][Nn][Tt][-_][Tt][Yy][Pp][Ee]|[Cc][Oo][Oo][Kk][Ii][Ee]|[Ee][Xx][Pp][Ee][Cc][Tt]|[Hh][Oo][Ss][Tt]|[Kk][Ee][Ee][Pp][-_][Aa][Ll][Ii][Vv][Ee]|[Pp][Rr][Oo][Xx][Yy][-_][Aa][Uu][Tt][Hh][Ee][Nn][Tt][Ii][Cc][Aa][Tt][Ee]|[Pp][Rr][Oo][Xx][Yy][-_][Aa][Uu][Tt][Hh][Oo][Rr][Ii][Zz][Aa][Tt][Ii][Oo][Nn]|[Pp][Rr][Oo][Xx][Yy][-_][Cc][Oo][Nn][Nn][Ee][Cc][Tt][Ii][Oo][Nn]|[Ss][Ee][Tt][-_][Cc][Oo][Oo][Kk][Ii][Ee]|[Tt][Ee]|[Tt][Rr][Aa][Ii][Ll][Ee][Rr]|[Tt][Rr][Aa][Nn][Ss][Ff][Ee][Rr][-_][Ee][Nn][Cc][Oo][Dd][Ii][Nn][Gg]|[Uu][Pp][Gg][Rr][Aa][Dd][Ee]|[Xx][-_][Hh][Oo][Ss][Tt][-_][Rr][Ee][Ww][Rr][Ii][Tt][Ee]|[Xx][-_][Rr][Ee][Qq][Uu][Ee][Ss][Tt][-_][Ii][Dd]|[Xx][-_][Tt][Rr][Aa][Cc][Ee][-_][Ii][Dd])$|[Xx][-_][Tt][Ee][Ll][Nn][Yy][Xx][-_]|[Xx][-_][Ss][Tt][Aa][Ii][Nn][Ll][Ee][Ss][Ss][-_]|[-_]{4}[Ss][Tt][Aa][Ii][Nn][Ll][Ee][Ss][Ss])[!#$%\u0026'*+.^_`|~0-9A-Za-z-]{1,128}$",
@@ -2458,7 +2494,7 @@
           },
           "transcription": {
             "$ref": "#/components/schemas/TranscriptionSettings",
-            "description": "Per-node transcription override (model/language/region). Unset fields cascade from the assistant-level transcription. A node that sets `model`, `fallback_models`, or `challenger` doesn't inherit the assistant's `fallback_models` or `challenger`; it uses only the ones it sets. Otherwise it inherits them, and they must fit the model and language the node runs; a change they no longer fit is rejected."
+            "description": "Per-node transcription override (model/language/region). Unset fields cascade from the assistant-level transcription. A node that sets `model`, `fallback_models`, or `challenger` doesn't inherit the assistant's `fallback_models` or `challenger`; it uses only the ones it sets. Otherwise it inherits them, and they must fit the model and language the node runs; a change they no longer fit is rejected. A node that selects a different community STT engine than the assistant's needs its own `api_key_ref`: a key belongs to its engine, so another engine does not inherit it. A node that keeps the assistant's engine inherits the key."
           },
           "type": {
             "const": "prompt",
@@ -2735,6 +2771,17 @@
                       "example": "wwww200",
                       "type": "string"
                     },
+                    "media_encryption": {
+                      "default": "disabled",
+                      "description": "Media encryption for the transfer leg: `SRTP` (SDES-SRTP) or `DTLS` (DTLS-SRTP). Applies when `to` is a SIP URI; ignored for phone numbers.",
+                      "enum": [
+                        "disabled",
+                        "SRTP",
+                        "DTLS"
+                      ],
+                      "example": "DTLS",
+                      "type": "string"
+                    },
                     "message": {
                       "description": "The warm transfer message to deliver to this specific target. When set, it takes precedence over the message the assistant composes from `warm_transfer_instructions`.",
                       "example": "I have a caller asking about a billing issue on invoice 4471.",
@@ -2753,6 +2800,17 @@
                     "sip_auth_username": {
                       "description": "SIP Authentication username used for SIP challenges. Applies when `to` is a SIP URI.",
                       "example": "sipuser",
+                      "type": "string"
+                    },
+                    "sip_transport_protocol": {
+                      "default": "UDP",
+                      "description": "SIP signaling transport for the transfer leg. Use `TLS` for endpoints that only accept TLS (typically on port 5061), such as Cisco Webex. Applies when `to` is a SIP URI; ignored for phone numbers.",
+                      "enum": [
+                        "UDP",
+                        "TCP",
+                        "TLS"
+                      ],
+                      "example": "TLS",
                       "type": "string"
                     },
                     "to": {
@@ -3415,7 +3473,7 @@
         "type": "object"
       },
       "PayTool": {
-        "description": "(BETA) The pay tool allows the assistant to collect card payments from the caller via DTMF during the conversation. Recording is automatically paused while the pay tool is active and resumes when the payment flow completes. The connector_name must reference a pay connector configured in the Telnyx API.",
+        "description": "The pay tool allows the assistant to collect card payments from the caller via DTMF during the conversation. Recording is automatically paused while the pay tool is active and resumes when the payment flow completes. The connector_name must reference a pay connector configured in the Telnyx API.",
         "properties": {
           "pay": {
             "$ref": "#/components/schemas/PayToolParams"
@@ -3965,7 +4023,7 @@
         "type": "object"
       },
       "PostConversationSettings": {
-        "description": "Configuration for post-conversation processing. When enabled, the assistant receives one additional LLM turn after the conversation ends, allowing it to execute final tool calls such as sending a summary or updating a record via webhook or function tools. Integration and MCP server tools are not available post-conversation; call-control tools (e.g. hangup, transfer) are also unavailable. Beta feature.",
+        "description": "Configuration for post-conversation processing. When enabled, the assistant receives one additional LLM turn after the conversation ends, allowing it to execute final tool calls such as sending a summary or updating a record via webhook or function tools. Integration and MCP server tools are not available post-conversation; call-control tools (e.g. hangup, transfer) are also unavailable.",
         "properties": {
           "enabled": {
             "default": false,
@@ -3976,7 +4034,7 @@
         "type": "object"
       },
       "PostConversationSettingsReq": {
-        "description": "Configuration for post-conversation processing. When enabled, the assistant receives one additional LLM turn after the conversation ends, allowing it to execute final tool calls such as sending a summary or updating a record via webhook or function tools. Integration and MCP server tools are not available post-conversation; call-control tools (e.g. hangup, transfer) are also unavailable. Beta feature.",
+        "description": "Configuration for post-conversation processing. When enabled, the assistant receives one additional LLM turn after the conversation ends, allowing it to execute final tool calls such as sending a summary or updating a record via webhook or function tools. Integration and MCP server tools are not available post-conversation; call-control tools (e.g. hangup, transfer) are also unavailable.",
         "properties": {
           "enabled": {
             "default": false,
@@ -3999,7 +4057,7 @@
           },
           "pii_redaction": {
             "default": "disabled",
-            "description": "Controls redaction of personally identifiable information (PII) from the conversation history that is stored for this assistant. `disabled` (default) stores content as-is. `redact` replaces detected PII with `\u003cPII:type/\u003e` placeholders (e.g. `\u003cPII:name/\u003e`, `\u003cPII:phone/\u003e`) as the stored copies are written: message content (user, assistant, and tool-result messages) and tool-call arguments are redacted when written to conversation history, so the stored transcript, its read-back via the history API, and any insights generated from the stored messages contain the placeholders instead of the PII; response bodies returned by webhook tools are redacted too, as stored in the webhook logs — a per-conversation record separate from the transcript. In the Mission Control Portal this field appears as a \"PII Redaction\" on/off toggle, where Enabled corresponds to `redact`. Redaction runs when the stored copy is written, after the LLM has generated its reply: the live conversation is not redacted, the assistant's tools keep receiving the full (unredacted) values during the call, and the LLM still sees full content in its context window. Call recordings (including any recording layout configured under telephony settings) and the payloads of messages/webhooks delivered during the call are never redacted by this setting. The set of detected PII types (names, street addresses, phone numbers, email addresses, government identifiers like SSN and driver's license numbers, credit card and bank account numbers, IP addresses, dates of birth, and other identifiers unique to a person) is fixed by Telnyx and cannot be configured or extended per assistant. Assistants with `redact` cannot be used for SMS/WhatsApp messaging (that combination is rejected with a 400 error); voice and web chat are unaffected.",
+            "description": "Controls redaction of personally identifiable information (PII) from the conversation history that is stored for this assistant. `disabled` (default) stores content as-is. `redact` replaces detected PII with `\u003cPII:type/\u003e` placeholders (e.g. `\u003cPII:name/\u003e`, `\u003cPII:phone/\u003e`) as the stored copies are written: message content (user, assistant, and tool-result messages) and tool-call arguments are redacted when written to conversation history, so the stored transcript, its read-back via the history API, and any insights generated from the stored messages contain the placeholders instead of the PII; response bodies returned by webhook tools are redacted too, as stored in the webhook logs — a per-conversation record separate from the transcript. In the Mission Control Portal this field appears as a \"PII Redaction\" on/off toggle, where Enabled corresponds to `redact`. Redaction runs when the stored copy is written, after the LLM has generated its reply: the live conversation is not redacted, the assistant's tools keep receiving the full (unredacted) values during the call, and the LLM still sees full content in its context window. Call recordings (including any recording layout configured under telephony settings) and the payloads of messages/webhooks delivered during the call are never redacted by this setting. To redact call recordings, use `telephony_settings.recording_settings.redaction`. The set of detected PII types (names, street addresses, phone numbers, email addresses, government identifiers like SSN and driver's license numbers, credit card and bank account numbers, IP addresses, dates of birth, and other identifiers unique to a person) is fixed by Telnyx and cannot be configured or extended per assistant. Assistants with `redact` cannot be used for SMS/WhatsApp messaging (that combination is rejected with a 400 error); voice and web chat are unaffected.",
             "enum": [
               "disabled",
               "redact"
@@ -4902,6 +4960,23 @@
                 ],
                 "type": "string"
               },
+              "redaction": {
+                "default": [],
+                "description": "Silences spoken details of the given kinds in the call recording: `pci` (card number, expiry date, security code), `pii` (personal details such as names, phone numbers, addresses and other identifying numbers) and `phi` (health details such as medications, doses and conditions). An empty list (the default) records without redaction. Redaction works on English speech only.",
+                "example": [
+                  "pci",
+                  "pii"
+                ],
+                "items": {
+                  "enum": [
+                    "pci",
+                    "pii",
+                    "phi"
+                  ],
+                  "type": "string"
+                },
+                "type": "array"
+              },
               "stop_on_conversation_end": {
                 "default": false,
                 "description": "When enabled, the call recording will stop when the conversation ends (for example, when the assistant hangs up or the call is transferred). When disabled, recording continues until the call itself ends.",
@@ -4986,7 +5061,7 @@
       },
       "TelnyxAvatarSettings": {
         "additionalProperties": false,
-        "description": "**Beta:** Configuration for the Telnyx open-source avatar provider. Use a stock avatar or an organization-owned custom avatar returned by the Avatars API. Discover the available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock; follow meta.total_pages to load every page.",
+        "description": "Configuration for the Telnyx open-source avatar provider. Use a stock avatar or an organization-owned custom avatar returned by the Avatars API. Discover the available stock catalog with GET /v2/ai/avatars and filter[avatar_type]=stock; follow meta.total_pages to load every page.",
         "example": {
           "avatar_id": "elena",
           "background_id": "office",
@@ -5504,9 +5579,40 @@
         "type": "object"
       },
       "TranscriptionSettings": {
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "model": {
+                  "pattern": "^(?!(?:custom|deepgram|deepgram[-_]flux|azure|telnyx|google|xai|assemblyai|speechmatics|soniox|parakeet|nvidia|omi[-_]health|humain|reson8|cohere|openai|distil[-_]whisper|flux|flux[-_]multi|nova[-_]2|nova[-_]3|nova[-_]3[-_]medical|a|b)(?:/|$))[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_.-]{0,31})?$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "model"
+              ]
+            },
+            "then": {
+              "properties": {
+                "challenger": {
+                  "type": "null"
+                },
+                "fallback_models": {
+                  "maxItems": 0
+                },
+                "region": {
+                  "maxLength": 0
+                },
+                "settings": {
+                  "maxProperties": 0
+                }
+              }
+            }
+          }
+        ],
         "properties": {
           "api_key_ref": {
-            "description": "Integration secret identifier for the transcription provider API key. Currently used for Azure transcription regions that require a customer-provided API key.",
+            "description": "Integration secret identifier for the key the transcription provider is called with. Required with a community STT engine, whose key belongs to that engine (switching engines needs the new engine's key). Also used for Azure transcription regions that require a customer-provided API key.",
             "title": "Api Key Ref",
             "type": "string"
           },
@@ -5549,31 +5655,43 @@
             "type": "string"
           },
           "model": {
-            "description": "The speech to text model to be used by the voice assistant. All Deepgram models are run on-premise.\n\n- `deepgram/flux` is optimized for turn-taking with multilingual language hints.\n- `deepgram/nova-3` is multilingual with automatic language detection.\n- `deepgram/nova-2` is Deepgram's previous-generation multilingual model.\n- `speechmatics/standard` is a Speechmatics model self-hosted by Telnyx; it supports a fixed set of language packs (including bilingual packs such as `ar_en`) and defaults to `en`.\n- `speechmatics/linden-1` (preview) is a vendor-hosted streaming model with no auto-detect; set `language` from Speechmatics' Realtime language list (defaults to `en`).\n- `azure/fast` is a multilingual Azure transcription model.\n- `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a multilingual streaming model with configurable turn detection. The legacy aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming` are still accepted and run the same model.\n- `xai/grok-stt` is a multilingual Grok STT model.\n- `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual streaming models with automatic language detection, configurable endpointing, term biasing (`context`), and `language_hints`.\n- `nvidia/parakeet-v3` is a multilingual transcription model with automatic language detection.\n- `omi-health/omi-med-stt-v1` is an English-only medical transcription model (Parakeet-based).\n- `humain/realtime` is a streaming model with native Arabic and Arabic/English code-switching support.\n- `reson8/turns` is a turn-based streaming model covering 10 European languages with automatic language detection.\n- `cohere/ar-stt` is a non-streaming Arabic and English transcription model.\n- `telnyx/basira` is a non-streaming Arabic transcription model.",
-            "enum": [
-              "deepgram/flux",
-              "deepgram/nova-3",
-              "deepgram/nova-2",
-              "speechmatics/standard",
-              "speechmatics/linden-1",
-              "azure/fast",
-              "assemblyai/universal-3-6-pro",
-              "assemblyai/universal-3-5-pro",
-              "assemblyai/universal-streaming",
-              "xai/grok-stt",
-              "soniox/stt-rt-v4",
-              "soniox/stt-rt-v5",
-              "soniox/stt-rt-v6",
-              "nvidia/parakeet-v3",
-              "omi-health/omi-med-stt-v1",
-              "humain/realtime",
-              "reson8/turns",
-              "cohere/ar-stt",
-              "telnyx/basira",
-              "distil-whisper/distil-large-v2",
-              "openai/whisper-large-v3-turbo"
+            "anyOf": [
+              {
+                "enum": [
+                  "deepgram/flux",
+                  "deepgram/nova-3",
+                  "deepgram/nova-2",
+                  "speechmatics/standard",
+                  "speechmatics/linden-1",
+                  "azure/fast",
+                  "assemblyai/universal-3-6-pro",
+                  "assemblyai/universal-3-5-pro",
+                  "assemblyai/universal-streaming",
+                  "xai/grok-stt",
+                  "soniox/stt-rt-v4",
+                  "soniox/stt-rt-v5",
+                  "soniox/stt-rt-v6",
+                  "nvidia/parakeet-v3",
+                  "omi-health/omi-med-stt-v1",
+                  "humain/realtime",
+                  "reson8/turns",
+                  "cohere/ar-stt",
+                  "telnyx/basira",
+                  "distil-whisper/distil-large-v2",
+                  "openai/whisper-large-v3-turbo"
+                ],
+                "title": "Vendor Model",
+                "type": "string"
+              },
+              {
+                "description": "A name that is not a built-in model's provider is a community engine: its registered name (its default model is used), or `\u003cengine\u003e/\u003cmodel\u003e` for one of its own models as listed in its `models`, the way a built-in model is `\u003cprovider\u003e/\u003cmodel\u003e`. Requires `api_key_ref`.",
+                "example": "my-whisper-engine/large-v3",
+                "pattern": "^(?!(?:custom|deepgram|deepgram[-_]flux|azure|telnyx|google|xai|assemblyai|speechmatics|soniox|parakeet|nvidia|omi[-_]health|humain|reson8|cohere|openai|distil[-_]whisper|flux|flux[-_]multi|nova[-_]2|nova[-_]3|nova[-_]3[-_]medical|a|b)(?:/|$))[a-z0-9][a-z0-9_-]{0,63}(/[a-z0-9][a-z0-9_.-]{0,31})?$",
+                "title": "Community STT Engine",
+                "type": "string"
+              }
             ],
-            "type": "string"
+            "description": "The speech to text model to be used by the voice assistant. All Deepgram models are run on-premise.\n\n- `deepgram/flux` is optimized for turn-taking with multilingual language hints.\n- `deepgram/nova-3` is multilingual with automatic language detection.\n- `deepgram/nova-2` is Deepgram's previous-generation multilingual model.\n- `speechmatics/standard` is a Speechmatics model self-hosted by Telnyx; it supports a fixed set of language packs (including bilingual packs such as `ar_en`) and defaults to `en`.\n- `speechmatics/linden-1` (preview) is a vendor-hosted streaming model with no auto-detect; set `language` from Speechmatics' Realtime language list (defaults to `en`).\n- `azure/fast` is a multilingual Azure transcription model.\n- `assemblyai/universal-3-6-pro` (AssemblyAI Universal-3.6 Pro) is a multilingual streaming model with configurable turn detection. The legacy aliases `assemblyai/universal-3-5-pro` and `assemblyai/universal-streaming` are still accepted and run the same model.\n- `xai/grok-stt` is a multilingual Grok STT model.\n- `soniox/stt-rt-v4`, `soniox/stt-rt-v5`, and `soniox/stt-rt-v6` are multilingual streaming models with automatic language detection, configurable endpointing, term biasing (`context`), and `language_hints`.\n- `nvidia/parakeet-v3` is a multilingual transcription model with automatic language detection.\n- `omi-health/omi-med-stt-v1` is an English-only medical transcription model (Parakeet-based).\n- `humain/realtime` is a streaming model with native Arabic and Arabic/English code-switching support.\n- `reson8/turns` is a turn-based streaming model covering 10 European languages with automatic language detection.\n- `cohere/ar-stt` is a non-streaming Arabic and English transcription model.\n- `telnyx/basira` is a non-streaming Arabic transcription model.\n- Any other `model` is the name of a community STT engine published by another organization or registered by you (its default model is used), or `\u003cengine\u003e/\u003cmodel\u003e` for one of that engine's own models, called with your own key (`api_key_ref`, required). See [Community STT engines](/docs/voice/stt/community-engines) and the [Community STT Engines API](/api-reference/community-stt-engines/register-a-community-stt-engine)."
           },
           "region": {
             "description": "Region on third party cloud providers (currently Azure) if using one of their models. Some regions require `api_key_ref`.",
@@ -5744,7 +5862,7 @@
                 "type": "null"
               }
             ],
-            "description": "**Beta:** Replaces the assistant's avatar configuration. Omit this field to leave the current configuration unchanged, or set it to `null` to remove the configuration."
+            "description": "Replaces the assistant's avatar configuration. Omit this field to leave the current configuration unchanged, or set it to `null` to remove the configuration."
           },
           "conversation_flow": {
             "$ref": "#/components/schemas/ConversationFlowReq"
@@ -6148,7 +6266,7 @@
         "type": "object"
       },
       "VisionTool": {
-        "description": "(BETA) Lets the assistant look at recent image frames the client sent into the conversation (for example webcam or screen-share frames). Frames are sent with `conversation.item.create` and `item.buffer: true`; they never trigger a response on their own. The assistant decides when to look and which frames it needs. Requires a model that supports image input.",
+        "description": "Lets the assistant look at recent image frames the client sent into the conversation (for example webcam or screen-share frames). Frames are sent with `conversation.item.create` and `item.buffer: true`; they never trigger a response on their own. The assistant decides when to look and which frames it needs. Requires a model that supports image input.",
         "properties": {
           "shared": {
             "description": "Whether this tool comes from the shared Tools Library. Responses merge shared tools into `tools` with `shared: true`; inline tools carry `shared: false`. Read-only: set by the server, not accepted in requests. When updating an assistant, omit `shared: true` tools from the request `tools` array and manage them through `tool_ids` instead — re-sending their definitions creates an inline duplicate (rejected with error code 10015 when the type allows only one instance per assistant).",
@@ -6476,7 +6594,7 @@
         "type": "object"
       },
       "WebsocketSettings": {
-        "description": "Streams conversation and telephony events to a WebSocket server you host, and accepts messages injected back into the conversation. Telnyx opens the connection as a client, once per conversation. Delivery is best effort throughout: while the connection is down events are dropped rather than queued, and no socket failure is ever allowed to affect the call. Beta feature.",
+        "description": "Streams conversation and telephony events to a WebSocket server you host, and accepts messages injected back into the conversation. Telnyx opens the connection as a client, once per conversation. Delivery is best effort throughout: while the connection is down events are dropped rather than queued, and no socket failure is ever allowed to affect the call.",
         "properties": {
           "auth_ref": {
             "description": "Integration secret identifier whose value Telnyx sends as an `Authorization: Bearer \u003cvalue\u003e` header on the upgrade request. Resolved on every connection attempt, so a rotated secret is picked up by the next reconnect.",
@@ -6609,7 +6727,7 @@
                 "type": "null"
               }
             ],
-            "description": "**Beta:** Saved avatar configuration for supported realtime browser conversations. `null` means that no avatar is configured."
+            "description": "Saved avatar configuration for supported realtime browser conversations. `null` means that no avatar is configured."
           },
           "conversation_flow": {
             "$ref": "#/components/schemas/ConversationFlow"

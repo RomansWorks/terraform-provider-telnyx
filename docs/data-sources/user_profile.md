@@ -28,6 +28,7 @@ The profile of the user the API key belongs to: name, business details, address 
 - `first_name` (String) The user's first name.
 - `id` (String) Always user_profile: there is one per account.
 - `last_name` (String) The user's last name.
+- `npac_user` (Boolean) Whether the user is an NPAC user.
 - `phone_number` (String) Contact phone number associated with the profile.
 - `record_type` (String) Identifies the type of resource.
 - `state` (String) State or region in the profile address.

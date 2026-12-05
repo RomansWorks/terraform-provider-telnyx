@@ -1,0 +1,753 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamAccessLog": {
+        "properties": {
+          "action": {
+            "description": "The action the request's route declares.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "allowed_role_ids": {
+            "description": "The granted roles with an allow statement for the action.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "cred_id": {
+            "description": "The ID of the credential the request used.",
+            "type": "string"
+          },
+          "cred_type": {
+            "description": "The kind of credential the request used: `apikey`, `tmptok` for a Mission Control Portal session, `oauth2`, or `sat` for a service account token.",
+            "type": "string"
+          },
+          "decision": {
+            "description": "Whether the request was allowed or refused.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          },
+          "decision_reason": {
+            "description": "Why, as a code, such as `action_allowed`, `action_denied`, `action_not_granted`, `credential_scope_denied`, or `credential_scope_not_allowed`.",
+            "type": "string"
+          },
+          "denied_role_ids": {
+            "description": "The granted roles with a deny statement for the action.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "id": {
+            "description": "The entry's ID.",
+            "type": "string"
+          },
+          "ip_ingress": {
+            "description": "The client address Telnyx saw.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "method": {
+            "description": "The HTTP method of the request.",
+            "type": "string"
+          },
+          "path": {
+            "description": "The path of the request.",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "iam_access_log"
+            ],
+            "type": "string"
+          },
+          "request_id": {
+            "description": "The request's `x-request-id`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "service_account_id": {
+            "description": "The service account that sent the request, if any.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "timestamp": {
+            "description": "When the request was decided.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "The user who sent the request. For a request with a service account token, or one sent into a managed organization, this is an organization's ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "timestamp",
+          "request_id",
+          "method",
+          "path",
+          "action",
+          "decision",
+          "decision_reason",
+          "allowed_role_ids",
+          "denied_role_ids",
+          "user_id",
+          "service_account_id",
+          "cred_type",
+          "cred_id",
+          "ip_ingress",
+          "record_type"
+        ],
+        "type": "object"
+      },
+      "IamAccessLogsListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IamAccessLog"
+            },
+            "type": "array"
+          },
+          "metadata": {
+            "properties": {
+              "cursors": {
+                "properties": {
+                  "after": {
+                    "description": "Pass it as `page[after]` to get the next page. `null` when the page holds fewer entries than `page[size]`.",
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "after"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "cursors"
+            ],
+            "type": "object"
+          }
+        },
+        "required": [
+          "data",
+          "metadata"
+        ],
+        "type": "object"
+      },
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/access_logs": {
+      "get": {
+        "description": "Lists the organization's requests that IAM allowed or denied, oldest first, with the action each needed, the decision, the reason, and the roles behind it. Requests IAM does not decide are not listed. The organization owner's requests appear only when IAM refuses them, and an organization that has not enabled IAM has entries only for the seven actions a signed-in user always keeps, apart from requests sent into it from a manager organization.\n\nA request sent into a managed organization with `X-Managed-Account-Id` is decided for its sender but listed in the managed organization's access logs, with the managed organization's ID as `user_id`. For such a request, the sender's organization lists only a refused `managed_account.impersonate`.\n\nThe time range runs from `start_time` to `end_time` and spans at most 14 days. `end_time` defaults to now, and `start_time` to 14 days before `end_time`. Pages hold up to 500 entries, 249 by default. Pass `metadata.cursors.after` as `page[after]` to get the next page.\n\nOnly the organization owner can call this endpoint. Its action is `iam_access_logs.read`. Other users and service account tokens get `403`.",
+        "operationId": "ListIamAccessLogs",
+        "parameters": [
+          {
+            "description": "The start of the time range, in ISO 8601. Defaults to 14 days before `end_time`.",
+            "example": "2026-11-25T00:00:00Z",
+            "in": "query",
+            "name": "start_time",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The end of the time range, in ISO 8601. Defaults to now.",
+            "example": "2026-11-26T00:00:00Z",
+            "in": "query",
+            "name": "end_time",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keeps the allowed or the refused requests.",
+            "example": "deny",
+            "in": "query",
+            "name": "filter[decision]",
+            "required": false,
+            "schema": {
+              "enum": [
+                "allow",
+                "deny"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Keeps the entries with these reasons. One value, or several separated by commas.",
+            "example": [
+              "action_not_granted"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[decision_reason]",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Keeps the entries for these actions. One value, or several separated by commas.",
+            "example": [
+              "number.delete"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[action]",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Keeps the entries where these roles allowed or denied the request. One value, or several separated by commas.",
+            "example": [
+              "8c4a9715-0246-4c6f-9eca-390e13bd8af0"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[role_id]",
+            "required": false,
+            "schema": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Keeps the requests of these users. One value, or several separated by commas.",
+            "example": [
+              "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[user_id]",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Keeps the requests of these service accounts. One value, or several separated by commas.",
+            "example": [
+              "e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[service_account_id]",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Keeps the requests made with these credentials, such as an API key ID. One value, or several separated by commas.",
+            "example": [
+              "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[cred_id]",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "Keeps the entries of these requests. One value, or several separated by commas.",
+            "example": [
+              "7a2c9e41-0b6d-4f83-b5e1-2d9c8a6f3b07"
+            ],
+            "explode": false,
+            "in": "query",
+            "name": "filter[request_id]",
+            "required": false,
+            "schema": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "style": "form"
+          },
+          {
+            "description": "The number of entries per page.",
+            "in": "query",
+            "name": "page[size]",
+            "required": false,
+            "schema": {
+              "default": 249,
+              "maximum": 500,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The cursor of the next page, from `metadata.cursors.after`.",
+            "in": "query",
+            "name": "page[after]",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "action": "number_order.create",
+                      "allowed_role_ids": [
+                        "8c4a9715-0246-4c6f-9eca-390e13bd8af0"
+                      ],
+                      "cred_id": "SAT01A1D0299A618C233DCFFB31B8490913",
+                      "cred_type": "sat",
+                      "decision": "allow",
+                      "decision_reason": "action_allowed",
+                      "denied_role_ids": [],
+                      "id": "019ab4c2-7e1d-7f3a-9b2c-5d8e0f1a2b3c",
+                      "ip_ingress": "203.0.113.24",
+                      "method": "POST",
+                      "path": "/v2/number_orders",
+                      "record_type": "iam_access_log",
+                      "request_id": "4d0b8e6a-5c1f-4e3b-9a72-8f6d1c3e5a90",
+                      "service_account_id": "e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2",
+                      "timestamp": "2026-11-25T09:12:44.512Z",
+                      "user_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64"
+                    },
+                    {
+                      "action": "number.delete",
+                      "allowed_role_ids": [],
+                      "cred_id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                      "cred_type": "apikey",
+                      "decision": "deny",
+                      "decision_reason": "action_not_granted",
+                      "denied_role_ids": [],
+                      "id": "019ab4c5-1f02-7a6b-8c3d-4e5f60718293",
+                      "ip_ingress": "198.51.100.7",
+                      "method": "DELETE",
+                      "path": "/v2/phone_numbers/1293384261075731499",
+                      "record_type": "iam_access_log",
+                      "request_id": "7a2c9e41-0b6d-4f83-b5e1-2d9c8a6f3b07",
+                      "service_account_id": null,
+                      "timestamp": "2026-11-25T09:30:02.087Z",
+                      "user_id": "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13"
+                    }
+                  ],
+                  "metadata": {
+                    "cursors": {
+                      "after": null
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamAccessLogsListResponse"
+                }
+              }
+            },
+            "description": "One page of entries."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_access_logs.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_access_logs.read`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "page_size": {
+                    "summary": "`page[size]` is out of range",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10033",
+                          "detail": "The 'size' parameter must be less than or equal to 500.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10033"
+                          },
+                          "source": {
+                            "pointer": "/page/size",
+                            "value": 1000
+                          },
+                          "title": "Value outside of range"
+                        }
+                      ]
+                    }
+                  },
+                  "range": {
+                    "summary": "The time range spans more than 14 days",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "The maximum time range permitted is 14 days. Number of days in given range: 30",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/end_time",
+                            "value": "2026-11-26T00:00:00Z"
+                          },
+                          "title": "Unprocessable Entity"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The time range is too long or reversed, or a paging or filter parameter is invalid."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10037",
+                      "detail": "Access logs are unavailable.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10037"
+                      },
+                      "source": {
+                        "pointer": "/iam/access_logs"
+                      },
+                      "title": "Service unavailable"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "Access logs are temporarily unavailable."
+          }
+        },
+        "summary": "List IAM access logs",
+        "tags": [
+          "IAM Access Logs"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

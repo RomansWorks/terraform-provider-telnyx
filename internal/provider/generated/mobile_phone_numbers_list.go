@@ -14,11 +14,11 @@ func MobilePhoneNumbersList() *engine.List {
 		Params:      []*engine.Attr{},
 		Items: &engine.Attr{Name: "mobile_phone_numbers", JSON: "data", Kind: engine.KindList, Computed: true, InResponse: true, Description: "The objects, in the order the API returns them.",
 			Attrs: []*engine.Attr{
-				{Name: "call_forwarding", JSON: "call_forwarding", Kind: engine.KindObject, Computed: true, InResponse: true,
+				{Name: "call_forwarding", JSON: "call_forwarding", Kind: engine.KindObject, Computed: true, InResponse: true, Description: "The call forwarding settings for this mobile phone number. Call forwarding is the same feature as on SIP trunking phone numbers.",
 					Attrs: []*engine.Attr{
-						{Name: "call_forwarding_enabled", JSON: "call_forwarding_enabled", Kind: engine.KindBool, Computed: true, InResponse: true},
-						{Name: "forwarding_type", JSON: "forwarding_type", Kind: engine.KindString, Computed: true, InResponse: true},
-						{Name: "forwards_to", JSON: "forwards_to", Kind: engine.KindString, Computed: true, InResponse: true},
+						{Name: "call_forwarding_enabled", JSON: "call_forwarding_enabled", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Indicates whether call forwarding is enabled for this number. Call forwarding takes effect when forwards_to and forwarding_type are set."},
+						{Name: "forwarding_type", JSON: "forwarding_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Call forwarding type. 'forwards_to' must be set for this to have an effect."},
+						{Name: "forwards_to", JSON: "forwards_to", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The phone number to which inbound calls to this number are forwarded. Inbound calls will not be forwarded if this field is left blank. If set, must be a +E.164-formatted phone number."},
 					}},
 				{Name: "call_recording", JSON: "call_recording", Kind: engine.KindObject, Computed: true, InResponse: true,
 					Attrs: []*engine.Attr{

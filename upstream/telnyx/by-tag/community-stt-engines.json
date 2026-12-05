@@ -1,0 +1,1774 @@
+{
+  "components": {
+    "parameters": {
+      "EngineId": {
+        "description": "Unique identifier of the community STT engine.",
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "title": "Engine Id",
+          "type": "string"
+        }
+      },
+      "StatusFilter": {
+        "description": "Filter by status.",
+        "in": "query",
+        "name": "status",
+        "schema": {
+          "$ref": "#/components/schemas/CommunitySttEngineStatus"
+        }
+      },
+      "VisibilityFilter": {
+        "description": "Filter by visibility.",
+        "in": "query",
+        "name": "visibility",
+        "schema": {
+          "$ref": "#/components/schemas/CommunitySttEngineVisibility"
+        }
+      },
+      "community-stt-engines_Page": {
+        "description": "Consolidated page parameter (deepObject style). Originally: page[size], page[number]",
+        "examples": {
+          "page[number]=1\u0026page[size]=20": {
+            "summary": "First page with 20 results per page",
+            "value": {
+              "number": 1,
+              "size": 20
+            }
+          },
+          "page[number]=2\u0026page[size]=50": {
+            "summary": "Second page with 50 results per page",
+            "value": {
+              "number": 2,
+              "size": 50
+            }
+          }
+        },
+        "explode": true,
+        "in": "query",
+        "name": "page",
+        "schema": {
+          "properties": {
+            "number": {
+              "example": 1,
+              "title": "Page Number",
+              "type": "integer"
+            },
+            "size": {
+              "description": "Clamped to 1-100.",
+              "example": 20,
+              "title": "Page Size",
+              "type": "integer"
+            }
+          },
+          "type": "object"
+        },
+        "style": "deepObject"
+      }
+    },
+    "responses": {
+      "community-stt-engines_BadRequest": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": {
+                "detail": "The community STT engine {id} cannot be disabled from status=draft. Only an engine at status=active can be disabled."
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/BusinessErrorResponse"
+            }
+          }
+        },
+        "description": "The engine is not in a status this action can apply to."
+      },
+      "community-stt-engines_NotFound": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": {
+                "detail": "The community STT engine {id} does not exist."
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/BusinessErrorResponse"
+            }
+          }
+        },
+        "description": "The community STT engine does not exist."
+      }
+    },
+    "schemas": {
+      "BusinessErrorResponse": {
+        "properties": {
+          "errors": {
+            "properties": {
+              "detail": {
+                "title": "Detail",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        "title": "BusinessErrorResponse",
+        "type": "object"
+      },
+      "CommunitySttEngine": {
+        "description": "The full record of a community STT engine you own. Select it by the engine's `name` (not its `id`), with your own key for it (`api_key_ref`): on an assistant, `model` is the name, or `\u003cname\u003e/\u003cmodel\u003e` for one of its `models`; on Call Control, WebSocket streaming and TeXML, the name goes in the engine field and the model in a separate field.",
+        "properties": {
+          "connect_timeout_ms": {
+            "title": "Connect Timeout (ms)",
+            "type": "integer"
+          },
+          "contact_email": {
+            "title": "Contact Email",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_retention_policy_url": {
+            "title": "Data Retention Policy URL",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_model": {
+            "description": "The model used when a call names none: the `name` of one of `models`. Always present; with a single model, it is that model.",
+            "example": "v2",
+            "title": "Default Model",
+            "type": "string"
+          },
+          "documentation_url": {
+            "description": "An `https://` page where callers learn how to get a key for your engine and how to use it.",
+            "title": "Documentation URL",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fallback_engine": {
+            "title": "Fallback Engine",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "models": {
+            "description": "The models your engine offers, each with the languages it supports. A caller selects one by sending its `name` as `model` next to the engine's name; your engine receives it as the `model` connect parameter. At least one, up to 20; each `name` is 1-32 characters: lowercase letters, digits, hyphens, underscores and dots, starting with a letter or digit. A model's `supported_languages` is its own list: a model that lists none accepts any language. Models and their languages are reviewed with the engine: changing them requires re-approval. Sending `models` replaces the whole list.",
+            "example": [
+              {
+                "name": "v1",
+                "supported_languages": [
+                  "en"
+                ]
+              },
+              {
+                "name": "v2",
+                "supported_languages": [
+                  "en",
+                  "es"
+                ]
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CommunitySttEngineModel"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Models",
+            "type": "array"
+          },
+          "name": {
+            "description": "The engine's unique name. Send it as the engine (for example the start of `model` on an assistant).",
+            "title": "Name",
+            "type": "string"
+          },
+          "organization_id": {
+            "title": "Organization Id",
+            "type": "string"
+          },
+          "review_notes": {
+            "description": "An admin's note, set only alongside a `rejected` review decision.",
+            "title": "Review Notes",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "review_status": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/CommunitySttEngineReviewStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reviewed_at": {
+            "format": "date-time",
+            "title": "Reviewed At",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "$ref": "#/components/schemas/CommunitySttEngineStatus"
+          },
+          "supported_encodings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supported Encodings",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "supported_sample_rates": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Supported Sample Rates",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "user_id": {
+            "title": "User Id",
+            "type": "string"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/CommunitySttEngineVisibility"
+          },
+          "websocket_url": {
+            "title": "Websocket URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "websocket_url",
+          "models",
+          "default_model",
+          "status",
+          "visibility",
+          "user_id",
+          "organization_id"
+        ],
+        "title": "CommunitySttEngine",
+        "type": "object"
+      },
+      "CommunitySttEngineDiscoveryEntry": {
+        "description": "A redacted projection of a community STT engine, safe to show across organizations — excludes owner identifiers, `contact_email`, and review-workflow fields.",
+        "properties": {
+          "connect_timeout_ms": {
+            "title": "Connect Timeout (ms)",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_retention_policy_url": {
+            "title": "Data Retention Policy URL",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_model": {
+            "description": "The model used when a call names none: the `name` of one of `models`. Always present; with a single model, it is that model.",
+            "example": "v2",
+            "title": "Default Model",
+            "type": "string"
+          },
+          "documentation_url": {
+            "description": "Where to learn how to get a key for this engine and how to use it.",
+            "title": "Documentation URL",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "models": {
+            "description": "The models your engine offers, each with the languages it supports. A caller selects one by sending its `name` as `model` next to the engine's name; your engine receives it as the `model` connect parameter. At least one, up to 20; each `name` is 1-32 characters: lowercase letters, digits, hyphens, underscores and dots, starting with a letter or digit. A model's `supported_languages` is its own list: a model that lists none accepts any language. Models and their languages are reviewed with the engine: changing them requires re-approval. Sending `models` replaces the whole list.",
+            "example": [
+              {
+                "name": "v1",
+                "supported_languages": [
+                  "en"
+                ]
+              },
+              {
+                "name": "v2",
+                "supported_languages": [
+                  "en",
+                  "es"
+                ]
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CommunitySttEngineModel"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Models",
+            "type": "array"
+          },
+          "name": {
+            "description": "The engine's unique name. Send it as the engine (for example the start of `model` on an assistant).",
+            "title": "Name",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/CommunitySttEngineStatus"
+          },
+          "supported_encodings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Supported Encodings",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "supported_sample_rates": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Supported Sample Rates",
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/CommunitySttEngineVisibility"
+          },
+          "websocket_url": {
+            "title": "Websocket URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "websocket_url",
+          "models",
+          "default_model",
+          "visibility",
+          "status"
+        ],
+        "title": "CommunitySttEngineDiscoveryEntry",
+        "type": "object"
+      },
+      "CommunitySttEngineDiscoveryListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CommunitySttEngineDiscoveryEntry"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/CommunitySttEngineListMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CommunitySttEngineDiscoveryListResponse",
+        "type": "object"
+      },
+      "CommunitySttEngineListMeta": {
+        "properties": {
+          "page_number": {
+            "title": "Page Number",
+            "type": "integer"
+          },
+          "page_size": {
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total_pages": {
+            "title": "Total Pages",
+            "type": "integer"
+          },
+          "total_results": {
+            "title": "Total Results",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_pages",
+          "total_results",
+          "page_number",
+          "page_size"
+        ],
+        "title": "CommunitySttEngineListMeta",
+        "type": "object"
+      },
+      "CommunitySttEngineListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/CommunitySttEngine"
+            },
+            "title": "Data",
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/CommunitySttEngineListMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "CommunitySttEngineListResponse",
+        "type": "object"
+      },
+      "CommunitySttEngineModel": {
+        "additionalProperties": false,
+        "description": "One model an engine offers, with the languages it supports.",
+        "properties": {
+          "name": {
+            "description": "The model's name, sent by callers as `model` and to your engine as the `model` connect parameter. 1-32 characters: lowercase letters, digits, hyphens, underscores and dots, starting with a letter or digit.",
+            "example": "large-v3",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,31}$",
+            "title": "Name",
+            "type": "string"
+          },
+          "supported_languages": {
+            "description": "The languages this model supports. Omit or leave empty for no restriction. A model's languages are its own.",
+            "example": [
+              "en",
+              "es",
+              "multi"
+            ],
+            "items": {
+              "maxLength": 35,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Supported Languages",
+            "type": "array",
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "Community STT Engine Model",
+        "type": "object"
+      },
+      "CommunitySttEngineReviewStatus": {
+        "description": "`pending`: submitted, awaiting an admin decision. `approved`: currently approved for its last-submitted configuration. `rejected`: the last submission was declined; see `review_notes`. `null`: never submitted, or a since-approved engine had a review-sensitive field change and needs re-approval.",
+        "enum": [
+          "pending",
+          "approved",
+          "rejected"
+        ],
+        "title": "Review Status",
+        "type": "string"
+      },
+      "CommunitySttEngineStatus": {
+        "description": "Whether the engine can serve traffic right now — independent of `visibility` and `review_status`. `draft`: not yet approved (new and awaiting its first review, rejected and awaiting a fix, or approved earlier and awaiting re-review after a review-sensitive change). `active`: serving traffic. `disabled`: owner-paused, reversible via `enable`. `suspended`: Telnyx-paused (an SLA or abuse action) — the owner cannot clear this by calling `enable`; Telnyx can reinstate it.",
+        "enum": [
+          "draft",
+          "active",
+          "disabled",
+          "suspended"
+        ],
+        "title": "Status",
+        "type": "string"
+      },
+      "CommunitySttEngineVisibility": {
+        "description": "`private`: listed only for the owning organization, and usable only by it while `status` is `draft` or `active`. `public`: once `status` is `active`, listed for every organization via `GET /stt_integrations/discoverable` and usable by any organization, by the engine's `name`. A public engine that is not `active` (`draft`, `disabled` or `suspended`) is not usable by other organizations.",
+        "enum": [
+          "private",
+          "public"
+        ],
+        "title": "Visibility",
+        "type": "string"
+      },
+      "CreateCommunitySttEngineRequest": {
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "models": {
+                  "minItems": 2
+                }
+              },
+              "required": [
+                "models"
+              ]
+            },
+            "then": {
+              "properties": {
+                "default_model": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "default_model"
+              ],
+              "unevaluatedProperties": true
+            }
+          }
+        ],
+        "properties": {
+          "connect_timeout_ms": {
+            "default": 3000,
+            "description": "How long a caller waits for your engine's WebSocket handshake before giving up.",
+            "title": "Connect Timeout (ms)",
+            "type": "integer"
+          },
+          "contact_email": {
+            "description": "Not shown on `GET /stt_integrations/discoverable`; visible only on your own engine record.",
+            "title": "Contact Email",
+            "type": "string"
+          },
+          "data_retention_policy_url": {
+            "title": "Data Retention Policy URL",
+            "type": "string"
+          },
+          "default_model": {
+            "description": "The model used when a call names none. Must be the `name` of one of `models`. Required when the engine has more than one model; with a single model it is that model and may be omitted.",
+            "example": "v2",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,31}$",
+            "title": "Default Model",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "documentation_url": {
+            "description": "An `https://` page where callers learn how to get a key for your engine and how to use it, with a host and no credentials in it, at most 2048 characters. Shown in `GET /stt_integrations/discoverable`.",
+            "example": "https://stt.example.com/docs",
+            "format": "uri",
+            "maxLength": 2048,
+            "pattern": "^https://[^\\s/?#@]+(?:[/?#]\\S*)?$",
+            "title": "Documentation URL",
+            "type": "string"
+          },
+          "fallback_engine": {
+            "description": "Stored for your own reference only — not currently read by any caller, so setting it has no effect on call behavior yet.",
+            "title": "Fallback Engine",
+            "type": "string"
+          },
+          "models": {
+            "description": "The models your engine offers, each with the languages it supports. A caller selects one by sending its `name` as `model` next to the engine's name; your engine receives it as the `model` connect parameter. At least one, up to 20; each `name` is 1-32 characters: lowercase letters, digits, hyphens, underscores and dots, starting with a letter or digit. A model's `supported_languages` is its own list: a model that lists none accepts any language. Models and their languages are reviewed with the engine: changing them requires re-approval. Sending `models` replaces the whole list.",
+            "example": [
+              {
+                "name": "v1",
+                "supported_languages": [
+                  "en"
+                ]
+              },
+              {
+                "name": "v2",
+                "supported_languages": [
+                  "en",
+                  "es"
+                ]
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CommunitySttEngineModel"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Models",
+            "type": "array"
+          },
+          "name": {
+            "description": "The engine's unique name, and how you select it: send it as the engine (the start of `model` on an assistant, `\u003cname\u003e` or `\u003cname\u003e/\u003cmodel\u003e`; `transcription_engine` on Call Control and WebSocket streaming; `transcriptionEngine` in TeXML) together with your own key (`api_key_ref`). 1-64 characters: lowercase letters, digits, hyphens and underscores, starting with a letter or digit. Vendor names (`deepgram`, `azure`, `telnyx`, `google`, `xai`, `assemblyai`, `speechmatics`, `soniox`, `parakeet`, `nvidia`, `omi-health`, `humain`, `reson8`, `cohere`, `openai`, `distil-whisper`, and the spellings `omi_health`, `distil_whisper`, `deepgram-flux` and `deepgram_flux`), Deepgram's models written without the vendor (`flux`, `flux-multi`, `nova-2`, `nova-3` and `nova-3-medical`), the legacy engine codes `a` and `b`, and `custom` are reserved. Unique across all Telnyx accounts and cannot be changed after creation.",
+            "example": "my-whisper-engine",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^(?!(?:custom|deepgram|deepgram[-_]flux|azure|telnyx|google|xai|assemblyai|speechmatics|soniox|parakeet|nvidia|omi[-_]health|humain|reson8|cohere|openai|distil[-_]whisper|flux|flux[-_]multi|nova[-_]2|nova[-_]3|nova[-_]3[-_]medical|a|b)$)[a-z0-9][a-z0-9_-]*$",
+            "title": "Name",
+            "type": "string"
+          },
+          "supported_encodings": {
+            "anyOf": [
+              {
+                "maxItems": 0
+              },
+              {
+                "contains": {
+                  "const": "linear32"
+                }
+              }
+            ],
+            "description": "Audio formats your engine accepts: any of `linear16`, `linear32`, `mulaw`, `alaw`, `opus`, `amr_nb` and `speex`. It must include `linear32`, the format calls and AI Assistants send. Declaring none (or an empty list) means your engine receives `linear16`, `linear32`, `mulaw` or `alaw`; to receive `opus`, `amr_nb` or `speex`, list them.",
+            "example": [
+              "linear16",
+              "linear32"
+            ],
+            "items": {
+              "enum": [
+                "linear16",
+                "linear32",
+                "mulaw",
+                "alaw",
+                "opus",
+                "amr_nb",
+                "speex"
+              ],
+              "type": "string"
+            },
+            "title": "Supported Encodings",
+            "type": "array"
+          },
+          "supported_sample_rates": {
+            "anyOf": [
+              {
+                "maxItems": 0
+              },
+              {
+                "contains": {
+                  "const": 16000
+                }
+              }
+            ],
+            "description": "Audio sample rates (Hz) your engine accepts, from 1 to 48000. It must include `16000`, the rate calls and AI Assistants send. Declaring none (or an empty list) means your engine receives 8000 or 16000 Hz audio; to receive any other rate, list it.",
+            "example": [
+              8000,
+              16000
+            ],
+            "items": {
+              "maximum": 48000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "title": "Supported Sample Rates",
+            "type": "array"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/CommunitySttEngineVisibility",
+            "default": "private"
+          },
+          "websocket_url": {
+            "description": "The engine's WebSocket endpoint. Must be a `wss://` URL with a host on the public internet: plaintext `ws://`, private, loopback, link-local, shared (carrier-grade NAT), benchmarking, documentation, multicast and reserved addresses, numeric spellings of an address other than the plain dotted form, and internal hostnames (single-label names and names ending in `.local`, `.internal`, `.consul`, `.svc` or `.telnyx.io`, for example) are rejected. Do not embed credentials in the URL: a query parameter whose name looks like a credential (it contains `token`, `key`, `secret`, `password`, `pwd`, `auth`, `credential` or `bearer`) is rejected, and callers send their own key.",
+            "example": "wss://stt.example.com/stream",
+            "pattern": "^wss://(?!(?!(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:[:/?#]|$))(?:0[xX][0-9a-fA-F]+|\\d+)(?:\\.(?:0[xX][0-9a-fA-F]+|\\d+))*(?:[:/?#]|$))(?!(?:0|10|127|100\\.(?:6[4-9]|[7-9]\\d|1[01]\\d|12[0-7])|169\\.254|172\\.(?:1[6-9]|2\\d|3[01])|192\\.0\\.[02]|192\\.88\\.99|192\\.168|198\\.1[89]|198\\.51\\.100|203\\.0\\.113|22[4-9]|2[3-5]\\d)\\.\\d{1,3}(?:\\.\\d{1,3})*(?:[:/?#]|$))(?![^/?#@\\s]*\\.(?:[Cc][Oo][Nn][Ss][Uu][Ll]|[Ii][Nn][Tt][Ee][Rr][Nn][Aa][Ll]|[Ll][Oo][Cc][Aa][Ll]|[Ll][Oo][Cc][Aa][Ll][Hh][Oo][Ss][Tt]|[Ll][Oo][Cc][Aa][Ll][Dd][Oo][Mm][Aa][Ii][Nn]|[Ll][Aa][Nn]|[Ss][Vv][Cc]|[Hh][Oo][Mm][Ee]\\.[Aa][Rr][Pp][Aa]|[Tt][Ee][Ll][Nn][Yy][Xx]\\.[Ii][Oo])(?:[:/?#]|$))(?![Tt][Ee][Ll][Nn][Yy][Xx]\\.[Ii][Oo](?:[:/?#]|$))(?![^?#\\s]*\\?(?:[^\u0026#\\s]*\u0026)*[^=\u0026#\\s]*(?:[Tt][Oo][Kk][Ee][Nn]|[Kk][Ee][Yy]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Pp][Ww][Dd]|[Aa][Uu][Tt][Hh]|[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll]|[Bb][Ee][Aa][Rr][Ee][Rr]))[^\\s/?#@.:]+(?:\\.[^\\s/?#@.:]+)+(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|[1-9]\\d{0,3}))?(?:[/?#]\\S*)?$",
+            "title": "Websocket URL",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "websocket_url",
+          "models"
+        ],
+        "title": "CreateCommunitySttEngineRequest",
+        "type": "object"
+      },
+      "UpdateCommunitySttEngineRequest": {
+        "description": "Every field is optional — only the fields present in the request are changed. `name`, `websocket_url`, `models`, `default_model` and `visibility` reject an explicit `null` (they're required on the underlying record); omit a field entirely to leave it unchanged. Send `null` to clear `documentation_url`, `contact_email`, `data_retention_policy_url` or `fallback_engine`. `name` is immutable: send it only if it equals the current name.",
+        "properties": {
+          "connect_timeout_ms": {
+            "title": "Connect Timeout (ms)",
+            "type": "integer"
+          },
+          "contact_email": {
+            "description": "Send `null` to clear it; omit the field to leave it unchanged.",
+            "title": "Contact Email",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "data_retention_policy_url": {
+            "description": "Send `null` to clear it; omit the field to leave it unchanged.",
+            "title": "Data Retention Policy URL",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "default_model": {
+            "description": "The model used when a call names none. Must be the `name` of one of `models`. Required when the engine has more than one model; with a single model it is that model and may be omitted.",
+            "example": "v2",
+            "pattern": "^[a-z0-9][a-z0-9_.-]{0,31}$",
+            "title": "Default Model",
+            "type": "string"
+          },
+          "documentation_url": {
+            "description": "An `https://` page where callers learn how to get a key for your engine and how to use it, with a host and no credentials in it, at most 2048 characters. Send `null` to clear it; omit the field to leave it unchanged.",
+            "format": "uri",
+            "maxLength": 2048,
+            "pattern": "^https://[^\\s/?#@]+(?:[/?#]\\S*)?$",
+            "title": "Documentation URL",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fallback_engine": {
+            "description": "Send `null` to clear it; omit the field to leave it unchanged.",
+            "title": "Fallback Engine",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "models": {
+            "description": "The models your engine offers, each with the languages it supports. A caller selects one by sending its `name` as `model` next to the engine's name; your engine receives it as the `model` connect parameter. At least one, up to 20; each `name` is 1-32 characters: lowercase letters, digits, hyphens, underscores and dots, starting with a letter or digit. A model's `supported_languages` is its own list: a model that lists none accepts any language. Models and their languages are reviewed with the engine: changing them requires re-approval. Sending `models` replaces the whole list.",
+            "example": [
+              {
+                "name": "v1",
+                "supported_languages": [
+                  "en"
+                ]
+              },
+              {
+                "name": "v2",
+                "supported_languages": [
+                  "en",
+                  "es"
+                ]
+              }
+            ],
+            "items": {
+              "$ref": "#/components/schemas/CommunitySttEngineModel"
+            },
+            "maxItems": 20,
+            "minItems": 1,
+            "title": "Models",
+            "type": "array"
+          },
+          "name": {
+            "description": "The engine's unique name, and how you select it: send it as the engine (the start of `model` on an assistant, `\u003cname\u003e` or `\u003cname\u003e/\u003cmodel\u003e`; `transcription_engine` on Call Control and WebSocket streaming; `transcriptionEngine` in TeXML) together with your own key (`api_key_ref`). 1-64 characters: lowercase letters, digits, hyphens and underscores, starting with a letter or digit. Vendor names (`deepgram`, `azure`, `telnyx`, `google`, `xai`, `assemblyai`, `speechmatics`, `soniox`, `parakeet`, `nvidia`, `omi-health`, `humain`, `reson8`, `cohere`, `openai`, `distil-whisper`, and the spellings `omi_health`, `distil_whisper`, `deepgram-flux` and `deepgram_flux`), Deepgram's models written without the vendor (`flux`, `flux-multi`, `nova-2`, `nova-3` and `nova-3-medical`), the legacy engine codes `a` and `b`, and `custom` are reserved. Unique across all Telnyx accounts and cannot be changed after creation.",
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^(?!(?:custom|deepgram|deepgram[-_]flux|azure|telnyx|google|xai|assemblyai|speechmatics|soniox|parakeet|nvidia|omi[-_]health|humain|reson8|cohere|openai|distil[-_]whisper|flux|flux[-_]multi|nova[-_]2|nova[-_]3|nova[-_]3[-_]medical|a|b)$)[a-z0-9][a-z0-9_-]*$",
+            "title": "Name",
+            "type": "string"
+          },
+          "supported_encodings": {
+            "anyOf": [
+              {
+                "maxItems": 0
+              },
+              {
+                "contains": {
+                  "const": "linear32"
+                }
+              }
+            ],
+            "description": "Audio formats your engine accepts: any of `linear16`, `linear32`, `mulaw`, `alaw`, `opus`, `amr_nb` and `speex`. It must include `linear32`, the format calls and AI Assistants send. Declaring none (or an empty list) means your engine receives `linear16`, `linear32`, `mulaw` or `alaw`; to receive `opus`, `amr_nb` or `speex`, list them.",
+            "items": {
+              "enum": [
+                "linear16",
+                "linear32",
+                "mulaw",
+                "alaw",
+                "opus",
+                "amr_nb",
+                "speex"
+              ],
+              "type": "string"
+            },
+            "title": "Supported Encodings",
+            "type": "array"
+          },
+          "supported_sample_rates": {
+            "anyOf": [
+              {
+                "maxItems": 0
+              },
+              {
+                "contains": {
+                  "const": 16000
+                }
+              }
+            ],
+            "description": "Audio sample rates (Hz) your engine accepts, from 1 to 48000. It must include `16000`, the rate calls and AI Assistants send. Declaring none (or an empty list) means your engine receives 8000 or 16000 Hz audio; to receive any other rate, list it.",
+            "items": {
+              "maximum": 48000,
+              "minimum": 1,
+              "type": "integer"
+            },
+            "title": "Supported Sample Rates",
+            "type": "array"
+          },
+          "visibility": {
+            "$ref": "#/components/schemas/CommunitySttEngineVisibility"
+          },
+          "websocket_url": {
+            "description": "Must be a `wss://` URL with a host on the public internet; the same rules as when registering.",
+            "pattern": "^wss://(?!(?!(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)\\.(?:25[0-5]|2[0-4]\\d|1\\d\\d|[1-9]?\\d)(?:[:/?#]|$))(?:0[xX][0-9a-fA-F]+|\\d+)(?:\\.(?:0[xX][0-9a-fA-F]+|\\d+))*(?:[:/?#]|$))(?!(?:0|10|127|100\\.(?:6[4-9]|[7-9]\\d|1[01]\\d|12[0-7])|169\\.254|172\\.(?:1[6-9]|2\\d|3[01])|192\\.0\\.[02]|192\\.88\\.99|192\\.168|198\\.1[89]|198\\.51\\.100|203\\.0\\.113|22[4-9]|2[3-5]\\d)\\.\\d{1,3}(?:\\.\\d{1,3})*(?:[:/?#]|$))(?![^/?#@\\s]*\\.(?:[Cc][Oo][Nn][Ss][Uu][Ll]|[Ii][Nn][Tt][Ee][Rr][Nn][Aa][Ll]|[Ll][Oo][Cc][Aa][Ll]|[Ll][Oo][Cc][Aa][Ll][Hh][Oo][Ss][Tt]|[Ll][Oo][Cc][Aa][Ll][Dd][Oo][Mm][Aa][Ii][Nn]|[Ll][Aa][Nn]|[Ss][Vv][Cc]|[Hh][Oo][Mm][Ee]\\.[Aa][Rr][Pp][Aa]|[Tt][Ee][Ll][Nn][Yy][Xx]\\.[Ii][Oo])(?:[:/?#]|$))(?![Tt][Ee][Ll][Nn][Yy][Xx]\\.[Ii][Oo](?:[:/?#]|$))(?![^?#\\s]*\\?(?:[^\u0026#\\s]*\u0026)*[^=\u0026#\\s]*(?:[Tt][Oo][Kk][Ee][Nn]|[Kk][Ee][Yy]|[Ss][Ee][Cc][Rr][Ee][Tt]|[Pp][Aa][Ss][Ss][Ww][Oo][Rr][Dd]|[Pp][Ww][Dd]|[Aa][Uu][Tt][Hh]|[Cc][Rr][Ee][Dd][Ee][Nn][Tt][Ii][Aa][Ll]|[Bb][Ee][Aa][Rr][Ee][Rr]))[^\\s/?#@.:]+(?:\\.[^\\s/?#@.:]+)+(?::(?:6553[0-5]|655[0-2]\\d|65[0-4]\\d{2}|6[0-4]\\d{3}|[1-5]\\d{4}|[1-9]\\d{0,3}))?(?:[/?#]\\S*)?$",
+            "title": "Websocket URL",
+            "type": "string"
+          }
+        },
+        "title": "UpdateCommunitySttEngineRequest",
+        "type": "object"
+      },
+      "ValidationErrorResponse": {
+        "description": "Keys are the invalid field names; values are the list of validation messages for that field.",
+        "properties": {
+          "errors": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "type": "object"
+          }
+        },
+        "title": "ValidationErrorResponse",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/stt_integrations": {
+      "get": {
+        "description": "List every community STT engine your organization has registered, at any status or visibility. Use `GET /stt_integrations/discoverable` instead to also see other organizations' public, active engines.",
+        "operationId": "list_community_stt_engines",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/VisibilityFilter"
+          },
+          {
+            "$ref": "#/components/parameters/community-stt-engines_Page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "connect_timeout_ms": 3000,
+                      "contact_email": null,
+                      "created_at": "2026-09-01T12:00:00Z",
+                      "data_retention_policy_url": null,
+                      "default_model": "v2",
+                      "documentation_url": "https://stt.example.com/docs",
+                      "fallback_engine": null,
+                      "id": "11111111-1111-1111-1111-111111111111",
+                      "models": [
+                        {
+                          "name": "v1",
+                          "supported_languages": [
+                            "en"
+                          ]
+                        },
+                        {
+                          "name": "v2",
+                          "supported_languages": [
+                            "en",
+                            "es"
+                          ]
+                        }
+                      ],
+                      "name": "my-transcription-engine",
+                      "organization_id": "33333333-3333-3333-3333-333333333333",
+                      "review_notes": null,
+                      "review_status": "approved",
+                      "reviewed_at": "2026-09-02T09:30:00Z",
+                      "status": "active",
+                      "supported_encodings": [
+                        "linear16",
+                        "linear32"
+                      ],
+                      "supported_sample_rates": [
+                        8000,
+                        16000
+                      ],
+                      "updated_at": "2026-09-02T09:30:00Z",
+                      "user_id": "22222222-2222-2222-2222-222222222222",
+                      "visibility": "private",
+                      "websocket_url": "wss://stt.example.com/stream"
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 20,
+                    "total_pages": 1,
+                    "total_results": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngineListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": {
+                    "detail": "invalid value for status: must be one of draft, active, disabled, suspended"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid filter parameter."
+          }
+        },
+        "summary": "List your community STT engines",
+        "tags": [
+          "Community STT Engines"
+        ]
+      },
+      "post": {
+        "description": "Register a WebSocket speech-to-text engine. The engine starts at `status: draft` and cannot serve other organizations' traffic until an admin approves it (your own organization can try it with its own key meanwhile). It is `visibility: private` unless you set `public`: a private engine can be used only by your organization, a public one by any organization once it is `active`. See the [Community STT engines guide](/docs/voice/stt/community-engines) for the full review flow.\n\n`websocket_url` must be `wss://` with a real host; a plain `ws://` URL is rejected, and so is a credential embedded in it. Callers bring their own key for your engine: Telnyx stores none, so there is nothing to register here. The engine needs at least one `models` entry.",
+        "operationId": "create_community_stt_engine",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "minimal": {
+                  "value": {
+                    "models": [
+                      {
+                        "name": "v1",
+                        "supported_languages": [
+                          "en"
+                        ]
+                      }
+                    ],
+                    "name": "my-transcription-engine",
+                    "websocket_url": "wss://stt.example.com/stream"
+                  }
+                },
+                "with_capabilities": {
+                  "value": {
+                    "default_model": "v2",
+                    "documentation_url": "https://stt.example.com/docs",
+                    "models": [
+                      {
+                        "name": "v1",
+                        "supported_languages": [
+                          "en"
+                        ]
+                      },
+                      {
+                        "name": "v2",
+                        "supported_languages": [
+                          "en",
+                          "es"
+                        ]
+                      }
+                    ],
+                    "name": "my-transcription-engine",
+                    "supported_encodings": [
+                      "linear16",
+                      "linear32"
+                    ],
+                    "supported_sample_rates": [
+                      8000,
+                      16000
+                    ],
+                    "visibility": "private",
+                    "websocket_url": "wss://stt.example.com/stream"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/CreateCommunitySttEngineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connect_timeout_ms": 3000,
+                  "contact_email": null,
+                  "created_at": "2026-09-01T12:00:00Z",
+                  "data_retention_policy_url": null,
+                  "default_model": "v2",
+                  "documentation_url": "https://stt.example.com/docs",
+                  "fallback_engine": null,
+                  "id": "11111111-1111-1111-1111-111111111111",
+                  "models": [
+                    {
+                      "name": "v1",
+                      "supported_languages": [
+                        "en"
+                      ]
+                    },
+                    {
+                      "name": "v2",
+                      "supported_languages": [
+                        "en",
+                        "es"
+                      ]
+                    }
+                  ],
+                  "name": "my-transcription-engine",
+                  "organization_id": "33333333-3333-3333-3333-333333333333",
+                  "review_notes": null,
+                  "review_status": null,
+                  "reviewed_at": null,
+                  "status": "draft",
+                  "supported_encodings": [
+                    "linear16",
+                    "linear32"
+                  ],
+                  "supported_sample_rates": [
+                    8000,
+                    16000
+                  ],
+                  "updated_at": "2026-09-01T12:00:00Z",
+                  "user_id": "22222222-2222-2222-2222-222222222222",
+                  "visibility": "private",
+                  "websocket_url": "wss://stt.example.com/stream"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": {
+                    "websocket_url": [
+                      "must be a wss:// URL with a host (plaintext ws:// is not accepted)"
+                    ]
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, including a `name` that is invalid or already taken (`{\"errors\": {\"name\": [\"has already been taken\"]}}`)"
+          }
+        },
+        "summary": "Register a community STT engine",
+        "tags": [
+          "Community STT Engines"
+        ]
+      }
+    },
+    "/stt_integrations/discoverable": {
+      "get": {
+        "description": "List every engine you own (any status or visibility), plus every other organization's engine that is `visibility: public` and `status: active`. Each entry is redacted to the fields needed to reference the engine — no owner identifiers, contact details or review-workflow detail, even for your own rows. A row with `status: active` can be used: set `transcription.model` to the row's `name`, or to `\u003cname\u003e/\u003cmodel\u003e` for one of its models, and `transcription.api_key_ref` to your own key for the engine (see its `documentation_url`). Your own `draft` engine can be tried by your organization only; your `disabled` and `suspended` engines are listed too, but cannot serve traffic. Using another organization's engine sends your callers' audio to the publisher's server, so check its `data_retention_policy_url` first. The publisher can withdraw a public engine at any time (by making it private, disabling or deleting it), after which calls that name it stop transcribing with it.",
+        "operationId": "list_discoverable_community_stt_engines",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/VisibilityFilter"
+          },
+          {
+            "$ref": "#/components/parameters/community-stt-engines_Page"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "connect_timeout_ms": 3000,
+                      "created_at": "2026-09-01T12:00:00Z",
+                      "data_retention_policy_url": null,
+                      "default_model": "v2",
+                      "documentation_url": "https://stt.example.com/docs",
+                      "id": "11111111-1111-1111-1111-111111111111",
+                      "models": [
+                        {
+                          "name": "v1",
+                          "supported_languages": [
+                            "en"
+                          ]
+                        },
+                        {
+                          "name": "v2",
+                          "supported_languages": [
+                            "en",
+                            "es"
+                          ]
+                        }
+                      ],
+                      "name": "my-transcription-engine",
+                      "status": "active",
+                      "supported_encodings": [
+                        "linear16",
+                        "linear32"
+                      ],
+                      "supported_sample_rates": [
+                        8000,
+                        16000
+                      ],
+                      "visibility": "public",
+                      "websocket_url": "wss://stt.example.com/stream"
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 20,
+                    "total_pages": 1,
+                    "total_results": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngineDiscoveryListResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": {
+                    "detail": "invalid value for visibility: must be one of private, public"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid filter parameter."
+          }
+        },
+        "summary": "List community STT engines, including other organizations' public ones",
+        "tags": [
+          "Community STT Engines"
+        ]
+      }
+    },
+    "/stt_integrations/{id}": {
+      "delete": {
+        "description": "Delete one of your own community STT engines. The engine disappears from every listing and lookup and can no longer serve traffic, but its `name` stays reserved for your organization: no other organization can register it, and you can register it again later. An assistant or call still configured with that engine name cannot use it until an engine with that name exists again.",
+        "operationId": "delete_community_stt_engine",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EngineId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "The resource was deleted successfully."
+          },
+          "404": {
+            "$ref": "#/components/responses/community-stt-engines_NotFound"
+          }
+        },
+        "summary": "Delete a community STT engine",
+        "tags": [
+          "Community STT Engines"
+        ]
+      },
+      "get": {
+        "description": "Retrieve one of your own community STT engines by ID.",
+        "operationId": "get_community_stt_engine",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EngineId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connect_timeout_ms": 3000,
+                  "contact_email": null,
+                  "created_at": "2026-09-01T12:00:00Z",
+                  "data_retention_policy_url": null,
+                  "default_model": "v2",
+                  "documentation_url": "https://stt.example.com/docs",
+                  "fallback_engine": null,
+                  "id": "11111111-1111-1111-1111-111111111111",
+                  "models": [
+                    {
+                      "name": "v1",
+                      "supported_languages": [
+                        "en"
+                      ]
+                    },
+                    {
+                      "name": "v2",
+                      "supported_languages": [
+                        "en",
+                        "es"
+                      ]
+                    }
+                  ],
+                  "name": "my-transcription-engine",
+                  "organization_id": "33333333-3333-3333-3333-333333333333",
+                  "review_notes": null,
+                  "review_status": "approved",
+                  "reviewed_at": "2026-09-02T09:30:00Z",
+                  "status": "active",
+                  "supported_encodings": [
+                    "linear16",
+                    "linear32"
+                  ],
+                  "supported_sample_rates": [
+                    8000,
+                    16000
+                  ],
+                  "updated_at": "2026-09-02T09:30:00Z",
+                  "user_id": "22222222-2222-2222-2222-222222222222",
+                  "visibility": "private",
+                  "websocket_url": "wss://stt.example.com/stream"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "$ref": "#/components/responses/community-stt-engines_NotFound"
+          }
+        },
+        "summary": "Get a community STT engine",
+        "tags": [
+          "Community STT Engines"
+        ]
+      },
+      "patch": {
+        "description": "Update one of your own community STT engines. `PATCH` behaves the same as `PUT`: only the fields you send are changed. `name` cannot be changed after creation: it may be sent only if it equals the engine's current name, otherwise the request is rejected with a `422`. Changing `websocket_url`, any `supported_*` field, `models` (including any model's `supported_languages`), `default_model`, or narrowing-to-public `visibility` invalidates an existing approval — the engine returns to `review_status: null` and must be re-reviewed, since what was approved is no longer what's being served.",
+        "operationId": "partially_update_community_stt_engine",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EngineId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "update_contact": {
+                  "value": {
+                    "contact_email": "stt-oncall@example.com"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCommunitySttEngineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connect_timeout_ms": 3000,
+                  "contact_email": "stt-oncall@example.com",
+                  "created_at": "2026-09-01T12:00:00Z",
+                  "data_retention_policy_url": null,
+                  "default_model": "v2",
+                  "documentation_url": "https://stt.example.com/docs",
+                  "fallback_engine": null,
+                  "id": "11111111-1111-1111-1111-111111111111",
+                  "models": [
+                    {
+                      "name": "v1",
+                      "supported_languages": [
+                        "en"
+                      ]
+                    },
+                    {
+                      "name": "v2",
+                      "supported_languages": [
+                        "en",
+                        "es"
+                      ]
+                    }
+                  ],
+                  "name": "my-transcription-engine",
+                  "organization_id": "33333333-3333-3333-3333-333333333333",
+                  "review_notes": null,
+                  "review_status": "approved",
+                  "reviewed_at": "2026-09-02T09:30:00Z",
+                  "status": "active",
+                  "supported_encodings": [
+                    "linear16",
+                    "linear32"
+                  ],
+                  "supported_sample_rates": [
+                    8000,
+                    16000
+                  ],
+                  "updated_at": "2026-09-24T08:15:00Z",
+                  "user_id": "22222222-2222-2222-2222-222222222222",
+                  "visibility": "private",
+                  "websocket_url": "wss://stt.example.com/stream"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "$ref": "#/components/responses/community-stt-engines_NotFound"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, including a `name` that is invalid or different from the engine's current name"
+          }
+        },
+        "summary": "Partially update a community STT engine",
+        "tags": [
+          "Community STT Engines"
+        ]
+      },
+      "put": {
+        "description": "Update one of your own community STT engines. Only the fields you send are changed. `name` cannot be changed after creation: it may be sent only if it equals the engine's current name, otherwise the request is rejected with a `422`. Changing `websocket_url`, any `supported_*` field, `models` (including any model's `supported_languages`), `default_model`, or narrowing-to-public `visibility` invalidates an existing approval — the engine returns to `review_status: null` and must be re-reviewed, since what was approved is no longer what's being served.",
+        "operationId": "update_community_stt_engine",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EngineId"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "update_contact": {
+                  "value": {
+                    "contact_email": "stt-oncall@example.com"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCommunitySttEngineRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connect_timeout_ms": 3000,
+                  "contact_email": "stt-oncall@example.com",
+                  "created_at": "2026-09-01T12:00:00Z",
+                  "data_retention_policy_url": null,
+                  "default_model": "v2",
+                  "documentation_url": "https://stt.example.com/docs",
+                  "fallback_engine": null,
+                  "id": "11111111-1111-1111-1111-111111111111",
+                  "models": [
+                    {
+                      "name": "v1",
+                      "supported_languages": [
+                        "en"
+                      ]
+                    },
+                    {
+                      "name": "v2",
+                      "supported_languages": [
+                        "en",
+                        "es"
+                      ]
+                    }
+                  ],
+                  "name": "my-transcription-engine",
+                  "organization_id": "33333333-3333-3333-3333-333333333333",
+                  "review_notes": null,
+                  "review_status": "approved",
+                  "reviewed_at": "2026-09-02T09:30:00Z",
+                  "status": "active",
+                  "supported_encodings": [
+                    "linear16",
+                    "linear32"
+                  ],
+                  "supported_sample_rates": [
+                    8000,
+                    16000
+                  ],
+                  "updated_at": "2026-09-24T08:15:00Z",
+                  "user_id": "22222222-2222-2222-2222-222222222222",
+                  "visibility": "private",
+                  "websocket_url": "wss://stt.example.com/stream"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "$ref": "#/components/responses/community-stt-engines_NotFound"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error, including a `name` that is invalid or different from the engine's current name"
+          }
+        },
+        "summary": "Update a community STT engine",
+        "tags": [
+          "Community STT Engines"
+        ]
+      }
+    },
+    "/stt_integrations/{id}/disable": {
+      "post": {
+        "description": "Pause an `active` engine so it stops serving traffic, without deleting it. Owner-initiated and owner-reversible via `enable`. Only an `active` engine can be disabled. While an engine is disabled, no organization can use it, including other organizations if it is `public`.",
+        "operationId": "disable_community_stt_engine",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EngineId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connect_timeout_ms": 3000,
+                  "contact_email": null,
+                  "created_at": "2026-09-01T12:00:00Z",
+                  "data_retention_policy_url": null,
+                  "default_model": "v2",
+                  "documentation_url": "https://stt.example.com/docs",
+                  "fallback_engine": null,
+                  "id": "11111111-1111-1111-1111-111111111111",
+                  "models": [
+                    {
+                      "name": "v1",
+                      "supported_languages": [
+                        "en"
+                      ]
+                    },
+                    {
+                      "name": "v2",
+                      "supported_languages": [
+                        "en",
+                        "es"
+                      ]
+                    }
+                  ],
+                  "name": "my-transcription-engine",
+                  "organization_id": "33333333-3333-3333-3333-333333333333",
+                  "review_notes": null,
+                  "review_status": "approved",
+                  "reviewed_at": "2026-09-02T09:30:00Z",
+                  "status": "disabled",
+                  "supported_encodings": [
+                    "linear16",
+                    "linear32"
+                  ],
+                  "supported_sample_rates": [
+                    8000,
+                    16000
+                  ],
+                  "updated_at": "2026-09-24T08:20:00Z",
+                  "user_id": "22222222-2222-2222-2222-222222222222",
+                  "visibility": "private",
+                  "websocket_url": "wss://stt.example.com/stream"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/community-stt-engines_BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/community-stt-engines_NotFound"
+          }
+        },
+        "summary": "Disable a community STT engine",
+        "tags": [
+          "Community STT Engines"
+        ]
+      }
+    },
+    "/stt_integrations/{id}/enable": {
+      "post": {
+        "description": "Resume a `disabled` engine. Only a `disabled` engine can be enabled — this cannot clear a Telnyx-initiated `suspended` status (an SLA or abuse action). Contact support if your engine is suspended.",
+        "operationId": "enable_community_stt_engine",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/EngineId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "connect_timeout_ms": 3000,
+                  "contact_email": null,
+                  "created_at": "2026-09-01T12:00:00Z",
+                  "data_retention_policy_url": null,
+                  "default_model": "v2",
+                  "documentation_url": "https://stt.example.com/docs",
+                  "fallback_engine": null,
+                  "id": "11111111-1111-1111-1111-111111111111",
+                  "models": [
+                    {
+                      "name": "v1",
+                      "supported_languages": [
+                        "en"
+                      ]
+                    },
+                    {
+                      "name": "v2",
+                      "supported_languages": [
+                        "en",
+                        "es"
+                      ]
+                    }
+                  ],
+                  "name": "my-transcription-engine",
+                  "organization_id": "33333333-3333-3333-3333-333333333333",
+                  "review_notes": null,
+                  "review_status": "approved",
+                  "reviewed_at": "2026-09-02T09:30:00Z",
+                  "status": "active",
+                  "supported_encodings": [
+                    "linear16",
+                    "linear32"
+                  ],
+                  "supported_sample_rates": [
+                    8000,
+                    16000
+                  ],
+                  "updated_at": "2026-09-24T08:25:00Z",
+                  "user_id": "22222222-2222-2222-2222-222222222222",
+                  "visibility": "private",
+                  "websocket_url": "wss://stt.example.com/stream"
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/CommunitySttEngine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "$ref": "#/components/responses/community-stt-engines_BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/community-stt-engines_NotFound"
+          }
+        },
+        "summary": "Enable a community STT engine",
+        "tags": [
+          "Community STT Engines"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

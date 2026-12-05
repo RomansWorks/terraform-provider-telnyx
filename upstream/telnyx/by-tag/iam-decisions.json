@@ -1,0 +1,721 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamDecision": {
+        "properties": {
+          "action": {
+            "description": "The action decided.",
+            "type": "string"
+          },
+          "allowed_role_ids": {
+            "description": "The roles with an allow statement for the action.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "decision": {
+            "description": "`allow` or `deny`, or `not_iam_managed` when IAM does not decide the request: the organization has not enabled IAM, or the principal is the organization owner.",
+            "enum": [
+              "allow",
+              "deny",
+              "not_iam_managed"
+            ],
+            "type": "string"
+          },
+          "denied_role_ids": {
+            "description": "The roles with a deny statement for the action. A deny wins, so both lists are filled when roles conflict.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "detail": {
+            "description": "The reason, in words.",
+            "type": "string"
+          },
+          "reason": {
+            "description": "Why, as a code. `action_allowed` when the action is allowed, `action_denied` when a role denies it, and `action_not_granted` when no role allows it. `iam_disabled` when the organization has not enabled IAM, and `organization_owner` when the principal is the organization owner, who holds no roles.",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "iam_decision"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "decision",
+          "reason",
+          "detail",
+          "allowed_role_ids",
+          "denied_role_ids",
+          "record_type"
+        ],
+        "type": "object"
+      },
+      "IamDecisionResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IamDecision"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamDecisionsResponse": {
+        "properties": {
+          "data": {
+            "description": "One decision per request, in the order of the requests.",
+            "items": {
+              "$ref": "#/components/schemas/IamDecision"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "IamExplainRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "description": "An exact action ID from the catalog. A wildcard is refused.",
+            "type": "string"
+          },
+          "principal_id": {
+            "description": "The ID of the user or service account to decide for.",
+            "type": "string"
+          },
+          "principal_type": {
+            "description": "Whether the principal is a user or a service account.",
+            "enum": [
+              "user",
+              "service_account"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "principal_type",
+          "principal_id",
+          "action"
+        ],
+        "type": "object"
+      },
+      "IamSimulateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "principal_id": {
+            "description": "The ID of the user or service account to decide for.",
+            "type": "string"
+          },
+          "principal_type": {
+            "description": "Whether the principal is a user or a service account.",
+            "enum": [
+              "user",
+              "service_account"
+            ],
+            "type": "string"
+          },
+          "requests": {
+            "description": "The requests to decide.",
+            "items": {
+              "additionalProperties": false,
+              "properties": {
+                "action": {
+                  "description": "An exact action ID from the catalog. A wildcard is refused.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "type": "object"
+            },
+            "maxItems": 50,
+            "minItems": 1,
+            "type": "array"
+          },
+          "with_role_ids": {
+            "description": "The roles of the organization to decide with, in place of the principal's grants. Duplicates are removed.",
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 10,
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": [
+          "principal_type",
+          "principal_id",
+          "with_role_ids",
+          "requests"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/explain": {
+      "post": {
+        "description": "Returns what IAM decides for one action and one user or service account of the organization, from the principal's current grants, with the roles behind the decision. Nothing is changed.\n\nThe action is an exact action ID, and a wildcard or an unknown action answers `422`. Explain decides for the principal, not for a credential, so it does not apply an API key's scope. For a user other than the owner and one of the seven actions a signed-in user always keeps, it answers `allow` whether or not IAM is enabled. Explain does not check that the principal exists, so an unknown ID is decided like a principal without grants.\n\nOnly the organization owner can call this endpoint. Its action is `iam.explain`. Other users and service account tokens get `403`.",
+        "operationId": "ExplainIamDecision",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "service_account": {
+                  "summary": "Explain an action for a service account",
+                  "value": {
+                    "action": "number_order.create",
+                    "principal_id": "e6cd1ff6-6e3a-4ff3-88d5-2234142c1df2",
+                    "principal_type": "service_account"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamExplainRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "action": "number_order.create",
+                    "allowed_role_ids": [
+                      "8c4a9715-0246-4c6f-9eca-390e13bd8af0"
+                    ],
+                    "decision": "allow",
+                    "denied_role_ids": [],
+                    "detail": "a role allows number_order.create",
+                    "reason": "action_allowed",
+                    "record_type": "iam_decision"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamDecisionResponse"
+                }
+              }
+            },
+            "description": "The decision."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam.explain",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam.explain`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "missing_field": {
+                    "summary": "A field is missing",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10004",
+                          "detail": "A required parameter was missing.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10004"
+                          },
+                          "source": {
+                            "pointer": "/principal_id"
+                          },
+                          "title": "Missing required parameter"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_action": {
+                    "summary": "The action is not an action ID of the catalog",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "action names unknown actions: number_order.*",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/action"
+                          },
+                          "title": "Unprocessable Entity"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "A field is missing, or the action is not an action ID of the catalog."
+          }
+        },
+        "summary": "Explain an IAM decision",
+        "tags": [
+          "IAM Decisions"
+        ]
+      }
+    },
+    "/iam/simulate": {
+      "post": {
+        "description": "Decides a list of requests for a user or a service account as if it held exactly the given roles instead of its current grants, whether or not the organization has enabled IAM. Nothing is changed, so this is how a role is tested before it is granted. One decision comes back per request, in the same order.\n\nA simulate names 1 to 10 roles of the organization and 1 to 50 requests, each an exact action ID. A role of another organization, a wildcard, or an unknown action answers `422`. Simulate decides from the given roles only, so it applies neither an API key's scope nor the actions a signed-in user always keeps. The organization owner holds no roles, so the given roles do not change the owner's decisions.\n\nOnly the organization owner can call this endpoint. Its action is `iam.simulate`. Other users and service account tokens get `403`.",
+        "operationId": "SimulateIamDecisions",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "user": {
+                  "summary": "Test a role for a user",
+                  "value": {
+                    "principal_id": "b1d7e2c4-9a3f-4e58-8c61-0f2a7d5e9b13",
+                    "principal_type": "user",
+                    "requests": [
+                      {
+                        "action": "number_order.create"
+                      },
+                      {
+                        "action": "number.delete"
+                      }
+                    ],
+                    "with_role_ids": [
+                      "8c4a9715-0246-4c6f-9eca-390e13bd8af0"
+                    ]
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamSimulateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "action": "number_order.create",
+                      "allowed_role_ids": [
+                        "8c4a9715-0246-4c6f-9eca-390e13bd8af0"
+                      ],
+                      "decision": "allow",
+                      "denied_role_ids": [],
+                      "detail": "a role allows number_order.create",
+                      "reason": "action_allowed",
+                      "record_type": "iam_decision"
+                    },
+                    {
+                      "action": "number.delete",
+                      "allowed_role_ids": [],
+                      "decision": "deny",
+                      "denied_role_ids": [
+                        "8c4a9715-0246-4c6f-9eca-390e13bd8af0"
+                      ],
+                      "detail": "a role denies number.delete",
+                      "reason": "action_denied",
+                      "record_type": "iam_decision"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamDecisionsResponse"
+                }
+              }
+            },
+            "description": "One decision per request, in the order of the requests."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam.simulate",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam.simulate`."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "unknown_action": {
+                    "summary": "A request names an unknown action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "requests names unknown actions: number.remove",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/requests"
+                          },
+                          "title": "Unprocessable Entity"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_role": {
+                    "summary": "A role does not exist in the organization",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "with_role_ids names roles that do not exist: 0d6f3b2a-8e41-4c97-b5a0-7e2c9d1f4a68",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/with_role_ids"
+                          },
+                          "title": "Unprocessable Entity"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "A field is missing, a role does not exist in the organization, or a request names an unknown action."
+          }
+        },
+        "summary": "Simulate IAM decisions",
+        "tags": [
+          "IAM Decisions"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

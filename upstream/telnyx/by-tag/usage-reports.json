@@ -157,6 +157,76 @@
         },
         "type": "object"
       },
+      "UsageReportsSummaryCost": {
+        "description": "Total cost of one product in one currency",
+        "properties": {
+          "amount": {
+            "description": "Total cost in that currency",
+            "example": 12.345,
+            "type": "number"
+          },
+          "currency": {
+            "description": "ISO 4217 currency code",
+            "example": "USD",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UsageReportsSummaryMeta": {
+        "description": "The time range the summary covers, widened to whole UTC hours",
+        "properties": {
+          "end_time": {
+            "description": "End of the range counted (exclusive). UTC, YYYY-MM-DDThh:mm:ss.fffZ",
+            "example": "2024-03-01T00:00:00.000Z",
+            "type": "string"
+          },
+          "start_time": {
+            "description": "Start of the range counted (inclusive). UTC, YYYY-MM-DDThh:mm:ss.fffZ",
+            "example": "2024-02-01T00:00:00.000Z",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "UsageReportsSummaryRecord": {
+        "description": "Usage of one product in the time range",
+        "properties": {
+          "costs": {
+            "description": "Total cost per currency. Empty when the product records no cost",
+            "items": {
+              "$ref": "#/components/schemas/UsageReportsSummaryCost"
+            },
+            "type": "array"
+          },
+          "product": {
+            "description": "Product name, as accepted by the usage reports endpoint",
+            "example": "messaging",
+            "type": "string"
+          },
+          "record_count": {
+            "description": "Number of usage records",
+            "example": 1520,
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      },
+      "UsageReportsSummaryResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/UsageReportsSummaryRecord"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/UsageReportsSummaryMeta"
+          }
+        },
+        "type": "object"
+      },
       "legacy_published_account_billing_usage_reports_SourceResponse": {
         "properties": {
           "parameter": {
@@ -340,7 +410,7 @@
         "operationId": "GetUsageReports",
         "parameters": [
           {
-            "description": "Telnyx product",
+            "description": "Product to report on, for example `sip-trunking` or `messaging`. The valid values are the `product` values returned by `GET /usage_reports/options`; `GET /usage_reports/summary` returns the products with usage in a time range.",
             "examples": {
               "product=messaging": {
                 "summary": "messaging",
@@ -640,9 +710,9 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get Telnyx product usage data (BETA)",
+        "summary": "Get Telnyx product usage data",
         "tags": [
-          "Usage Reports (BETA)"
+          "Usage Reports"
         ],
         "x-latency-category": "interactive"
       }
@@ -653,7 +723,7 @@
         "operationId": "ListUsageReportsOptions",
         "parameters": [
           {
-            "description": "Options (dimensions and metrics) for a given product. If none specified, all products will be returned.",
+            "description": "Product to return options (dimensions and metrics) for, for example `sip-trunking` or `messaging`. Omit it to return every product, which is the full list of valid `product` values.",
             "examples": {
               "product=wireless": {
                 "summary": "Specify a product if you know what you're looking for",
@@ -709,9 +779,170 @@
             "description": "Internal Server Error"
           }
         },
-        "summary": "Get Usage Reports query options (BETA)",
+        "summary": "Get Usage Reports query options",
         "tags": [
-          "Usage Reports (BETA)"
+          "Usage Reports"
+        ],
+        "x-latency-category": "interactive"
+      }
+    },
+    "/usage_reports/summary": {
+      "get": {
+        "description": "List the products the account has usage on in the time range, with the record count and the total cost in each currency. Products with no usage are omitted. Use it to find which products to request from the usage reports endpoint.\n\nProvide either `date_range` or both `start_date` and `end_date`. The time range can span at most 31 days. Usage is counted by the hour, so the range is widened to whole UTC hours, and `meta` returns the range that was counted.",
+        "operationId": "GetUsageReportsSummary",
+        "parameters": [
+          {
+            "description": "The start of the time range. Usage is counted by the hour, so the start is rounded down to the hour. The maximum time range is 31 days. Format: YYYY-MM-DDTHH:mm:ssZ",
+            "examples": {
+              "start_date=2024-02-01T00:00:00Z": {
+                "summary": "Usage from this hour on",
+                "value": "2024-02-01T00:00:00Z"
+              }
+            },
+            "in": "query",
+            "name": "start_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The end of the time range (exclusive). Usage is counted by the hour, so an hour that starts before the end is included in full. The maximum time range is 31 days. Format: YYYY-MM-DDTHH:mm:ssZ",
+            "examples": {
+              "end_date=2024-03-01T00:00:00Z": {
+                "summary": "Usage before this time",
+                "value": "2024-03-01T00:00:00Z"
+              }
+            },
+            "in": "query",
+            "name": "end_date",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "A date literal that sets the time range, used instead of `start_date` and `end_date`. The range it resolves to can span at most 31 days.",
+            "examples": {
+              "date_range=last_7_days": {
+                "summary": "last_7_days - Usage since `00:00:00` 7 days ago",
+                "value": "last_7_days"
+              },
+              "date_range=last_month": {
+                "summary": "last_month - Usage of the previous calendar month",
+                "value": "last_month"
+              }
+            },
+            "in": "query",
+            "name": "date_range",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Bearer token used to authenticate the request.",
+            "in": "header",
+            "name": "authorization_bearer",
+            "schema": {
+              "description": "Authenticates the request with your Telnyx API V2 KEY",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "costs": [
+                        {
+                          "amount": 12.345,
+                          "currency": "USD"
+                        }
+                      ],
+                      "product": "messaging",
+                      "record_count": 1520
+                    },
+                    {
+                      "costs": [
+                        {
+                          "amount": 3.2,
+                          "currency": "EUR"
+                        },
+                        {
+                          "amount": 41.0625,
+                          "currency": "USD"
+                        }
+                      ],
+                      "product": "sip-trunking",
+                      "record_count": 8734
+                    },
+                    {
+                      "costs": [],
+                      "product": "verify-2fa",
+                      "record_count": 96
+                    }
+                  ],
+                  "meta": {
+                    "end_time": "2024-03-01T00:00:00.000Z",
+                    "start_time": "2024-02-01T00:00:00.000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/UsageReportsSummaryResponse"
+                }
+              }
+            },
+            "description": "Successful"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10004",
+                      "detail": "Start/end combination should be provided,having end date equal or greater than start; and start/end date difference less or equals to 31 days in any chronology units.",
+                      "source": {
+                        "parameter": "start_date/end_date"
+                      },
+                      "title": "Invalid date/time interval."
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/usage_reports_usage_reports_ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10007",
+                      "detail": "The usage summary could not be computed. Please retry later.",
+                      "title": "Unexpected error"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/usage_reports_usage_reports_ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "summary": "Get a usage summary by product",
+        "tags": [
+          "Usage Reports"
         ],
         "x-latency-category": "interactive"
       }

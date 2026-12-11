@@ -12,33 +12,12 @@
           "type": "string"
         }
       },
-      "wireless_PageNumber": {
-        "description": "The page number to load.",
-        "in": "query",
-        "name": "page[number]",
-        "schema": {
-          "default": 1,
-          "minimum": 1,
-          "type": "integer"
-        }
-      },
       "wireless_PageNumber_c5290d5308": {
         "description": "The page number to load.",
         "in": "query",
         "name": "page[number]",
         "schema": {
           "default": 1,
-          "minimum": 1,
-          "type": "integer"
-        }
-      },
-      "wireless_PageSize": {
-        "description": "The size of the page.",
-        "in": "query",
-        "name": "page[size]",
-        "schema": {
-          "default": 20,
-          "maximum": 250,
           "minimum": 1,
           "type": "integer"
         }
@@ -66,44 +45,6 @@
         },
         "description": "Resource not found"
       },
-      "sim-cards-monitoring_wireless_GenericErrorResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10007",
-                  "detail": "An unexpected error occured.",
-                  "title": "Unexpected error"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/wireless_Errors"
-            }
-          }
-        },
-        "description": "Unexpected error"
-      },
-      "sim-cards-monitoring_wireless_UnprocessableEntity": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10027",
-                  "detail": "The server understood the syntax of the request but was unable to process the instructions.",
-                  "title": "Unprocessable Entity"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/wireless_Errors"
-            }
-          }
-        },
-        "description": "Unprocessable entity. Check the 'detail' field in response for details."
-      },
       "wireless_GenericErrorResponse_c5290d5308": {
         "content": {
           "application/json": {
@@ -127,16 +68,6 @@
           }
         },
         "description": "Unexpected error"
-      },
-      "wireless_ResourceNotFound": {
-        "content": {
-          "application/json": {
-            "schema": {
-              "$ref": "#/components/schemas/wireless_Error"
-            }
-          }
-        },
-        "description": "Resource not found"
       },
       "wireless_UnprocessableEntity_c5290d5308": {
         "content": {
@@ -332,52 +263,6 @@
           "title"
         ],
         "type": "object"
-      },
-      "wireless_Error": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ],
-        "type": "object"
-      },
-      "wireless_Errors": {
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/wireless_Error"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
       }
     },
     "securitySchemes": {
@@ -496,169 +381,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/wireless/detail/records/reports": {
-      "get": {
-        "description": "Returns the WDR Reports that match the given parameters.",
-        "operationId": "GetWdrReports",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/wireless_PageNumber"
-          },
-          {
-            "$ref": "#/components/parameters/wireless_PageSize"
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "items": {
-                        "$ref": "#/components/schemas/WdrReport"
-                      },
-                      "type": "array"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response"
-          },
-          "401": {
-            "description": "Unauthorized"
-          },
-          "default": {
-            "$ref": "#/components/responses/sim-cards-monitoring_wireless_GenericErrorResponse"
-          }
-        },
-        "summary": "Get all Wireless Detail Records (WDRs) Reports",
-        "tags": [
-          "Reporting"
-        ],
-        "x-latency-category": "responsive"
-      },
-      "post": {
-        "description": "Asynchronously create a report containing Wireless Detail Records (WDRs) for the SIM cards that consumed wireless data in the given time period.\n",
-        "operationId": "CreateWdrReport",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WdrReportRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/WdrReport"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response"
-          },
-          "422": {
-            "$ref": "#/components/responses/sim-cards-monitoring_wireless_UnprocessableEntity"
-          },
-          "default": {
-            "$ref": "#/components/responses/sim-cards-monitoring_wireless_GenericErrorResponse"
-          }
-        },
-        "summary": "Create a Wireless Detail Records (WDRs) Report",
-        "tags": [
-          "Reporting"
-        ],
-        "x-latency-category": "background"
-      }
-    },
-    "/wireless/detail/records/reports/{id}": {
-      "delete": {
-        "description": "Permanently deletes the specified Wireless Detail Record (WDR) report.",
-        "operationId": "DeleteWdrReport",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ResourceId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/WdrReport"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response"
-          },
-          "404": {
-            "$ref": "#/components/responses/wireless_ResourceNotFound"
-          },
-          "default": {
-            "$ref": "#/components/responses/sim-cards-monitoring_wireless_GenericErrorResponse"
-          }
-        },
-        "summary": "Delete a Wireless Detail Record (WDR) Report",
-        "tags": [
-          "Reporting"
-        ],
-        "x-latency-category": "responsive"
-      },
-      "get": {
-        "description": "Returns a single Wireless Detail Record (WDR) report by its identifier, including its parameters and current status.",
-        "operationId": "GetWdrReport",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/ResourceId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/WdrReport"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response"
-          },
-          "404": {
-            "$ref": "#/components/responses/wireless_ResourceNotFound"
-          },
-          "default": {
-            "$ref": "#/components/responses/sim-cards-monitoring_wireless_GenericErrorResponse"
-          }
-        },
-        "summary": "Get a Wireless Detail Record (WDR) Report",
-        "tags": [
-          "Reporting"
-        ],
-        "x-latency-category": "background"
-      }
-    },
     "/wireless/detail_records_reports": {
       "get": {
         "description": "Returns the WDR Reports that match the given parameters.",

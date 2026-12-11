@@ -50,25 +50,6 @@
           }
         },
         "description": "Unexpected error"
-      },
-      "phone-numbers_messaging_GenericErrorResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10007",
-                  "detail": "An unexpected error occured.",
-                  "title": "Unexpected error"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/messaging_Errors"
-            }
-          }
-        },
-        "description": "Unexpected error"
       }
     },
     "schemas": {
@@ -255,6 +236,7 @@
           "messaging_profile_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
           "phone_number": "+18005550001",
           "record_type": "messaging_settings",
+          "test_mode": false,
           "traffic_type": "A2P",
           "type": "tollfree",
           "updated_at": "2019-01-23T18:10:02.574Z"
@@ -340,6 +322,10 @@
             },
             "type": "array"
           },
+          "test_mode": {
+            "description": "If true, one can send test messages from this number to the verified phone number without campaign registration",
+            "type": "boolean"
+          },
           "traffic_type": {
             "description": "The messaging traffic or use case for which the number is currently configured.",
             "example": "P2P",
@@ -389,44 +375,13 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "test_mode": {
+            "description": "If true, one can send test messages from this number to the verified phone number.",
+            "type": "boolean"
           }
         },
         "type": "object"
-      },
-      "messaging_Error": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "x-format": "integer"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "format": "json-pointer",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ]
       },
       "messaging_Error_0b38e7044b": {
         "properties": {
@@ -462,16 +417,6 @@
           "code",
           "title"
         ]
-      },
-      "messaging_Errors": {
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/messaging_Error"
-            },
-            "type": "array"
-          }
-        }
       },
       "messaging_Errors_0b38e7044b": {
         "properties": {
@@ -627,91 +572,6 @@
   },
   "openapi": "3.1.0",
   "paths": {
-    "/messaging_numbers/bulk_updates": {
-      "post": {
-        "description": "Update the messaging settings of multiple phone numbers in a single request.",
-        "operationId": "BulkUpdateMessagingSettingsOnPhoneNumbers",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/BulkMessagingSettingsUpdatePhoneNumbersRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/BulkMessagingSettingsUpdatePhoneNumbers"
-                    }
-                  },
-                  "title": "Retrieve bulk update messaging settings Response",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response with details about messaging bulk update phone numbers."
-          },
-          "4XX": {
-            "$ref": "#/components/responses/phone-numbers_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "Bulk update phone number profiles",
-        "tags": [
-          "Number Settings"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
-    "/messaging_numbers/bulk_updates/{order_id}": {
-      "get": {
-        "description": "Retrieve the status of a previously submitted bulk update of messaging settings.",
-        "operationId": "GetBulkUpdateMessagingSettingsOnPhoneNumbersStatus",
-        "parameters": [
-          {
-            "description": "Order ID to verify bulk update status.",
-            "in": "path",
-            "name": "order_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/BulkMessagingSettingsUpdatePhoneNumbers"
-                    }
-                  },
-                  "title": "Retrieve bulk update messaging settings Response",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response with details about messaging bulk update phone numbers."
-          },
-          "4XX": {
-            "$ref": "#/components/responses/phone-numbers_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "Retrieve bulk update status",
-        "tags": [
-          "Number Settings"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
     "/messaging_numbers_bulk_updates": {
       "post": {
         "description": "Starts a bulk update of messaging-profile assignments for the supplied phone numbers. The response identifies the order used to monitor processing.",

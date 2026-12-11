@@ -1,25 +1,6 @@
 {
   "components": {
     "responses": {
-      "10dlc_GenericErrorResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10007",
-                  "detail": "An unexpected error occured.",
-                  "title": "Unexpected error"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/10dlc_Errors"
-            }
-          }
-        },
-        "description": "Generic response error"
-      },
       "10dlc_GenericErrorResponse_ca4eb0ad6f": {
         "content": {
           "application/json": {
@@ -45,37 +26,6 @@
       }
     },
     "schemas": {
-      "10dlc_Error": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ],
-        "type": "object"
-      },
       "10dlc_Error_ca4eb0ad6f": {
         "properties": {
           "code": {
@@ -105,17 +55,6 @@
           "code",
           "title"
         ],
-        "type": "object"
-      },
-      "10dlc_Errors": {
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/10dlc_Error"
-            },
-            "type": "array"
-          }
-        },
         "type": "object"
       },
       "10dlc_HTTPValidationError": {
@@ -404,6 +343,102 @@
         "type": "object"
       },
       "CreateBrand": {
+        "oneOf": [
+          {
+            "description": "Required fields for entityType SOLE_PROPRIETOR.",
+            "properties": {
+              "entityType": {
+                "enum": [
+                  "SOLE_PROPRIETOR"
+                ],
+                "type": "string"
+              },
+              "firstName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "lastName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "mobilePhone": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "entityType",
+              "firstName",
+              "lastName",
+              "mobilePhone"
+            ]
+          },
+          {
+            "description": "Required fields for entityType PRIVATE_PROFIT, NON_PROFIT, GOVERNMENT.",
+            "properties": {
+              "companyName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ein": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "entityType": {
+                "enum": [
+                  "PRIVATE_PROFIT",
+                  "NON_PROFIT",
+                  "GOVERNMENT"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "entityType",
+              "companyName",
+              "ein"
+            ]
+          },
+          {
+            "description": "Required fields for entityType PUBLIC_PROFIT.",
+            "properties": {
+              "businessContactEmail": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "companyName": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "ein": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "entityType": {
+                "enum": [
+                  "PUBLIC_PROFIT"
+                ],
+                "type": "string"
+              },
+              "stockExchange": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "stockSymbol": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "entityType",
+              "companyName",
+              "ein",
+              "stockExchange",
+              "stockSymbol",
+              "businessContactEmail"
+            ]
+          }
+        ],
         "properties": {
           "businessContactEmail": {
             "description": "Business contact email.\n\nRequired if `entityType` is `PUBLIC_PROFIT`. Otherwise, it is recommended to either omit this field or set it to `null`.",
@@ -421,7 +456,7 @@
           "companyName": {
             "description": "(Required for Non-profit/private/public) Legal company name.",
             "example": "ABC Inc.",
-            "maxLength": 100,
+            "maxLength": 255,
             "title": "Companyname",
             "type": "string"
           },
@@ -435,14 +470,14 @@
           "displayName": {
             "description": "Display name, marketing name, or DBA name of the brand.",
             "example": "ABC Mobile",
-            "maxLength": 100,
+            "maxLength": 255,
             "title": "Displayname",
             "type": "string"
           },
           "ein": {
             "description": "(Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits in U.S.",
             "example": "111111111",
-            "maxLength": 20,
+            "maxLength": 21,
             "title": "Ein",
             "type": "string"
           },
@@ -509,6 +544,7 @@
             "description": "Postal codes. Use 5 digit zipcode for United States",
             "example": "10001",
             "maxLength": 10,
+            "minLength": 4,
             "title": "Postalcode",
             "type": "string"
           },
@@ -516,6 +552,7 @@
             "description": "State. Must be 2 letters code for United States.",
             "example": "NY",
             "maxLength": 20,
+            "minLength": 2,
             "title": "State",
             "type": "string"
           },
@@ -563,9 +600,10 @@
             "type": "string"
           },
           "website": {
-            "description": "Brand website URL.",
+            "description": "Brand website HTTP(S) URL.",
             "example": "http://www.abcmobile.com",
-            "maxLength": 100,
+            "format": "uri",
+            "maxLength": 255,
             "title": "Website",
             "type": "string"
           }
@@ -575,7 +613,12 @@
           "displayName",
           "country",
           "email",
-          "vertical"
+          "vertical",
+          "phone",
+          "street",
+          "city",
+          "state",
+          "postalCode"
         ],
         "title": "CreateBrand",
         "type": "object"
@@ -666,6 +709,24 @@
             "title": "Evpid",
             "type": "string"
           },
+          "expirationDate": {
+            "description": "Date the vet actually expired, in ISO 8601 format. Null while the record is active, and can also be null on some expired records.",
+            "format": "date-time",
+            "title": "expirationDate",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "validUntil": {
+            "description": "Expiry date assigned to the vet by the vetting provider, in ISO 8601 format. This may differ from the date the vet actually expired (see expirationDate).",
+            "format": "date-time",
+            "title": "validUntil",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "vettedDate": {
             "description": "Vetting effective date. This is the date when vetting was completed, or the starting effective date in ISO 8601 format. If this date is missing, then the vetting was not complete or not valid.",
             "title": "vettedDate",
@@ -685,6 +746,18 @@
             "description": "Vetting score ranging from 0-100.",
             "title": "vettingScore",
             "type": "integer"
+          },
+          "vettingStatus": {
+            "description": "Status of the vetting record.",
+            "enum": [
+              "PENDING",
+              "UNSCORE",
+              "ACTIVE",
+              "FAILED",
+              "EXPIRED"
+            ],
+            "title": "vettingStatus",
+            "type": "string"
           },
           "vettingToken": {
             "description": "Required by some providers for vetting record confirmation.",
@@ -1264,13 +1337,6 @@
             "type": "string"
           }
         },
-        "required": [
-          "entityType",
-          "displayName",
-          "country",
-          "email",
-          "vertical"
-        ],
         "title": "UpdateBrand",
         "type": "object"
       },
@@ -1355,19 +1421,6 @@
         "example": "TECHNOLOGY",
         "title": "Vertical",
         "type": "string"
-      },
-      "brands_HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "title": "Detail",
-            "type": "array"
-          }
-        },
-        "title": "HTTPValidationError",
-        "type": "object"
       }
     },
     "securitySchemes": {
@@ -1957,39 +2010,9 @@
         ]
       }
     },
-    "/10dlc/brand/{brandId}/2faEmail": {
-      "post": {
-        "description": "Requests a new two-factor authentication email for the specified 10DLC brand. Complete verification through the link delivered to the brand contact before continuing registration.",
-        "operationId": "ResendBrand2faEmail",
-        "parameters": [
-          {
-            "description": "Unique identifier of the brand.",
-            "in": "path",
-            "name": "brandId",
-            "required": true,
-            "schema": {
-              "title": "Brandid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Successful Response"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/10dlc_GenericErrorResponse_ca4eb0ad6f"
-          }
-        },
-        "summary": "Resend brand 2FA email",
-        "tags": [
-          "Brands"
-        ]
-      }
-    },
     "/10dlc/brand/{brandId}/externalVetting": {
       "get": {
-        "description": "Get list of valid external vetting record for a given brand",
+        "description": "Get list of external vetting records for a given brand. Only ACTIVE records are returned unless `vettingStatus` is set.",
         "operationId": "ListExternalVettings",
         "parameters": [
           {
@@ -2001,6 +2024,31 @@
               "title": "Brandid",
               "type": "string"
             }
+          },
+          {
+            "description": "Filter vetting records by status. Repeat the parameter to include multiple statuses, for example `?vettingStatus=ACTIVE\u0026vettingStatus=EXPIRED`.",
+            "explode": true,
+            "in": "query",
+            "name": "vettingStatus",
+            "required": false,
+            "schema": {
+              "default": [
+                "ACTIVE"
+              ],
+              "items": {
+                "enum": [
+                  "PENDING",
+                  "UNSCORE",
+                  "ACTIVE",
+                  "FAILED",
+                  "EXPIRED"
+                ],
+                "type": "string"
+              },
+              "title": "Vettingstatus",
+              "type": "array"
+            },
+            "style": "form"
           }
         ],
         "responses": {
@@ -2009,12 +2057,15 @@
               "application/json": {
                 "example": [
                   {
-                    "createDate": "createDate",
-                    "evpId": "Evpid",
-                    "vettedDate": "vettedDate",
-                    "vettingClass": "Vettingclass",
+                    "createDate": "2026-01-15T14:30:00.000Z",
+                    "evpId": "AEGIS",
+                    "expirationDate": null,
+                    "validUntil": "2027-01-15T14:30:00.000Z",
+                    "vettedDate": "2026-01-15T14:30:00.000Z",
+                    "vettingClass": "STANDARD",
                     "vettingId": "vettingId",
-                    "vettingScore": 0,
+                    "vettingScore": 80,
+                    "vettingStatus": "ACTIVE",
                     "vettingToken": "vettingToken"
                   }
                 ],
@@ -2421,54 +2472,6 @@
         "tags": [
           "Brands"
         ]
-      }
-    },
-    "/10dlc/brand_feedback/{brandId}": {
-      "get": {
-        "description": "Get feedback about a brand by ID. This endpoint can be used after creating or revetting\na brand.\n\nPossible values for `.category[].id`:\n\n* `TAX_ID` - Data mismatch related to tax id and its associated properties.\n* `STOCK_SYMBOL` - Non public entity registered as a public for profit entity or\n  the stock information mismatch.\n* `GOVERNMENT_ENTITY` - Non government entity registered as a government entity.\n  Must be a U.S. government entity.\n* `NONPROFIT` - Not a recognized non-profit entity. No IRS tax-exempt status\n  found.\n* `OTHERS` - Details of the data misrepresentation if any.",
-        "operationId": "GetBrandFeedbackById",
-        "parameters": [
-          {
-            "description": "Unique identifier of the brand.",
-            "in": "path",
-            "name": "brandId",
-            "required": true,
-            "schema": {
-              "title": "Brandid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/BrandFeedback"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/brands_HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/10dlc_GenericErrorResponse"
-          }
-        },
-        "summary": "Get Brand Feedback By Id",
-        "tags": [
-          "Brands"
-        ],
-        "x-latency-category": "responsive"
       }
     }
   },

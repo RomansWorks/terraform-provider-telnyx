@@ -1,0 +1,1205 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "IamPaginationMeta": {
+        "properties": {
+          "page_number": {
+            "description": "The page returned, counting from 1.",
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "The number of results per page.",
+            "type": "integer"
+          },
+          "total_pages": {
+            "description": "The number of pages.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The number of results across all pages.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page_number",
+          "page_size",
+          "total_pages",
+          "total_results"
+        ],
+        "type": "object"
+      },
+      "IamRoleStatement": {
+        "properties": {
+          "actions": {
+            "description": "Action IDs, wildcards such as `number_order.*`, or `*`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/IamRoleStatementConditions",
+            "description": "The statement's conditions. `ip` is `null` when the statement has no IP condition."
+          },
+          "created_at": {
+            "description": "When the statement was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "effect": {
+            "description": "Whether the statement allows or denies its actions.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "The statement's ID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "iam_role_statement"
+            ],
+            "type": "string"
+          },
+          "role_id": {
+            "description": "The role the statement belongs to.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "When the statement was last changed.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "role_id",
+          "effect",
+          "actions",
+          "conditions",
+          "record_type",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "IamRoleStatementConditions": {
+        "description": "Conditions a request must meet for the statement to apply to it.",
+        "properties": {
+          "ip": {
+            "description": "IPv4 or IPv6 addresses or CIDR ranges, such as `203.0.113.0/24`. The statement applies only to requests from one of them. A bare address is a single host. `null` means no IP condition.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "IamRoleStatementCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number_order.*`, which covers every action ID that starts with `number_order.`, or `*`, which covers every action. Every entry must match the catalog. Duplicates are removed.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/IamRoleStatementConditions",
+            "description": "Optional conditions. Without them, the statement applies to every request."
+          },
+          "effect": {
+            "default": "allow",
+            "description": "Whether the statement allows or denies its actions.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions"
+        ],
+        "type": "object"
+      },
+      "IamRoleStatementReplaceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number_order.*`, which covers every action ID that starts with `number_order.`, or `*`, which covers every action. Every entry must match the catalog. Duplicates are removed.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "conditions": {
+            "$ref": "#/components/schemas/IamRoleStatementConditions",
+            "description": "Optional conditions. Leaving them out clears the statement's conditions."
+          },
+          "effect": {
+            "description": "Whether the statement allows or denies its actions.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "effect",
+          "actions"
+        ],
+        "type": "object"
+      },
+      "IamRoleStatementResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IamRoleStatement"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamRoleStatementsListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IamRoleStatement"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IamPaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/roles/{role_id}/statements": {
+      "get": {
+        "description": "Lists a role's statements, oldest first.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.read`. Other users and service account tokens get `403`.",
+        "operationId": "ListIamRoleStatements",
+        "parameters": [
+          {
+            "description": "The role's ID.",
+            "example": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+            "in": "path",
+            "name": "role_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page to return, counting from 1.",
+            "in": "query",
+            "name": "page[number]",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The number of results per page.",
+            "in": "query",
+            "name": "page[size]",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 250,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "actions": [
+                        "phone_numbers.list",
+                        "number_order.create",
+                        "number.update"
+                      ],
+                      "conditions": {
+                        "ip": null
+                      },
+                      "created_at": "2026-11-24T10:15:30.123456Z",
+                      "effect": "allow",
+                      "id": "f319340f-b0f0-4c3e-a0e5-d5f65bc1bc4a",
+                      "record_type": "iam_role_statement",
+                      "role_id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                      "updated_at": "2026-11-24T10:15:30.123456Z"
+                    },
+                    {
+                      "actions": [
+                        "number.delete"
+                      ],
+                      "conditions": {
+                        "ip": null
+                      },
+                      "created_at": "2026-11-24T10:22:08.654321Z",
+                      "effect": "deny",
+                      "id": "a52c8e71-3d94-4f0b-b6e2-9c17d4f8a023",
+                      "record_type": "iam_role_statement",
+                      "role_id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                      "updated_at": "2026-11-24T10:22:08.654321Z"
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 25,
+                    "total_pages": 1,
+                    "total_results": 2
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleStatementsListResponse"
+                }
+              }
+            },
+            "description": "One page of statements."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.read`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/roles/:role_id/statements"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no role with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10033",
+                      "detail": "The 'size' parameter must be less than or equal to 250.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10033"
+                      },
+                      "source": {
+                        "pointer": "/page/size",
+                        "value": 500
+                      },
+                      "title": "Value outside of range"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "Invalid paging or filter parameters."
+          }
+        },
+        "summary": "List IAM role statements",
+        "tags": [
+          "IAM Role Statements"
+        ]
+      },
+      "post": {
+        "description": "Adds one statement to a role. A statement has an effect, `allow` unless it says `deny`, and a list of actions: exact action IDs, wildcards such as `number_order.*`, or `*`. Every entry must match the catalog, and there is no upper limit on the number of entries. A role can hold both an allow and a deny, such as an allow of `number.*` and a deny of `number.delete`. A statement can also carry `conditions.ip`, a list of IPv4 or IPv6 addresses or CIDR ranges, and then applies only to requests from those addresses. A change applies to new requests within five seconds.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.update`. Other users and service account tokens get `403`.",
+        "operationId": "CreateIamRoleStatement",
+        "parameters": [
+          {
+            "description": "The role's ID.",
+            "example": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+            "in": "path",
+            "name": "role_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "allow": {
+                  "summary": "Allow three actions",
+                  "value": {
+                    "actions": [
+                      "phone_numbers.list",
+                      "number_order.create",
+                      "number.update"
+                    ]
+                  }
+                },
+                "deny": {
+                  "summary": "Deny one action",
+                  "value": {
+                    "actions": [
+                      "number.delete"
+                    ],
+                    "effect": "deny"
+                  }
+                },
+                "from_network": {
+                  "summary": "Allow number actions from one network only",
+                  "value": {
+                    "actions": [
+                      "number.*"
+                    ],
+                    "conditions": {
+                      "ip": [
+                        "203.0.113.0/24",
+                        "2001:db8::/32"
+                      ]
+                    }
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamRoleStatementCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "phone_numbers.list",
+                      "number_order.create",
+                      "number.update"
+                    ],
+                    "conditions": {
+                      "ip": null
+                    },
+                    "created_at": "2026-11-24T10:15:30.123456Z",
+                    "effect": "allow",
+                    "id": "f319340f-b0f0-4c3e-a0e5-d5f65bc1bc4a",
+                    "record_type": "iam_role_statement",
+                    "role_id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                    "updated_at": "2026-11-24T10:15:30.123456Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleStatementResponse"
+                }
+              }
+            },
+            "description": "The new statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.update`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/roles/:role_id/statements"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no role with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalid_ip": {
+                    "summary": "An entry of `conditions.ip` is not an address or CIDR range",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "must contain valid IP addresses or CIDRs",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/conditions/ip"
+                          },
+                          "title": "Invalid role statements"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_action": {
+                    "summary": "An entry matches no action of the catalog",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "One or more actions provided do not exist.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/actions"
+                          },
+                          "title": "Invalid role statements"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "An entry matches no action, `actions` is missing or empty, or `conditions.ip` is invalid."
+          }
+        },
+        "summary": "Add a statement to an IAM role",
+        "tags": [
+          "IAM Role Statements"
+        ]
+      }
+    },
+    "/iam/roles/{role_id}/statements/{statement_id}": {
+      "delete": {
+        "description": "Deletes one statement from a role. A role without statements allows nothing.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.update`. Other users and service account tokens get `403`.",
+        "operationId": "DeleteIamRoleStatement",
+        "parameters": [
+          {
+            "description": "The role's ID.",
+            "example": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+            "in": "path",
+            "name": "role_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The statement's ID.",
+            "example": "a52c8e71-3d94-4f0b-b6e2-9c17d4f8a023",
+            "in": "path",
+            "name": "statement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "number.delete"
+                    ],
+                    "conditions": {
+                      "ip": null
+                    },
+                    "created_at": "2026-11-24T10:22:08.654321Z",
+                    "effect": "deny",
+                    "id": "a52c8e71-3d94-4f0b-b6e2-9c17d4f8a023",
+                    "record_type": "iam_role_statement",
+                    "role_id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                    "updated_at": "2026-11-24T10:22:08.654321Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleStatementResponse"
+                }
+              }
+            },
+            "description": "The deleted statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.update`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/roles/:role_id/statements"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no role with this ID, or the role has no statement with this ID."
+          }
+        },
+        "summary": "Delete an IAM role statement",
+        "tags": [
+          "IAM Role Statements"
+        ]
+      },
+      "put": {
+        "description": "Replaces a statement's effect, actions, and conditions. `effect` and `actions` are required, and leaving out `conditions` clears them. A change applies to new requests within five seconds.\n\nOnly the organization owner can call this endpoint. Its action is `iam_roles.update`. Other users and service account tokens get `403`.",
+        "operationId": "ReplaceIamRoleStatement",
+        "parameters": [
+          {
+            "description": "The role's ID.",
+            "example": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+            "in": "path",
+            "name": "role_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "description": "The statement's ID.",
+            "example": "f319340f-b0f0-4c3e-a0e5-d5f65bc1bc4a",
+            "in": "path",
+            "name": "statement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "replace": {
+                  "summary": "Allow every number action",
+                  "value": {
+                    "actions": [
+                      "number.*",
+                      "number_order.*",
+                      "phone_numbers.list"
+                    ],
+                    "effect": "allow"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamRoleStatementReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "number.*",
+                      "number_order.*",
+                      "phone_numbers.list"
+                    ],
+                    "conditions": {
+                      "ip": null
+                    },
+                    "created_at": "2026-11-24T10:15:30.123456Z",
+                    "effect": "allow",
+                    "id": "f319340f-b0f0-4c3e-a0e5-d5f65bc1bc4a",
+                    "record_type": "iam_role_statement",
+                    "role_id": "8c4a9715-0246-4c6f-9eca-390e13bd8af0",
+                    "updated_at": "2026-11-25T08:41:07.000000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamRoleStatementResponse"
+                }
+              }
+            },
+            "description": "The replaced statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_roles.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `iam_roles.update`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/roles/:role_id/statements"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no role with this ID, or the role has no statement with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "invalid_ip": {
+                    "summary": "An entry of `conditions.ip` is not an address or CIDR range",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "must contain valid IP addresses or CIDRs",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/conditions/ip"
+                          },
+                          "title": "Invalid role statements"
+                        }
+                      ]
+                    }
+                  },
+                  "missing_effect": {
+                    "summary": "`effect` is missing",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10004",
+                          "detail": "A required parameter was missing.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10004"
+                          },
+                          "source": {
+                            "pointer": "/effect"
+                          },
+                          "title": "Missing required parameter"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_action": {
+                    "summary": "An entry matches no action of the catalog",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "One or more actions provided do not exist.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/actions"
+                          },
+                          "title": "Invalid role statements"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "An entry matches no action, `effect` or `actions` is missing, or `conditions.ip` is invalid."
+          }
+        },
+        "summary": "Replace an IAM role statement",
+        "tags": [
+          "IAM Role Statements"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

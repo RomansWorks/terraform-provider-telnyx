@@ -221,6 +221,22 @@
           }
         }
       },
+      "TranscriptDeletionInvalidState": {
+        "content": {
+          "application/json": {
+            "example": {
+              "error": {
+                "code": "invalid_state",
+                "message": "the transcript is still being finalized; retry once transcript.completed has been emitted"
+              }
+            },
+            "schema": {
+              "$ref": "#/components/schemas/meeting-sessions_ErrorResponse"
+            }
+          }
+        },
+        "description": "The transcript is not final yet: the session has not reached a terminal status, or it has ended and the transcript is still being finalized."
+      },
       "meeting-sessions_BadRequest": {
         "content": {
           "application/json": {
@@ -287,6 +303,326 @@
       }
     },
     "schemas": {
+      "MeetingDetails": {
+        "additionalProperties": false,
+        "description": "Meeting title and timing for a session, with the participants seen in the meeting and their join and leave events. The transcript is not included.",
+        "properties": {
+          "counts": {
+            "additionalProperties": false,
+            "properties": {
+              "chat_messages": {
+                "description": "Chat messages posted by participants.",
+                "type": "integer"
+              },
+              "participants": {
+                "description": "Number of entries in `participants`.",
+                "type": "integer"
+              },
+              "peak": {
+                "description": "Highest number of participants present at the same time.",
+                "type": "integer"
+              },
+              "present": {
+                "description": "Participants currently in the meeting. 0 once the session has ended.",
+                "type": "integer"
+              },
+              "truncated": {
+                "description": "True when the session has more than 50,000 participant and chat events and the response is built from the first 50,000.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "participants",
+              "present",
+              "peak",
+              "chat_messages",
+              "truncated"
+            ],
+            "type": "object"
+          },
+          "ended_at": {
+            "description": "Timestamp when the session ended, or null if ongoing.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "joined_at": {
+            "description": "Timestamp when the session first became `active`, or null if it never became active. This remains positive admission evidence after terminal transitions.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "meeting_url": {
+            "description": "The meeting URL the bot joins.",
+            "format": "uri",
+            "type": "string"
+          },
+          "participant_events": {
+            "description": "Join and leave events in the order they happened. Speech and chat events are not included; read them from the events operation.",
+            "items": {
+              "$ref": "#/components/schemas/MeetingParticipantEvent"
+            },
+            "type": "array"
+          },
+          "participants": {
+            "description": "One entry per participant ID.",
+            "items": {
+              "$ref": "#/components/schemas/MeetingParticipant"
+            },
+            "type": "array"
+          },
+          "platform": {
+            "description": "Detected meeting platform.",
+            "enum": [
+              "zoom",
+              "google_meet",
+              "teams",
+              "webex",
+              "unknown"
+            ],
+            "type": "string"
+          },
+          "session_id": {
+            "description": "The meeting session this data belongs to.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Session lifecycle status, as on the retrieve operation.",
+            "enum": [
+              "scheduled",
+              "joining",
+              "waiting_for_admission",
+              "active",
+              "leaving",
+              "ended",
+              "failed",
+              "admission_denied"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "Meeting title, or null when none is known. A title read from the meeting is stored shortly after the bot joins, so it can be null on earlier reads.",
+            "maxLength": 512,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title_source": {
+            "description": "Where `title` came from. `calendar` is the title of the calendar event the session was scheduled from. `meeting` is the title the meeting showed the bot after it joined, which can be a generic platform title. Null when `title` is null.",
+            "enum": [
+              "calendar",
+              "meeting",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "session_id",
+          "title",
+          "title_source",
+          "platform",
+          "meeting_url",
+          "status",
+          "joined_at",
+          "ended_at",
+          "participants",
+          "participant_events",
+          "counts"
+        ],
+        "title": "MeetingDetails",
+        "type": "object"
+      },
+      "MeetingDetailsResponse": {
+        "additionalProperties": false,
+        "example": {
+          "data": {
+            "counts": {
+              "chat_messages": 0,
+              "participants": 1,
+              "peak": 1,
+              "present": 0,
+              "truncated": false
+            },
+            "ended_at": "2026-11-24T10:31:12.000Z",
+            "joined_at": "2026-11-24T10:00:00.000Z",
+            "meeting_url": "https://meet.google.com/abc-defg-hij",
+            "participant_events": [
+              {
+                "is_host": true,
+                "name": "Ada L.",
+                "occurred_at": "2026-11-24T10:00:01.000Z",
+                "participant_id": "spaces/x/devices/12",
+                "relative_ts": 1,
+                "type": "join"
+              },
+              {
+                "is_host": true,
+                "name": "Ada L.",
+                "occurred_at": "2026-11-24T10:31:05.000Z",
+                "participant_id": "spaces/x/devices/12",
+                "relative_ts": 1865,
+                "type": "leave"
+              }
+            ],
+            "participants": [
+              {
+                "email": "ada@example.com",
+                "first_joined_at": "2026-11-24T10:00:01.000Z",
+                "id": "spaces/x/devices/12",
+                "is_host": true,
+                "last_left_at": "2026-11-24T10:31:05.000Z",
+                "name": "Ada L.",
+                "status": "left",
+                "talk_time_seconds": 312
+              }
+            ],
+            "platform": "google_meet",
+            "session_id": "mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "status": "ended",
+            "title": "Weekly pipeline review",
+            "title_source": "calendar"
+          }
+        },
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/MeetingDetails"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MeetingParticipant": {
+        "additionalProperties": false,
+        "description": "One participant connection seen in the meeting. The bot itself is not listed.",
+        "properties": {
+          "email": {
+            "description": "Email of the calendar invitee whose display name matches this participant. Filled only for a session scheduled from a connected calendar, when the name matches exactly one invitee or the organizer, and only for the user who owns that calendar connection. Otherwise null. The match is by display name and is not verified by the meeting platform.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "first_joined_at": {
+            "description": "When the participant was first seen joining. Null when the join was not observed and the participant was only seen speaking or chatting.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "The meeting platform's ID for this participant connection. Stable while the participant stays connected; a participant who leaves and rejoins can receive a new ID and then appears as a second entry. The same value is used as `participant_id` on participant events and transcript segments.",
+            "type": "string"
+          },
+          "is_host": {
+            "description": "Whether the participant was a host, using the most recent value seen.",
+            "type": "boolean"
+          },
+          "last_left_at": {
+            "description": "When the participant was last seen leaving. Null when no leave was observed, which is always the case for `present_at_end`.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Display name shown in the meeting, using the most recent value seen. Not a verified identity.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "`present`: the session is live and the participant is in the meeting. `left`: a leave was observed. `present_at_end`: the session ended while the participant was still in the meeting, so no leave was observed.",
+            "enum": [
+              "present",
+              "left",
+              "present_at_end"
+            ],
+            "type": "string"
+          },
+          "talk_time_seconds": {
+            "description": "Approximate total speaking time, from speech start and stop detection.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "is_host",
+          "status",
+          "first_joined_at",
+          "last_left_at",
+          "talk_time_seconds"
+        ],
+        "title": "MeetingParticipant",
+        "type": "object"
+      },
+      "MeetingParticipantEvent": {
+        "additionalProperties": false,
+        "description": "A participant joining or leaving the meeting.",
+        "properties": {
+          "is_host": {
+            "description": "Host status at the time of the event.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "Display name at the time of the event.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "occurred_at": {
+            "description": "When the event happened.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "participant_id": {
+            "description": "Matches `participants[].id`.",
+            "type": "string"
+          },
+          "relative_ts": {
+            "description": "Seconds from meeting start, or null when unavailable.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "type": {
+            "description": "Whether the participant joined or left.",
+            "enum": [
+              "join",
+              "leave"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "participant_id",
+          "name",
+          "is_host",
+          "relative_ts",
+          "occurred_at"
+        ],
+        "title": "MeetingParticipantEvent",
+        "type": "object"
+      },
       "MeetingSessionEvent": {
         "additionalProperties": false,
         "properties": {
@@ -427,6 +763,49 @@
         ],
         "type": "object"
       },
+      "MeetingSessionRecordingRetentionStatus": {
+        "additionalProperties": false,
+        "description": "Automatic deletion state for a session created with recording_retention.",
+        "properties": {
+          "delete_after": {
+            "description": "When the recording becomes due for deletion. Null for an hours policy until the session has ended.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "deleted_at": {
+            "description": "When the recording was deleted, or null.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "failure_reason": {
+            "description": "Why deletion was abandoned. Present when status is failed. Uses the same values as the recording.deletion_failed event.",
+            "type": "string"
+          },
+          "status": {
+            "description": "scheduled: deletion is pending. deleted: the recording was deleted, or was already gone. skipped: the session produced no recording. failed: deletion was abandoned after retries; see failure_reason.",
+            "enum": [
+              "scheduled",
+              "deleted",
+              "skipped",
+              "failed"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "delete_after",
+          "status",
+          "deleted_at"
+        ],
+        "title": "MeetingSessionRecordingRetentionStatus",
+        "type": "object"
+      },
       "MeetingSessionRecordingsResponse": {
         "properties": {
           "data": {
@@ -467,6 +846,58 @@
               }
             ],
             "description": "Customer Storage export, or null while unavailable/disabled. Omitted for sessions without Storage export support."
+          },
+          "retention": {
+            "$ref": "#/components/schemas/MeetingSessionRecordingRetentionStatus",
+            "description": "Automatic deletion state. Present only for sessions created with recording_retention."
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "MeetingSessionTranscriptDeletionResponse": {
+        "additionalProperties": false,
+        "example": {
+          "data": {
+            "deleted": true,
+            "meeting_session_id": "mtgsess_a1b2c3d4-e5f6-7890-abcd-ef1234567890",
+            "segments_deleted": 412,
+            "transcript_deleted_at": "2026-11-18T01:02:03.000Z"
+          }
+        },
+        "properties": {
+          "data": {
+            "additionalProperties": false,
+            "properties": {
+              "deleted": {
+                "const": true,
+                "description": "Always true: the session has no stored transcript after this call.",
+                "type": "boolean"
+              },
+              "meeting_session_id": {
+                "description": "The account-scoped Meeting Session identifier.",
+                "type": "string"
+              },
+              "segments_deleted": {
+                "description": "Transcript segments removed by this call. 0 when the transcript was already deleted or the bot never joined.",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "transcript_deleted_at": {
+                "description": "When the transcript was deleted. A repeated call returns the original time.",
+                "format": "date-time",
+                "type": "string"
+              }
+            },
+            "required": [
+              "meeting_session_id",
+              "deleted",
+              "transcript_deleted_at",
+              "segments_deleted"
+            ],
+            "type": "object"
           }
         },
         "required": [
@@ -479,6 +910,7 @@
         "example": {
           "confidence": 0.98,
           "occurred_at": "2025-01-15T10:00:12Z",
+          "participant_id": "spaces/x/devices/12",
           "relative_ts": 12.5,
           "seq": 1,
           "speaker_label": "Speaker 1",
@@ -496,6 +928,13 @@
           "occurred_at": {
             "format": "date-time",
             "type": "string"
+          },
+          "participant_id": {
+            "description": "ID of the participant who spoke. Matches `participants[].id` on the meeting details operation. Null when the speaker is unknown, for the bot's own speech, and for segments stored before this field was introduced.",
+            "type": [
+              "string",
+              "null"
+            ]
           },
           "relative_ts": {
             "type": [
@@ -535,6 +974,7 @@
             {
               "confidence": 0.94,
               "occurred_at": "2026-06-16T09:00:42Z",
+              "participant_id": "spaces/x/devices/12",
               "relative_ts": 1240.5,
               "seq": 41,
               "speaker_label": "Ada L.",
@@ -813,6 +1253,54 @@
         ]
       }
     },
+    "/meeting_sessions/{id}/meeting": {
+      "get": {
+        "description": "Returns the meeting title and timing for a session, a participant list with one entry per participant ID, and the ordered join and leave events. Available while the meeting is live and after it has ended. The bot itself is not listed, and the transcript is not included. `participants[].id` matches `participant_id` on transcript segments.",
+        "operationId": "getMeetingSessionMeeting",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSessionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingDetailsResponse"
+                }
+              }
+            },
+            "description": "Successful response with meeting details and participants."
+          },
+          "401": {
+            "$ref": "#/components/responses/meeting-sessions_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/meeting-sessions_NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/meeting-sessions_InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/MeetingReadUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/MeetingReadAuthUnavailable"
+          }
+        },
+        "summary": "Retrieve meeting details and participants",
+        "tags": [
+          "Meeting Session Data"
+        ]
+      }
+    },
     "/meeting_sessions/{id}/recording_media": {
       "delete": {
         "description": "Irreversibly requests deletion of the aggregate recording media for the session. The operation retains the Telnyx-local Meeting session, transcript segments, events, artifacts, and usage records. It is separate from `DELETE /meeting_sessions/{id}`, which stops or cancels participation without deleting the persisted session. A missing/foreign session returns 404; a deletion request whose outcome is unknown returns 502. Customer Storage exports do not support this operation (422 unsupported_capability); delete the exported object through Storage instead. Stopping a session does not delete an exported object.",
@@ -874,7 +1362,7 @@
     },
     "/meeting_sessions/{id}/recordings": {
       "get": {
-        "description": "Retrieve recording export status. Customer Storage exports include recording_export with the bucket, region, key and pending/exported/failed status, or null when no reference is available. The data array is empty for these exports. Download or share the object using the Storage API once its status is exported. Zoom recordings and existing Google Meet or Teams recordings held by the Meeting service continue returning temporary download links in data through this same endpoint and session ID. Those recordings do not require Storage setup or migration. Refresh this endpoint when a link expires. Select the download method from the returned fields, not the platform alone.",
+        "description": "Retrieve recording export status. Customer Storage exports include recording_export with the bucket, region, key and pending/exported/failed status, or null when no reference is available. The data array is empty for these exports. Download or share the object using the Storage API once its status is exported. Zoom recordings and existing Google Meet or Teams recordings held by the Meeting service continue returning temporary download links in data through this same endpoint and session ID. Those recordings do not require Storage setup or migration. Refresh this endpoint when a link expires. Select the download method from the returned fields, not the platform alone. Sessions created with recording_retention also return a retention object with the automatic deletion state. recording_export keeps reporting exported after the recording has been deleted; read retention.status.",
         "operationId": "listMeetingSessionRecordings",
         "parameters": [
           {
@@ -945,6 +1433,46 @@
                         "type": "video"
                       }
                     }
+                  },
+                  "retention_deleted": {
+                    "summary": "Storage export deleted by the retention policy",
+                    "value": {
+                      "data": [],
+                      "recording_export": {
+                        "bucket": "meeting-recordings",
+                        "bytes": 1048576,
+                        "exported_at": "2026-11-03T12:00:00Z",
+                        "key": "weekly-planning/recording.mp4",
+                        "region": "us-central-1",
+                        "status": "exported",
+                        "type": "video"
+                      },
+                      "retention": {
+                        "delete_after": "2026-12-03T12:30:00Z",
+                        "deleted_at": "2026-12-03T12:30:41Z",
+                        "status": "deleted"
+                      }
+                    }
+                  },
+                  "retention_scheduled": {
+                    "summary": "Storage export with automatic deletion scheduled",
+                    "value": {
+                      "data": [],
+                      "recording_export": {
+                        "bucket": "meeting-recordings",
+                        "bytes": 1048576,
+                        "exported_at": "2026-11-03T12:00:00Z",
+                        "key": "weekly-planning/recording.mp4",
+                        "region": "us-central-1",
+                        "status": "exported",
+                        "type": "video"
+                      },
+                      "retention": {
+                        "delete_after": "2026-12-03T12:30:00Z",
+                        "deleted_at": null,
+                        "status": "scheduled"
+                      }
+                    }
                   }
                 },
                 "schema": {
@@ -988,8 +1516,62 @@
       }
     },
     "/meeting_sessions/{id}/transcript": {
+      "delete": {
+        "description": "Irreversibly deletes the transcript of a meeting session: every transcript segment, and the transcript.segment entries in the session's event history. The session must have reached a terminal status and its transcript must be finalized (transcript.completed emitted); otherwise the request returns 409 invalid_state. A session that ended before the bot joined returns 200 with nothing to delete. The call is idempotent: repeating it returns 200 with the original transcript_deleted_at and segments_deleted 0. Afterwards the session carries transcript_deleted_at, a transcript.deleted event is emitted, GET /meeting_sessions/{id}/transcript returns an empty list, and POST /meeting_sessions/{id}/artifacts returns 409 transcript_deleted. Artifacts generated before the deletion, webhook payloads already delivered, and recordings are not deleted. A missing or foreign session returns 404.",
+        "operationId": "deleteMeetingSessionTranscript",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/MeetingSessionId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingSessionTranscriptDeletionResponse"
+                }
+              }
+            },
+            "description": "The transcript was deleted, was already deleted, or there was nothing to delete."
+          },
+          "401": {
+            "$ref": "#/components/responses/meeting-sessions_Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/meeting-sessions_NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/TranscriptDeletionInvalidState"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "500": {
+            "$ref": "#/components/responses/meeting-sessions_InternalServerError"
+          },
+          "502": {
+            "$ref": "#/components/responses/MeetingReadUnavailable"
+          },
+          "503": {
+            "$ref": "#/components/responses/MeetingReadAuthUnavailable"
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete meeting session transcript",
+        "tags": [
+          "Meeting Session Data"
+        ]
+      },
       "get": {
-        "description": "Returns transcript segments ordered by ascending seq. Default limit is 100, maximum 1000. Continue with after=meta.next_after. On an empty page, meta.next_after preserves a positive supplied after cursor, or is null when no positive cursor was supplied. wait_seconds holds an empty read for up to 25 seconds; a timeout still returns 200.",
+        "description": "Returns transcript segments ordered by ascending seq. Default limit is 100, maximum 1000. Continue with after=meta.next_after. On an empty page, meta.next_after preserves a positive supplied after cursor, or is null when no positive cursor was supplied. wait_seconds holds an empty read for up to 25 seconds; a timeout still returns 200. After the transcript has been deleted, this operation returns 200 with an empty list. Each segment carries `participant_id`, the ID of the participant who spoke.",
         "operationId": "listMeetingSessionTranscript",
         "parameters": [
           {

@@ -63,6 +63,173 @@
       }
     },
     "schemas": {
+      "CreateMessagingProfileRequest": {
+        "example": {
+          "enabled": true,
+          "mm7_metadata": {
+            "mm7_failover_webhook_url": "https://backup.example.com/hooks",
+            "mm7_webhook_url": "https://www.example.com/hooks"
+          },
+          "name": "My name",
+          "number_pool_settings": {
+            "geomatch": false,
+            "long_code_weight": 1,
+            "skip_unhealthy": true,
+            "sticky_sender": false,
+            "toll_free_weight": 10
+          },
+          "url_shortener_settings": {
+            "domain": "example.ex",
+            "prefix": "",
+            "replace_blacklist_only": true,
+            "send_webhooks": false
+          },
+          "webhook_api_version": "2",
+          "webhook_failover_url": "https://backup.example.com/hooks",
+          "webhook_url": "https://www.example.com/hooks",
+          "whitelisted_destinations": [
+            "US"
+          ]
+        },
+        "properties": {
+          "ai_assistant_id": {
+            "description": "The AI assistant ID to associate with this messaging profile.",
+            "example": "ai_assistant-a80a9d4a-728c-4593-852c-2e93ad890000",
+            "maxLength": 64,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "alpha_sender": {
+            "description": "The alphanumeric sender ID to use when sending to destinations that require an alphanumeric sender ID.",
+            "pattern": "^[A-Za-z0-9 ]{1,11}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "daily_spend_limit": {
+            "description": "The maximum amount of money (in USD) that can be spent by this profile before midnight UTC.",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "type": "string"
+          },
+          "daily_spend_limit_enabled": {
+            "description": "Whether to enforce the value configured by `daily_spend_limit`.",
+            "type": "boolean"
+          },
+          "enabled": {
+            "default": true,
+            "description": "Specifies whether the messaging profile is enabled or not.",
+            "type": "boolean"
+          },
+          "features": {
+            "$ref": "#/components/schemas/MessagingProfileFeatures"
+          },
+          "health_webhook_url": {
+            "description": "A URL to receive health check webhooks for numbers in this profile.",
+            "format": "url",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mm7_metadata": {
+            "$ref": "#/components/schemas/MM7Metadata"
+          },
+          "mms_fall_back_to_sms": {
+            "default": false,
+            "description": "enables SMS fallback for MMS messages.",
+            "type": "boolean"
+          },
+          "mms_transcoding": {
+            "default": false,
+            "description": "enables automated resizing of MMS media.",
+            "type": "boolean"
+          },
+          "mobile_only": {
+            "default": false,
+            "description": "Send messages only to mobile phone numbers.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "A user friendly name for the messaging profile.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "number_pool_settings": {
+            "$ref": "#/components/schemas/NumberPoolSettings"
+          },
+          "redaction_enabled": {
+            "default": false,
+            "description": "Enables message content redaction for allowlisted organizations. Contact support to enable access. For organizations not on the allowlist, creation uses redaction_enabled=false and redaction_level=2.",
+            "type": "boolean"
+          },
+          "redaction_level": {
+            "default": 2,
+            "description": "Applies when redaction_enabled is true. Level 1 redacts message records and reporting, but not inbound webhook payloads. Level 2 (default) also redacts message body, media, and source phone number in inbound webhook payloads. Available only to allowlisted organizations. For organizations not on the allowlist, creation uses redaction_enabled=false and redaction_level=2.",
+            "type": "integer"
+          },
+          "resource_group_id": {
+            "description": "The resource group ID to associate with this messaging profile.",
+            "maxLength": 64,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "smart_encoding": {
+            "default": false,
+            "description": "Enables automatic character encoding optimization for SMS messages. When enabled, the system automatically selects the most efficient encoding (GSM-7 or UCS-2) based on message content to maximize character limits and minimize costs.",
+            "type": "boolean"
+          },
+          "url_shortener_settings": {
+            "$ref": "#/components/schemas/UrlShortenerSettings"
+          },
+          "webhook_api_version": {
+            "default": "2",
+            "description": "Determines which webhook format will be used, Telnyx API v1, v2, or a legacy 2010-04-01 format.",
+            "enum": [
+              "1",
+              "2",
+              "2010-04-01"
+            ],
+            "type": "string"
+          },
+          "webhook_failover_url": {
+            "default": "",
+            "description": "The failover URL where webhooks related to this messaging profile will be sent if sending to the primary URL fails.",
+            "format": "url",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webhook_url": {
+            "default": "",
+            "description": "The URL where webhooks related to this messaging profile will be sent.",
+            "format": "url",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "whitelisted_destinations": {
+            "description": "Destinations to which the messaging profile is allowed to send. The elements in the list must be valid ISO 3166-1 alpha-2 country codes. If set to `[\"*\"]` all destinations will be allowed.",
+            "items": {
+              "description": "ISO 3166-1 alpha-2 country code.",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "whitelisted_destinations"
+        ],
+        "type": "object"
+      },
       "ForgetResponse": {
         "properties": {
           "data": {
@@ -218,6 +385,214 @@
           "null"
         ]
       },
+      "MessagingProfile": {
+        "example": {
+          "created_at": "2019-01-23T18:10:02.574Z",
+          "daily_spend_limit": "100.00",
+          "daily_spend_limit_enabled": false,
+          "enabled": true,
+          "features": {
+            "ai_opt_out_detection_enabled": true,
+            "auto_chunk_long_messages": true
+          },
+          "health_webhook_url": null,
+          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "mm7_metadata": {
+            "mm7_failover_webhook_url": "https://backup.example.com/hooks",
+            "mm7_webhook_url": "https://www.example.com/hooks"
+          },
+          "mms_fall_back_to_sms": false,
+          "mms_transcoding": false,
+          "mobile_only": false,
+          "name": "Profile for Messages",
+          "number_pool_settings": {
+            "geomatch": false,
+            "long_code_weight": 2,
+            "skip_unhealthy": false,
+            "sticky_sender": true,
+            "toll_free_weight": 10
+          },
+          "record_type": "messaging_profile",
+          "redaction_enabled": false,
+          "redaction_level": 2,
+          "updated_at": "2019-01-23T18:10:02.574Z",
+          "url_shortener_settings": {
+            "domain": "example.ex",
+            "prefix": "cmpny",
+            "replace_blacklist_only": true,
+            "send_webhooks": false
+          },
+          "v1_secret": "rP1VamejkU2v0qIUxntqLW2c",
+          "webhook_api_version": "2",
+          "webhook_failover_url": "https://backup.example.com/hooks",
+          "webhook_url": "https://www.example.com/hooks",
+          "whitelisted_destinations": [
+            "US"
+          ]
+        },
+        "properties": {
+          "ai_assistant_id": {
+            "description": "The AI assistant ID associated with this messaging profile.",
+            "example": "ai_assistant-a80a9d4a-728c-4593-852c-2e93ad890000",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "alpha_sender": {
+            "description": "The alphanumeric sender ID to use when sending to destinations that require an alphanumeric sender ID.",
+            "pattern": "^[A-Za-z0-9 ]{1,11}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "description": "ISO 8601 formatted date indicating when the resource was created.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "daily_spend_limit": {
+            "description": "The maximum amount of money (in USD) that can be spent by this profile before midnight UTC.",
+            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
+            "type": "string"
+          },
+          "daily_spend_limit_enabled": {
+            "description": "Whether to enforce the value configured by `daily_spend_limit`.",
+            "type": "boolean"
+          },
+          "enabled": {
+            "description": "Specifies whether the messaging profile is enabled or not.",
+            "type": "boolean"
+          },
+          "features": {
+            "$ref": "#/components/schemas/MessagingProfileFeatures"
+          },
+          "health_webhook_url": {
+            "description": "DEPRECATED: health check url service checking",
+            "format": "url",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "description": "Identifies the type of resource.",
+            "format": "uuid",
+            "readOnly": true,
+            "type": "string"
+          },
+          "mm7_metadata": {
+            "$ref": "#/components/schemas/MM7Metadata"
+          },
+          "mms_fall_back_to_sms": {
+            "default": false,
+            "description": "enables SMS fallback for MMS messages.",
+            "type": "boolean"
+          },
+          "mms_transcoding": {
+            "default": false,
+            "description": "enables automated resizing of MMS media.",
+            "type": "boolean"
+          },
+          "mobile_only": {
+            "default": false,
+            "description": "Send messages only to mobile phone numbers.",
+            "type": "boolean"
+          },
+          "name": {
+            "description": "A user friendly name for the messaging profile.",
+            "maxLength": 200,
+            "type": "string"
+          },
+          "number_pool_settings": {
+            "$ref": "#/components/schemas/NumberPoolSettings"
+          },
+          "organization_id": {
+            "description": "The organization that owns this messaging profile.",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "messaging_profile"
+            ],
+            "readOnly": true,
+            "type": "string"
+          },
+          "redaction_enabled": {
+            "default": false,
+            "description": "Indicates whether message content redaction is enabled for this profile. When enabled, message text, MMS media, and the counterparty phone number are redacted in message records and reporting. Requires organization activation — contact support to enable. The field is only present in responses for organizations with redaction access.",
+            "type": "boolean"
+          },
+          "redaction_level": {
+            "default": 2,
+            "description": "Determines how much information is redacted for privacy or compliance purposes. Level 1: message records and reporting are redacted, but inbound webhook payloads are not. Level 2 (default): message records, reporting, and inbound webhook payloads are all redacted.",
+            "type": "integer"
+          },
+          "resource_group_id": {
+            "description": "The resource group ID associated with this messaging profile.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "smart_encoding": {
+            "default": false,
+            "description": "Enables automatic character encoding optimization for SMS messages. When enabled, the system automatically selects the most efficient encoding (GSM-7 or UCS-2) based on message content to maximize character limits and minimize costs.",
+            "type": "boolean"
+          },
+          "updated_at": {
+            "description": "ISO 8601 formatted date indicating when the resource was updated.",
+            "format": "date-time",
+            "readOnly": true,
+            "type": "string"
+          },
+          "url_shortener_settings": {
+            "$ref": "#/components/schemas/UrlShortenerSettings"
+          },
+          "v1_secret": {
+            "description": "Secret used to authenticate with v1 endpoints.",
+            "type": "string"
+          },
+          "webhook_api_version": {
+            "description": "Determines which webhook format will be used, Telnyx API v1, v2, or a legacy 2010-04-01 format.",
+            "enum": [
+              "1",
+              "2",
+              "2010-04-01"
+            ],
+            "type": "string"
+          },
+          "webhook_failover_url": {
+            "description": "The failover URL where webhooks related to this messaging profile will be sent if sending to the primary URL fails.",
+            "format": "url",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webhook_url": {
+            "description": "The URL where webhooks related to this messaging profile will be sent.",
+            "format": "url",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "whitelisted_destinations": {
+            "description": "Destinations to which the messaging profile is allowed to send. The elements in the list must be valid ISO 3166-1 alpha-2 country codes. If set to `[\"*\"]`, all destinations will be allowed.",
+            "items": {
+              "description": "ISO 3166-1 alpha-2 country code.",
+              "pattern": "^[A-Z]{2}$",
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
       "MessagingProfileFeatures": {
         "additionalProperties": true,
         "description": "Telnyx product features the messaging customer can enable on the messaging profile. Keys map to individual feature flags; unknown keys are accepted and preserved for forward compatibility with rolling deployments.",
@@ -349,6 +724,7 @@
           "messaging_profile_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
           "phone_number": "+18005550001",
           "record_type": "messaging_settings",
+          "test_mode": false,
           "traffic_type": "A2P",
           "type": "tollfree",
           "updated_at": "2019-01-23T18:10:02.574Z"
@@ -433,6 +809,10 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "test_mode": {
+            "description": "If true, one can send test messages from this number to the verified phone number without campaign registration",
+            "type": "boolean"
           },
           "traffic_type": {
             "description": "The messaging traffic or use case for which the number is currently configured.",
@@ -678,513 +1058,7 @@
         "title": "TracedMemory",
         "type": "object"
       },
-      "UrlShortenerSettings": {
-        "description": "The URL shortener feature allows automatic replacement of URLs that were generated using\na public URL shortener service. Some examples include bit.do, bit.ly, goo.gl, ht.ly,\nis.gd, ow.ly, rebrand.ly, t.co, tiny.cc, and tinyurl.com. Such URLs are replaced with\nwith links generated by Telnyx. The use of custom links can improve branding and message\ndeliverability.\n\nTo disable this feature, set the object field to `null`.\n",
-        "example": {
-          "domain": "example.ex",
-          "prefix": "",
-          "replace_blacklist_only": true,
-          "send_webhooks": false
-        },
-        "properties": {
-          "domain": {
-            "description": "One of the domains provided by the Telnyx URL shortener service.\n",
-            "example": "acct.fyi",
-            "type": "string"
-          },
-          "prefix": {
-            "description": "Optional prefix that can be used to identify your brand, and will appear in the Telnyx generated URLs after the domain name.\n",
-            "example": "",
-            "type": "string"
-          },
-          "replace_blacklist_only": {
-            "description": "Use the link replacement tool only for links that are specifically blacklisted by Telnyx.\n",
-            "example": true,
-            "type": "boolean"
-          },
-          "send_webhooks": {
-            "description": "Receive webhooks for when your replaced links are clicked. Webhooks are sent to the webhooks on the messaging profile.\n",
-            "example": false,
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "domain"
-        ],
-        "type": [
-          "object",
-          "null"
-        ]
-      },
-      "agent-memory_PageMeta": {
-        "description": "Where a listing's page sits in the whole.\n\nA page is a snapshot: the counts it reports and the order it is drawn in\nboth move as writes land, so paging through a busy namespace can repeat or\nmiss an entry at a page boundary.",
-        "properties": {
-          "page_number": {
-            "description": "The page returned, counting from 1.",
-            "title": "Page Number",
-            "type": "integer"
-          },
-          "page_size": {
-            "description": "How many results a page holds.",
-            "title": "Page Size",
-            "type": "integer"
-          },
-          "total_pages": {
-            "description": "Pages that can be requested; 0 when nothing matched. Page until `page_number` reaches it rather than until a page comes back short: a page can hold fewer than `page_size` results without being the last. Capped at the deepest page served, so on a very large listing it covers fewer results than `total_results`.",
-            "title": "Total Pages",
-            "type": "integer"
-          },
-          "total_results": {
-            "description": "Results the request matched, including any past the deepest page.",
-            "title": "Total Results",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "page_number",
-          "page_size",
-          "total_pages",
-          "total_results"
-        ],
-        "title": "PageMeta",
-        "type": "object"
-      },
-      "messaging_CreateMessagingProfileRequest": {
-        "example": {
-          "enabled": true,
-          "mm7_metadata": {
-            "mm7_failover_webhook_url": "https://backup.example.com/hooks",
-            "mm7_webhook_url": "https://www.example.com/hooks"
-          },
-          "name": "My name",
-          "number_pool_settings": {
-            "geomatch": false,
-            "long_code_weight": 1,
-            "skip_unhealthy": true,
-            "sticky_sender": false,
-            "toll_free_weight": 10
-          },
-          "url_shortener_settings": {
-            "domain": "example.ex",
-            "prefix": "",
-            "replace_blacklist_only": true,
-            "send_webhooks": false
-          },
-          "webhook_api_version": "2",
-          "webhook_failover_url": "https://backup.example.com/hooks",
-          "webhook_url": "https://www.example.com/hooks",
-          "whitelisted_destinations": [
-            "US"
-          ]
-        },
-        "properties": {
-          "ai_assistant_id": {
-            "description": "The AI assistant ID to associate with this messaging profile.",
-            "example": "ai_assistant-a80a9d4a-728c-4593-852c-2e93ad890000",
-            "maxLength": 64,
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "alpha_sender": {
-            "description": "The alphanumeric sender ID to use when sending to destinations that require an alphanumeric sender ID.",
-            "pattern": "^[A-Za-z0-9 ]{1,11}$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "daily_spend_limit": {
-            "description": "The maximum amount of money (in USD) that can be spent by this profile before midnight UTC.",
-            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
-            "type": "string"
-          },
-          "daily_spend_limit_enabled": {
-            "description": "Whether to enforce the value configured by `daily_spend_limit`.",
-            "type": "boolean"
-          },
-          "enabled": {
-            "default": true,
-            "description": "Specifies whether the messaging profile is enabled or not.",
-            "type": "boolean"
-          },
-          "features": {
-            "$ref": "#/components/schemas/MessagingProfileFeatures"
-          },
-          "health_webhook_url": {
-            "description": "A URL to receive health check webhooks for numbers in this profile.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "mm7_metadata": {
-            "$ref": "#/components/schemas/MM7Metadata"
-          },
-          "mms_fall_back_to_sms": {
-            "default": false,
-            "description": "enables SMS fallback for MMS messages.",
-            "type": "boolean"
-          },
-          "mms_transcoding": {
-            "default": false,
-            "description": "enables automated resizing of MMS media.",
-            "type": "boolean"
-          },
-          "mobile_only": {
-            "default": false,
-            "description": "Send messages only to mobile phone numbers.",
-            "type": "boolean"
-          },
-          "name": {
-            "description": "A user friendly name for the messaging profile.",
-            "type": "string"
-          },
-          "number_pool_settings": {
-            "$ref": "#/components/schemas/NumberPoolSettings"
-          },
-          "resource_group_id": {
-            "description": "The resource group ID to associate with this messaging profile.",
-            "maxLength": 64,
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "smart_encoding": {
-            "default": false,
-            "description": "Enables automatic character encoding optimization for SMS messages. When enabled, the system automatically selects the most efficient encoding (GSM-7 or UCS-2) based on message content to maximize character limits and minimize costs.",
-            "type": "boolean"
-          },
-          "url_shortener_settings": {
-            "$ref": "#/components/schemas/UrlShortenerSettings"
-          },
-          "webhook_api_version": {
-            "default": "2",
-            "description": "Determines which webhook format will be used, Telnyx API v1, v2, or a legacy 2010-04-01 format.",
-            "enum": [
-              "1",
-              "2",
-              "2010-04-01"
-            ],
-            "type": "string"
-          },
-          "webhook_failover_url": {
-            "default": "",
-            "description": "The failover URL where webhooks related to this messaging profile will be sent if sending to the primary URL fails.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "webhook_url": {
-            "default": "",
-            "description": "The URL where webhooks related to this messaging profile will be sent.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "whitelisted_destinations": {
-            "description": "Destinations to which the messaging profile is allowed to send. The elements in the list must be valid ISO 3166-1 alpha-2 country codes. If set to `[\"*\"]` all destinations will be allowed.",
-            "items": {
-              "description": "ISO 3166-1 alpha-2 country code.",
-              "pattern": "^[A-Z]{2}$",
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "required": [
-          "name",
-          "whitelisted_destinations"
-        ],
-        "type": "object"
-      },
-      "messaging_Error_0b38e7044b": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "x-format": "integer"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "format": "json-pointer",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ]
-      },
-      "messaging_Errors_0b38e7044b": {
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/messaging_Error_0b38e7044b"
-            },
-            "type": "array"
-          }
-        }
-      },
-      "messaging_MessagingProfile": {
-        "example": {
-          "created_at": "2019-01-23T18:10:02.574Z",
-          "daily_spend_limit": "100.00",
-          "daily_spend_limit_enabled": false,
-          "enabled": true,
-          "features": {
-            "ai_opt_out_detection_enabled": true,
-            "auto_chunk_long_messages": true
-          },
-          "health_webhook_url": null,
-          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-          "mm7_metadata": {
-            "mm7_failover_webhook_url": "https://backup.example.com/hooks",
-            "mm7_webhook_url": "https://www.example.com/hooks"
-          },
-          "mms_fall_back_to_sms": false,
-          "mms_transcoding": false,
-          "mobile_only": false,
-          "name": "Profile for Messages",
-          "number_pool_settings": {
-            "geomatch": false,
-            "long_code_weight": 2,
-            "skip_unhealthy": false,
-            "sticky_sender": true,
-            "toll_free_weight": 10
-          },
-          "record_type": "messaging_profile",
-          "redaction_enabled": false,
-          "redaction_level": 2,
-          "updated_at": "2019-01-23T18:10:02.574Z",
-          "url_shortener_settings": {
-            "domain": "example.ex",
-            "prefix": "cmpny",
-            "replace_blacklist_only": true,
-            "send_webhooks": false
-          },
-          "v1_secret": "rP1VamejkU2v0qIUxntqLW2c",
-          "webhook_api_version": "2",
-          "webhook_failover_url": "https://backup.example.com/hooks",
-          "webhook_url": "https://www.example.com/hooks",
-          "whitelisted_destinations": [
-            "US"
-          ]
-        },
-        "properties": {
-          "ai_assistant_id": {
-            "description": "The AI assistant ID associated with this messaging profile.",
-            "example": "ai_assistant-a80a9d4a-728c-4593-852c-2e93ad890000",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "alpha_sender": {
-            "description": "The alphanumeric sender ID to use when sending to destinations that require an alphanumeric sender ID.",
-            "pattern": "^[A-Za-z0-9 ]{1,11}$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "created_at": {
-            "description": "ISO 8601 formatted date indicating when the resource was created.",
-            "format": "date-time",
-            "readOnly": true,
-            "type": "string"
-          },
-          "daily_spend_limit": {
-            "description": "The maximum amount of money (in USD) that can be spent by this profile before midnight UTC.",
-            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
-            "type": "string"
-          },
-          "daily_spend_limit_enabled": {
-            "description": "Whether to enforce the value configured by `daily_spend_limit`.",
-            "type": "boolean"
-          },
-          "enabled": {
-            "description": "Specifies whether the messaging profile is enabled or not.",
-            "type": "boolean"
-          },
-          "features": {
-            "$ref": "#/components/schemas/MessagingProfileFeatures"
-          },
-          "health_webhook_url": {
-            "description": "DEPRECATED: health check url service checking",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "description": "Identifies the type of resource.",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "mm7_metadata": {
-            "$ref": "#/components/schemas/MM7Metadata"
-          },
-          "mms_fall_back_to_sms": {
-            "default": false,
-            "description": "enables SMS fallback for MMS messages.",
-            "type": "boolean"
-          },
-          "mms_transcoding": {
-            "default": false,
-            "description": "enables automated resizing of MMS media.",
-            "type": "boolean"
-          },
-          "mobile_only": {
-            "default": false,
-            "description": "Send messages only to mobile phone numbers.",
-            "type": "boolean"
-          },
-          "name": {
-            "description": "A user friendly name for the messaging profile.",
-            "type": "string"
-          },
-          "number_pool_settings": {
-            "$ref": "#/components/schemas/NumberPoolSettings"
-          },
-          "organization_id": {
-            "description": "The organization that owns this messaging profile.",
-            "type": "string"
-          },
-          "record_type": {
-            "description": "Identifies the type of the resource.",
-            "enum": [
-              "messaging_profile"
-            ],
-            "readOnly": true,
-            "type": "string"
-          },
-          "redaction_enabled": {
-            "default": false,
-            "description": "Indicates whether message content redaction is enabled for this profile. When enabled, message text, MMS media, and the counterparty phone number are redacted in message records and reporting. Requires organization activation — contact support to enable. The field is only present in responses for organizations with redaction access.",
-            "type": "boolean"
-          },
-          "redaction_level": {
-            "default": 2,
-            "description": "Determines how much information is redacted for privacy or compliance purposes. Level 1: message records and reporting are redacted, but inbound webhook payloads are not. Level 2 (default): message records, reporting, and inbound webhook payloads are all redacted.",
-            "type": "integer"
-          },
-          "resource_group_id": {
-            "description": "The resource group ID associated with this messaging profile.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "smart_encoding": {
-            "default": false,
-            "description": "Enables automatic character encoding optimization for SMS messages. When enabled, the system automatically selects the most efficient encoding (GSM-7 or UCS-2) based on message content to maximize character limits and minimize costs.",
-            "type": "boolean"
-          },
-          "updated_at": {
-            "description": "ISO 8601 formatted date indicating when the resource was updated.",
-            "format": "date-time",
-            "readOnly": true,
-            "type": "string"
-          },
-          "url_shortener_settings": {
-            "$ref": "#/components/schemas/UrlShortenerSettings"
-          },
-          "v1_secret": {
-            "description": "Secret used to authenticate with v1 endpoints.",
-            "type": "string"
-          },
-          "webhook_api_version": {
-            "description": "Determines which webhook format will be used, Telnyx API v1, v2, or a legacy 2010-04-01 format.",
-            "enum": [
-              "1",
-              "2",
-              "2010-04-01"
-            ],
-            "type": "string"
-          },
-          "webhook_failover_url": {
-            "description": "The failover URL where webhooks related to this messaging profile will be sent if sending to the primary URL fails.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "webhook_url": {
-            "description": "The URL where webhooks related to this messaging profile will be sent.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "whitelisted_destinations": {
-            "description": "Destinations to which the messaging profile is allowed to send. The elements in the list must be valid ISO 3166-1 alpha-2 country codes. If set to `[\"*\"]`, all destinations will be allowed.",
-            "items": {
-              "description": "ISO 3166-1 alpha-2 country code.",
-              "pattern": "^[A-Z]{2}$",
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "messaging_PaginationMeta_0b38e7044b": {
-        "properties": {
-          "page_number": {
-            "example": 2,
-            "type": "integer"
-          },
-          "page_size": {
-            "example": 25,
-            "type": "integer"
-          },
-          "total_pages": {
-            "example": 3,
-            "type": "integer"
-          },
-          "total_results": {
-            "example": 55,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "total_pages",
-          "total_results",
-          "page_size",
-          "page_number"
-        ],
-        "type": "object"
-      },
-      "messaging_UpdateMessagingProfileRequest": {
+      "UpdateMessagingProfileRequest": {
         "example": {
           "enabled": true,
           "mm7_metadata": {
@@ -1278,6 +1152,7 @@
           },
           "name": {
             "description": "A user friendly name for the messaging profile.",
+            "maxLength": 200,
             "type": "string"
           },
           "number_pool_settings": {
@@ -1293,12 +1168,12 @@
           },
           "redaction_enabled": {
             "default": false,
-            "description": "Set to true to enable message content redaction on this profile, or false to disable it. Ignored if the organization is not on the redaction allowlist. See the [Message Redaction guide](/docs/messaging/messages/message-redaction) for what is redacted.",
+            "description": "Enables message content redaction for allowlisted organizations. Contact support to enable access. Updates to these fields are ignored for organizations not on the allowlist.",
             "type": "boolean"
           },
           "redaction_level": {
             "default": 2,
-            "description": "The redaction level to apply when redaction is enabled. 1: redact message records and reporting only. 2 (default): also redact inbound webhook payloads. See the [Message Redaction guide](/docs/messaging/messages/message-redaction).",
+            "description": "Applies when redaction_enabled is true. Level 1 redacts message records and reporting, but not inbound webhook payloads. Level 2 (default) also redacts message body, media, and source phone number in inbound webhook payloads. Available only to allowlisted organizations. Updates to these fields are ignored for organizations not on the allowlist.",
             "type": "integer"
           },
           "smart_encoding": {
@@ -1354,6 +1229,154 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "UrlShortenerSettings": {
+        "description": "The URL shortener feature allows automatic replacement of URLs that were generated using\na public URL shortener service. Some examples include bit.do, bit.ly, goo.gl, ht.ly,\nis.gd, ow.ly, rebrand.ly, t.co, tiny.cc, and tinyurl.com. Such URLs are replaced with\nwith links generated by Telnyx. The use of custom links can improve branding and message\ndeliverability.\n\nTo disable this feature, set the object field to `null`.\n",
+        "example": {
+          "domain": "example.ex",
+          "prefix": "",
+          "replace_blacklist_only": true,
+          "send_webhooks": false
+        },
+        "properties": {
+          "domain": {
+            "description": "One of the domains provided by the Telnyx URL shortener service.\n",
+            "example": "acct.fyi",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "Optional prefix that can be used to identify your brand, and will appear in the Telnyx generated URLs after the domain name.\n",
+            "example": "",
+            "type": "string"
+          },
+          "prevent_additional_segments": {
+            "default": false,
+            "description": "When true, preserves the original message body if URL replacement would increase the number of SMS message parts (segments).",
+            "type": "boolean"
+          },
+          "replace_blacklist_only": {
+            "description": "Use the link replacement tool only for links that are specifically blacklisted by Telnyx.\n",
+            "example": true,
+            "type": "boolean"
+          },
+          "send_webhooks": {
+            "description": "Receive webhooks for when your replaced links are clicked. Webhooks are sent to the webhooks on the messaging profile.\n",
+            "example": false,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "domain"
+        ],
+        "type": [
+          "object",
+          "null"
+        ]
+      },
+      "agent-memory_PageMeta": {
+        "description": "Where a listing's page sits in the whole.\n\nA page is a snapshot: the counts it reports and the order it is drawn in\nboth move as writes land, so paging through a busy namespace can repeat or\nmiss an entry at a page boundary.",
+        "properties": {
+          "page_number": {
+            "description": "The page returned, counting from 1.",
+            "title": "Page Number",
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "How many results a page holds.",
+            "title": "Page Size",
+            "type": "integer"
+          },
+          "total_pages": {
+            "description": "Pages that can be requested; 0 when nothing matched. Page until `page_number` reaches it rather than until a page comes back short: a page can hold fewer than `page_size` results without being the last. Capped at the deepest page served, so on a very large listing it covers fewer results than `total_results`.",
+            "title": "Total Pages",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "Results the request matched, including any past the deepest page.",
+            "title": "Total Results",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page_number",
+          "page_size",
+          "total_pages",
+          "total_results"
+        ],
+        "title": "PageMeta",
+        "type": "object"
+      },
+      "messaging_Error_0b38e7044b": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "x-format": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object"
+          },
+          "source": {
+            "properties": {
+              "parameter": {
+                "description": "Indicates which query parameter caused the error.",
+                "type": "string"
+              },
+              "pointer": {
+                "description": "JSON pointer (RFC6901) to the offending entity.",
+                "format": "json-pointer",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ]
+      },
+      "messaging_Errors_0b38e7044b": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/messaging_Error_0b38e7044b"
+            },
+            "type": "array"
+          }
+        }
+      },
+      "messaging_PaginationMeta_0b38e7044b": {
+        "properties": {
+          "page_number": {
+            "example": 2,
+            "type": "integer"
+          },
+          "page_size": {
+            "example": 25,
+            "type": "integer"
+          },
+          "total_pages": {
+            "example": 3,
+            "type": "integer"
+          },
+          "total_results": {
+            "example": 55,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total_pages",
+          "total_results",
+          "page_size",
+          "page_number"
+        ],
         "type": "object"
       }
     },
@@ -2130,7 +2153,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/messaging_MessagingProfile"
+                        "$ref": "#/components/schemas/MessagingProfile"
                       },
                       "type": "array"
                     },
@@ -2163,7 +2186,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/messaging_CreateMessagingProfileRequest"
+                "$ref": "#/components/schemas/CreateMessagingProfileRequest"
               }
             }
           },
@@ -2177,7 +2200,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/messaging_MessagingProfile"
+                      "$ref": "#/components/schemas/MessagingProfile"
                     }
                   },
                   "title": "Messaging Profile Response",
@@ -2214,7 +2237,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/messaging_MessagingProfile"
+                      "$ref": "#/components/schemas/MessagingProfile"
                     }
                   },
                   "title": "Messaging Profile Response",
@@ -2248,7 +2271,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/messaging_MessagingProfile"
+                      "$ref": "#/components/schemas/MessagingProfile"
                     }
                   },
                   "title": "Messaging Profile Response",
@@ -2279,7 +2302,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/messaging_UpdateMessagingProfileRequest"
+                "$ref": "#/components/schemas/UpdateMessagingProfileRequest"
               }
             }
           },
@@ -2293,7 +2316,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/messaging_MessagingProfile"
+                      "$ref": "#/components/schemas/MessagingProfile"
                     }
                   },
                   "title": "Messaging Profile Response",

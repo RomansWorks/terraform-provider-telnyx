@@ -2615,7 +2615,7 @@
                 "type": "null"
               }
             ],
-            "description": "Stored key limit; set to the maximum when the key was written without one (on a blocked key, null is kept until the key is unblocked)."
+            "description": "Stored individual key budget; null means no individual cap. The current gateway budget still applies. Existing explicit budgets are preserved."
           },
           "max_parallel_requests": {
             "anyOf": [
@@ -2787,14 +2787,13 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Money",
-                "maximum": 1000,
                 "minimum": 0.000001
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Omitted or null defaults to the maximum (1000 USD) (on a blocked key, null is kept until the key is unblocked); a value below the minimum (0.000001 USD) or above the maximum is rejected with 400 limit_out_of_range; a malformed value (negative, wrong type or precision) is 400 invalid_request. Block the key (blocked: true) to deny it; blocking is always accepted. The default budget is lifetime unless budget_duration is set. Budgets and spend are an enforcement guard computed at one flat placeholder rate for every Telnyx-hosted model (rate_version telnyx-reference-v1: 5 USD per million input and 15 USD per million output tokens), not the customer's bill; Telnyx Inference usage is billed separately at the model's actual price."
+            "description": "Omitted or null means no individual key budget cap, including on blocked keys. A positive budget must not exceed a finite token group budget. There is no 1000 USD ceiling or default. Values use the shared Money format (up to 1000000000 USD, at most six decimal places). The shared token group budget still applies. Zero or a budget above a finite group budget is 400 limit_out_of_range; a malformed Money value is 400 invalid_request. A specified budget is lifetime unless budget_duration is set. Budgets and spend are an enforcement guard computed at one flat placeholder rate for every Telnyx-hosted model (rate_version telnyx-reference-v1: 5 USD per million input and 15 USD per million output tokens), not the customer's bill; Telnyx Inference usage is billed separately at the model's actual price."
           },
           "max_parallel_requests": {
             "anyOf": [
@@ -2934,7 +2933,7 @@
                 "type": "null"
               }
             ],
-            "description": "Stored key limit; set to the maximum when the key was written without one (on a blocked key, null is kept until the key is unblocked)."
+            "description": "Stored individual key budget; null means no individual cap. The current gateway budget still applies. Existing explicit budgets are preserved."
           },
           "max_parallel_requests": {
             "anyOf": [
@@ -3144,14 +3143,13 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/Money",
-                "maximum": 1000,
                 "minimum": 0.000001
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Omitted or null defaults to the maximum (1000 USD) (on a blocked key, null is kept until the key is unblocked); a value below the minimum (0.000001 USD) or above the maximum is rejected with 400 limit_out_of_range; a malformed value (negative, wrong type or precision) is 400 invalid_request. Block the key (blocked: true) to deny it; blocking is always accepted. The default budget is lifetime unless budget_duration is set. Budgets and spend are an enforcement guard computed at one flat placeholder rate for every Telnyx-hosted model (rate_version telnyx-reference-v1: 5 USD per million input and 15 USD per million output tokens), not the customer's bill; Telnyx Inference usage is billed separately at the model's actual price."
+            "description": "Omission preserves the saved budget; explicit null removes the individual key cap, including on blocked keys. A changed positive budget must not exceed the current finite token group budget, even when lowering it. An unchanged saved budget may be preserved after the group budget is reduced. There is no 1000 USD ceiling or default. Values use the shared Money format (up to 1000000000 USD, at most six decimal places). The shared token group budget still applies. Zero or a budget above a finite group budget is 400 limit_out_of_range; a malformed Money value is 400 invalid_request. A specified budget is lifetime unless budget_duration is set. Budgets and spend are an enforcement guard computed at one flat placeholder rate for every Telnyx-hosted model (rate_version telnyx-reference-v1: 5 USD per million input and 15 USD per million output tokens), not the customer's bill; Telnyx Inference usage is billed separately at the model's actual price."
           },
           "max_parallel_requests": {
             "anyOf": [
@@ -5100,12 +5098,12 @@
                   "data": {
                     "allowed_models": null,
                     "blocked": false,
-                    "budget_duration": "1d",
+                    "budget_duration": null,
                     "budget_started_at": null,
                     "created_at": "2026-10-07T08:00:00Z",
                     "expires_at": null,
                     "id": "11111111-1111-4111-8111-111111111111",
-                    "max_budget": 1000,
+                    "max_budget": null,
                     "max_parallel_requests": 5,
                     "name": "support-backend",
                     "provisioning": "ready",
@@ -5160,12 +5158,12 @@
                   "data": {
                     "allowed_models": null,
                     "blocked": false,
-                    "budget_duration": "1d",
+                    "budget_duration": null,
                     "budget_started_at": null,
                     "created_at": "2026-10-07T08:00:00Z",
                     "expires_at": null,
                     "id": "11111111-1111-4111-8111-111111111111",
-                    "max_budget": 1000,
+                    "max_budget": null,
                     "max_parallel_requests": 5,
                     "name": "support-backend",
                     "provisioning": "ready",
@@ -5346,12 +5344,12 @@
                   "data": {
                     "allowed_models": null,
                     "blocked": false,
-                    "budget_duration": "1d",
+                    "budget_duration": null,
                     "budget_started_at": null,
                     "created_at": "2026-10-07T08:00:00Z",
                     "expires_at": null,
                     "id": "11111111-1111-4111-8111-111111111111",
-                    "max_budget": 1000,
+                    "max_budget": null,
                     "max_parallel_requests": 5,
                     "name": "support-backend",
                     "provisioning": "ready",
@@ -5456,7 +5454,7 @@
         }
       ],
       "patch": {
-        "description": "Update gateway token key within the authenticated Telnyx account. Foreign and unknown resource IDs return the same 404 response. Omitted fields are preserved. Null clears max_parallel_requests; null resets budget and rate limits to their maximum. A stale If-Match returns 412.",
+        "description": "Update gateway token key within the authenticated Telnyx account. Foreign and unknown resource IDs return the same 404 response. Omitted fields are preserved. Null clears max_budget and max_parallel_requests; null resets rate limits to their maximums. A stale If-Match returns 412.",
         "operationId": "patch_token_keys",
         "parameters": [
           {
@@ -5487,12 +5485,12 @@
                   "data": {
                     "allowed_models": null,
                     "blocked": false,
-                    "budget_duration": "1d",
+                    "budget_duration": null,
                     "budget_started_at": null,
                     "created_at": "2026-10-07T08:00:00Z",
                     "expires_at": null,
                     "id": "11111111-1111-4111-8111-111111111111",
-                    "max_budget": 1000,
+                    "max_budget": null,
                     "max_parallel_requests": 5,
                     "name": "support-backend",
                     "provisioning": "ready",

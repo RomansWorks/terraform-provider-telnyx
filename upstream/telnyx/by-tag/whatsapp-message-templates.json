@@ -73,7 +73,7 @@
         },
         "description": "Successful response with Whatsapp template"
       },
-      "management_messaging_GenericErrorResponse": {
+      "messaging_GenericErrorResponse": {
         "content": {
           "application/json": {
             "example": {
@@ -884,7 +884,97 @@
         ]
       }
     },
-    "/v2/whatsapp_message_templates/{id}": {
+    "/whatsapp/message_templates": {
+      "get": {
+        "description": "Retrieve the WhatsApp message templates for your WhatsApp Business Accounts.",
+        "operationId": "ListWhatsappTemplates",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/PageConsolidated"
+          },
+          {
+            "description": "Filter by WABA ID",
+            "in": "query",
+            "name": "filter[waba_id]",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by category",
+            "in": "query",
+            "name": "filter[category]",
+            "schema": {
+              "enum": [
+                "MARKETING",
+                "UTILITY",
+                "AUTHENTICATION"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Filter by template status",
+            "in": "query",
+            "name": "filter[status]",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Search templates by name",
+            "in": "query",
+            "name": "filter[search]",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "$ref": "#/components/responses/WhatsappTemplateListResponse",
+            "description": "Whatsapp templates list"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/messaging_GenericErrorResponse"
+          }
+        },
+        "summary": "List Whatsapp message templates",
+        "tags": [
+          "Whatsapp Message Templates"
+        ],
+        "x-latency-category": "responsive"
+      },
+      "post": {
+        "description": "Create a new WhatsApp message template. Templates must be approved by WhatsApp before they can be used in messages.",
+        "operationId": "PostWhatsappTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatsappCreateTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "$ref": "#/components/responses/WhatsappTemplateSingleResponse",
+            "description": "Template created"
+          },
+          "4XX": {
+            "$ref": "#/components/responses/messaging_GenericErrorResponse"
+          }
+        },
+        "summary": "Create a Whatsapp message template",
+        "tags": [
+          "Whatsapp Message Templates"
+        ],
+        "x-latency-category": "responsive"
+      }
+    },
+    "/whatsapp/message_templates/{id}": {
       "delete": {
         "description": "Deletes the specified WhatsApp message template.",
         "operationId": "DeleteWhatsappTemplate",
@@ -959,176 +1049,6 @@
         "tags": [
           "Whatsapp Message Templates"
         ]
-      }
-    },
-    "/whatsapp/message_templates": {
-      "get": {
-        "description": "Retrieve the WhatsApp message templates for your WhatsApp Business Accounts.",
-        "operationId": "ListWhatsappTemplates",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/PageConsolidated"
-          },
-          {
-            "description": "Filter by WABA ID",
-            "in": "query",
-            "name": "filter[waba_id]",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by category",
-            "in": "query",
-            "name": "filter[category]",
-            "schema": {
-              "enum": [
-                "MARKETING",
-                "UTILITY",
-                "AUTHENTICATION"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by template status",
-            "in": "query",
-            "name": "filter[status]",
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Search templates by name",
-            "in": "query",
-            "name": "filter[search]",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/WhatsappTemplateListResponse",
-            "description": "Whatsapp templates list"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/management_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "List Whatsapp message templates",
-        "tags": [
-          "Whatsapp Message Templates"
-        ],
-        "x-latency-category": "responsive"
-      },
-      "post": {
-        "description": "Create a new WhatsApp message template. Templates must be approved by WhatsApp before they can be used in messages.",
-        "operationId": "PostWhatsappTemplate",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WhatsappCreateTemplateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "201": {
-            "$ref": "#/components/responses/WhatsappTemplateSingleResponse",
-            "description": "Template created"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/management_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "Create a Whatsapp message template",
-        "tags": [
-          "Whatsapp Message Templates"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
-    "/whatsapp/message_templates/{id}": {
-      "delete": {
-        "description": "Permanently deletes the specified WhatsApp message template from your account.",
-        "operationId": "DeleteWhatsappTemplate",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/WhatsappTemplateId"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/management_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "Delete a Whatsapp message template",
-        "tags": [
-          "Whatsapp Message Templates"
-        ],
-        "x-latency-category": "responsive"
-      },
-      "get": {
-        "description": "Retrieve a specific WhatsApp message template by its ID.",
-        "operationId": "GetWhatsappTemplate",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/WhatsappTemplateId"
-          }
-        ],
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/WhatsappTemplateSingleResponse",
-            "description": "Template details"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/management_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "Get a Whatsapp message template by ID",
-        "tags": [
-          "Whatsapp Message Templates"
-        ],
-        "x-latency-category": "responsive"
-      },
-      "patch": {
-        "description": "Update an existing WhatsApp message template.",
-        "operationId": "PatchWhatsappTemplate",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/WhatsappTemplateId"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/WhatsappUpdateTemplateRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "$ref": "#/components/responses/WhatsappTemplateSingleResponse",
-            "description": "Updated template"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/management_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "Update a Whatsapp message template",
-        "tags": [
-          "Whatsapp Message Templates"
-        ],
-        "x-latency-category": "responsive"
       }
     }
   },

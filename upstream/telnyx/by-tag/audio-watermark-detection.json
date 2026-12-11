@@ -1,0 +1,659 @@
+{
+  "components": {
+    "schemas": {
+      "AudioWatermarkDetection": {
+        "description": "The result of one watermark detection.",
+        "properties": {
+          "audio": {
+            "$ref": "#/components/schemas/AudioWatermarkDetectionAudio"
+          },
+          "channels": {
+            "description": "The result for each channel of the audio, in channel order.",
+            "items": {
+              "$ref": "#/components/schemas/AudioWatermarkDetectionChannel"
+            },
+            "type": "array"
+          },
+          "confidence": {
+            "description": "How much to rely on `watermark_detected`. When a watermark was detected, the confidence of the best channel; otherwise the confidence of the least certain channel.\n\n- `high`: the watermark read directly; or no watermark and no sign of one in at least 20 seconds of audio, or in a channel of digital silence.\n- `medium`: the watermark read only after a wider search, for example after skipping unmarked stretches; or no watermark and no sign of one in less than 20 seconds of audio.\n- `low`: no watermark could be read, but the audio shows signs of one (for example, marked audio too damaged by compression to read); or less than 2 seconds of audio.",
+            "enum": [
+              "high",
+              "medium",
+              "low"
+            ],
+            "example": "high",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "ISO 8601 timestamp of the detection, in UTC with millisecond precision.",
+            "example": "2026-12-04T14:25:36.412Z",
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "description": "Unique identifier of this detection. Detections are not stored, so it cannot be retrieved later; quote it when you contact support.",
+            "example": "af6a3614-6a1c-4b0e-9d6f-3e2b7c1d5a90",
+            "format": "uuid",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "audio_watermark_detection"
+            ],
+            "example": "audio_watermark_detection",
+            "type": "string"
+          },
+          "watermark_detected": {
+            "description": "`true` when the Telnyx TTS watermark was read on at least one channel. A `true` result is very unlikely to be wrong: the watermark carries a checksum that must match. `false` means no watermark was read; it does not prove the audio is not synthetic.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "record_type",
+          "id",
+          "watermark_detected",
+          "confidence",
+          "channels",
+          "audio",
+          "created_at"
+        ],
+        "type": "object"
+      },
+      "AudioWatermarkDetectionAudio": {
+        "description": "What was read.",
+        "properties": {
+          "channels": {
+            "description": "Number of channels read.",
+            "example": 1,
+            "type": "integer"
+          },
+          "duration_millis": {
+            "description": "Duration of the audio, in milliseconds.",
+            "example": 24060,
+            "type": "integer"
+          },
+          "format": {
+            "description": "Container format of the file as detected, in lower case: for example `wav`, `mp3`, `flac`, `ogg` or `aiff`. On the WebSocket stream, the `format` query parameter.",
+            "example": "wav",
+            "type": "string"
+          },
+          "sample_rate": {
+            "description": "Sample rate the audio was read at, in Hz. It is the file's own rate from 8000 to 48000, and 24000 for files resampled from a rate outside that range.",
+            "example": 16000,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "duration_millis",
+          "sample_rate",
+          "format",
+          "channels"
+        ],
+        "type": "object"
+      },
+      "AudioWatermarkDetectionChannel": {
+        "properties": {
+          "channel": {
+            "description": "Zero-based channel index.",
+            "example": 1,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "watermark_detected": {
+            "description": "`true` when the watermark was read on this channel.",
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "channel",
+          "watermark_detected"
+        ],
+        "type": "object"
+      },
+      "AudioWatermarkDetectionRequest": {
+        "properties": {
+          "file": {
+            "description": "The audio file: WAV (PCM, µ-law, A-law, float), MP3, FLAC, OGG (Vorbis or Opus) or AIFF, up to 8 channels, 100 MB and 60 minutes per channel. Send each call leg on its own channel when you have them: a mono mix of both parties reads less reliably.",
+            "format": "binary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "type": "object"
+      },
+      "AudioWatermarkDetectionResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/AudioWatermarkDetection"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "audio-watermark-detection_Error": {
+        "properties": {
+          "code": {
+            "description": "Telnyx error code.",
+            "example": "37003",
+            "type": "string"
+          },
+          "detail": {
+            "description": "Human-readable explanation. Do not parse it.",
+            "example": "The file is not audio this API reads: WAV, MP3, FLAC, OGG (Vorbis or Opus) or AIFF, up to 8 channels",
+            "type": "string"
+          },
+          "source": {
+            "description": "The part of the request the error refers to.",
+            "properties": {
+              "parameter": {
+                "description": "The query parameter.",
+                "type": "string"
+              },
+              "pointer": {
+                "description": "JSON pointer to the request field.",
+                "example": "/file",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "Short, stable description of the error.",
+            "example": "Unsupported audio format",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "audio-watermark-detection_Errors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/audio-watermark-detection_Error"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/audio_watermark_detections": {
+      "post": {
+        "description": "Upload an audio file and check whether it contains the watermark that Telnyx text-to-speech embeds in synthesized speech. The request is synchronous: the response carries the result. Every channel is read on its own, so in a call recorded with one channel per leg, the result shows which leg carries Telnyx TTS audio.\n\nSupported formats: WAV (PCM, µ-law, A-law, float), MP3, FLAC, OGG (Vorbis or Opus) and AIFF, with up to 8 channels. Audio from 8 kHz to 48 kHz is read at its own rate; other rates are resampled to 24 kHz first. The file can be up to 100 MB and 60 minutes per channel. AAC/M4A and video containers are not supported; convert them first.\n\nThe audio is held in memory for the read only and is not stored. The response never contains the watermark payload or the organization the audio was synthesized for.\n\nFor audio that is still coming in, use the WebSocket endpoint `wss://api.telnyx.com/v2/audio_watermark_detections/stream`.",
+        "operationId": "createAudioWatermarkDetection",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "encoding": {
+                "file": {
+                  "contentType": "audio/*, application/octet-stream"
+                }
+              },
+              "example": {
+                "file": "call-recording.wav"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/AudioWatermarkDetectionRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "detected": {
+                    "summary": "Watermark detected on the second channel of a two-channel call recording",
+                    "value": {
+                      "data": {
+                        "audio": {
+                          "channels": 2,
+                          "duration_millis": 24060,
+                          "format": "wav",
+                          "sample_rate": 16000
+                        },
+                        "channels": [
+                          {
+                            "channel": 0,
+                            "watermark_detected": false
+                          },
+                          {
+                            "channel": 1,
+                            "watermark_detected": true
+                          }
+                        ],
+                        "confidence": "high",
+                        "created_at": "2026-12-04T14:25:36.412Z",
+                        "id": "af6a3614-6a1c-4b0e-9d6f-3e2b7c1d5a90",
+                        "record_type": "audio_watermark_detection",
+                        "watermark_detected": true
+                      }
+                    }
+                  },
+                  "not_detected": {
+                    "summary": "No watermark in a mono file",
+                    "value": {
+                      "data": {
+                        "audio": {
+                          "channels": 1,
+                          "duration_millis": 24060,
+                          "format": "wav",
+                          "sample_rate": 16000
+                        },
+                        "channels": [
+                          {
+                            "channel": 0,
+                            "watermark_detected": false
+                          }
+                        ],
+                        "confidence": "high",
+                        "created_at": "2026-12-04T14:24:10.087Z",
+                        "id": "5b0e3f2c-8d47-4c1a-a6b9-0f1e2d3c4b5a",
+                        "record_type": "audio_watermark_detection",
+                        "watermark_detected": false
+                      }
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/AudioWatermarkDetectionResponse"
+                }
+              }
+            },
+            "description": "The detection result."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10015",
+                      "detail": "The body must be multipart/form-data with the audio in `file`",
+                      "title": "Bad Request"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "The body is not a readable `multipart/form-data` request."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10009",
+                      "detail": "The required authentication headers were either invalid or not included in the request.",
+                      "title": "Authentication failed"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "The request did not carry a valid Telnyx API key."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10038",
+                      "detail": "This feature is not permitted at this account level. Refer to https://telnyx.com/upgrade.",
+                      "title": "Feature not permitted"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "The account level does not permit watermark detection. Pretrial and everroam accounts cannot use this API."
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "too_large": {
+                    "summary": "File larger than 100 MB",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "37001",
+                          "detail": "At most 100000000 bytes",
+                          "source": {
+                            "pointer": "/file"
+                          },
+                          "title": "Audio file too large"
+                        }
+                      ]
+                    }
+                  },
+                  "too_long": {
+                    "summary": "Audio longer than 60 minutes per channel",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "37002",
+                          "detail": "3720 s of audio; at most 3600 s",
+                          "source": {
+                            "pointer": "/file"
+                          },
+                          "title": "Audio too long"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "The file is larger than 100 MB (`37001`), or a channel is longer than 60 minutes (`37002`)."
+          },
+          "415": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "37003",
+                      "detail": "The file is not audio this API reads: WAV, MP3, FLAC, OGG (Vorbis or Opus) or AIFF, up to 8 channels",
+                      "source": {
+                        "pointer": "/file"
+                      },
+                      "title": "Unsupported audio format"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "The file is not in a supported audio format, or it has more than 8 channels."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "data_locality_mismatch": {
+                    "summary": "Organization pinned to another data locality",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "37005",
+                          "detail": "The organization's data locality is EU; this site serves US",
+                          "title": "Data locality mismatch"
+                        }
+                      ]
+                    }
+                  },
+                  "invalid_audio": {
+                    "summary": "Empty file",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "37004",
+                          "detail": "The file is empty",
+                          "source": {
+                            "pointer": "/file"
+                          },
+                          "title": "Invalid audio"
+                        }
+                      ]
+                    }
+                  },
+                  "missing_file": {
+                    "summary": "No file part",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10004",
+                          "detail": "The audio file is required in the `file` part",
+                          "source": {
+                            "pointer": "/file"
+                          },
+                          "title": "Missing required parameter"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "The `file` part is missing (`10004`), the file is empty or has no audio (`37004`), or the organization's data locality is not served by this endpoint (`37005`)."
+          },
+          "429": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10011",
+                      "detail": "You have exceeded the maximum number of allowed requests.",
+                      "title": "Too many requests"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "Too many requests. Retry after a short wait."
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10007",
+                      "detail": "Detection failed",
+                      "title": "Unexpected error"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "Detection failed unexpectedly."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "37006",
+                      "detail": "Watermark detection is busy or restarting; retry later",
+                      "title": "Detection temporarily unavailable"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/audio-watermark-detection_Errors"
+                }
+              }
+            },
+            "description": "Detection is busy or restarting. Retry after the number of seconds in the `Retry-After` header.",
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before retrying.",
+                "schema": {
+                  "example": 5,
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "summary": "Detect the Telnyx TTS watermark in an audio file",
+        "tags": [
+          "Audio Watermark Detection"
+        ],
+        "x-endpoint-cost": "heavy",
+        "x-latency-category": "interactive"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

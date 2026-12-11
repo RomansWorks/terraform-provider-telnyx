@@ -135,25 +135,6 @@
           }
         },
         "description": "A request with the same Idempotency-Key is still being processed (10036). Retry later with the same key and request."
-      },
-      "rcs_messaging_GenericErrorResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10007",
-                  "detail": "An unexpected error occured.",
-                  "title": "Unexpected error"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/messaging_Errors"
-            }
-          }
-        },
-        "description": "Unexpected error"
       }
     },
     "schemas": {
@@ -341,6 +322,20 @@
               "string",
               "null"
             ]
+          }
+        },
+        "type": "object"
+      },
+      "RCSAgentsResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/RCSAgent"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/messaging_PaginationMeta_0b38e7044b"
           }
         },
         "type": "object"
@@ -682,6 +677,11 @@
             "example": "RCS",
             "type": "string"
           },
+          "webhook_failover_url": {
+            "description": "The failover URL where webhooks related to this message will be sent if the primary `webhook_url` is unreachable.",
+            "format": "url",
+            "type": "string"
+          },
           "webhook_url": {
             "description": "The URL where webhooks related to this message will be sent.",
             "format": "url",
@@ -965,41 +965,6 @@
         },
         "type": "object"
       },
-      "messaging_Error": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "x-format": "integer"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "format": "json-pointer",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ]
-      },
       "messaging_Error_0b38e7044b": {
         "properties": {
           "code": {
@@ -1034,16 +999,6 @@
           "code",
           "title"
         ]
-      },
-      "messaging_Errors": {
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/messaging_Error"
-            },
-            "type": "array"
-          }
-        }
       },
       "messaging_Errors_0b38e7044b": {
         "properties": {
@@ -1080,20 +1035,6 @@
           "page_size",
           "page_number"
         ],
-        "type": "object"
-      },
-      "messaging_RCSAgentsResponse": {
-        "properties": {
-          "data": {
-            "items": {
-              "$ref": "#/components/schemas/RCSAgent"
-            },
-            "type": "array"
-          },
-          "meta": {
-            "$ref": "#/components/schemas/messaging_PaginationMeta_0b38e7044b"
-          }
-        },
         "type": "object"
       }
     },
@@ -1324,63 +1265,6 @@
         ]
       }
     },
-    "/messages/rcs_deeplinks/{agent_id}": {
-      "get": {
-        "description": "Generate a deeplink URL that can be used to start an RCS conversation with a specific agent.",
-        "operationId": "GenerateRCSDeeplink",
-        "parameters": [
-          {
-            "description": "RCS agent ID",
-            "in": "path",
-            "name": "agent_id",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Phone number in E164 format (URL encoded)",
-            "example": "%2B18445550001",
-            "in": "query",
-            "name": "phone_number",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Pre-filled message body (URL encoded)",
-            "example": "hello%20world",
-            "in": "query",
-            "name": "body",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RCSDeeplinkResponse"
-                }
-              }
-            },
-            "description": "Successful response with deeplink URL"
-          },
-          "4XX": {
-            "$ref": "#/components/responses/rcs_messaging_GenericErrorResponse"
-          }
-        },
-        "summary": "Generate RCS deeplink",
-        "tags": [
-          "RCS"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
     "/messaging/rcs/agents": {
       "get": {
         "description": "Returns RCS agents available to the authenticated account.",
@@ -1395,7 +1279,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/messaging_RCSAgentsResponse"
+                  "$ref": "#/components/schemas/RCSAgentsResponse"
                 }
               }
             },

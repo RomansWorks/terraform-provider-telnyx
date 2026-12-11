@@ -1,0 +1,1139 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "IamGuardrailStatement": {
+        "properties": {
+          "actions": {
+            "description": "Action IDs, wildcards such as `number.*`, or `*`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "created_at": {
+            "description": "When the statement was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "effect": {
+            "description": "Whether the statement allows or denies its actions.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "The guardrail statement's ID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "organization_id": {
+            "description": "The organization the guardrail belongs to.",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "iam_guardrail_statement"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "When the statement was last changed.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organization_id",
+          "effect",
+          "actions",
+          "record_type",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "IamGuardrailStatementCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number.*`, which covers every action ID that starts with `number.`, or `*`, which covers every action. Every entry must match the catalog. Duplicates are removed.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "effect": {
+            "default": "allow",
+            "description": "Whether the statement allows or denies its actions.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions"
+        ],
+        "type": "object"
+      },
+      "IamGuardrailStatementReplaceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number.*`, which covers every action ID that starts with `number.`, or `*`, which covers every action. Every entry must match the catalog. Duplicates are removed.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "effect": {
+            "description": "Whether the statement allows or denies its actions.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "effect",
+          "actions"
+        ],
+        "type": "object"
+      },
+      "IamGuardrailStatementResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IamGuardrailStatement"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamGuardrailStatementsListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IamGuardrailStatement"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IamPaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "IamPaginationMeta": {
+        "properties": {
+          "page_number": {
+            "description": "The page returned, counting from 1.",
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "The number of results per page.",
+            "type": "integer"
+          },
+          "total_pages": {
+            "description": "The number of pages.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The number of results across all pages.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page_number",
+          "page_size",
+          "total_pages",
+          "total_results"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/guardrail": {
+      "delete": {
+        "description": "Deletes every statement of the organization's guardrail, so the organization has no guardrail.\n\nIts action is `iam_guardrail.update`.",
+        "operationId": "DeleteIamGuardrail",
+        "responses": {
+          "204": {
+            "description": "The guardrail was deleted."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_guardrail.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_permitted": {
+                    "summary": "The caller is not allowed the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not allowed `iam_guardrail.update`, or the scope of the API key does not allow it."
+          }
+        },
+        "summary": "Delete the IAM guardrail",
+        "tags": [
+          "IAM Guardrail"
+        ]
+      }
+    },
+    "/iam/guardrail/statements": {
+      "get": {
+        "description": "Lists the statements of the organization's guardrail, oldest first. An organization without statements has no guardrail.\n\nIts action is `iam_guardrail.read`.",
+        "operationId": "ListIamGuardrailStatements",
+        "parameters": [
+          {
+            "description": "The page to return, counting from 1.",
+            "in": "query",
+            "name": "page[number]",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The number of results per page.",
+            "in": "query",
+            "name": "page[size]",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 250,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "actions": [
+                        "*"
+                      ],
+                      "created_at": "2026-11-26T09:02:11.418204Z",
+                      "effect": "allow",
+                      "id": "3f6a1c2e-8b4d-4e7a-9c15-2d8e7f0a1b34",
+                      "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                      "record_type": "iam_guardrail_statement",
+                      "updated_at": "2026-11-26T09:02:11.418204Z"
+                    },
+                    {
+                      "actions": [
+                        "number.delete",
+                        "iam_settings.update"
+                      ],
+                      "created_at": "2026-11-26T09:04:37.902615Z",
+                      "effect": "deny",
+                      "id": "b7e2d9f4-1a3c-4f6e-8d20-5c9a0e3f7b61",
+                      "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                      "record_type": "iam_guardrail_statement",
+                      "updated_at": "2026-11-26T09:04:37.902615Z"
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 25,
+                    "total_pages": 1,
+                    "total_results": 2
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamGuardrailStatementsListResponse"
+                }
+              }
+            },
+            "description": "One page of guardrail statements."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_guardrail.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_permitted": {
+                    "summary": "The caller is not allowed the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not allowed `iam_guardrail.read`, or the scope of the API key does not allow it."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10033",
+                      "detail": "The 'size' parameter must be less than or equal to 250.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10033"
+                      },
+                      "source": {
+                        "pointer": "/page/size",
+                        "value": 500
+                      },
+                      "title": "Value outside of range"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "Invalid paging parameters."
+          }
+        },
+        "summary": "List IAM guardrail statements",
+        "tags": [
+          "IAM Guardrail"
+        ]
+      },
+      "post": {
+        "description": "Adds one statement to the organization's guardrail. A statement has an effect, `allow` unless it says `deny`, and a list of actions: exact action IDs, wildcards such as `number.*`, or `*`. Every entry must match the catalog. Start with an allow of `*` and add denies.\n\nWhile the organization has enabled IAM, every request in it must pass the guardrail, the organization owner's included: a guardrail statement must allow the request's action, and none may deny it. The seven actions a signed-in user always keeps are exempt, except for the owner. An organization without statements has no guardrail. The guardrail only takes away: it never allows more than roles and API key scopes allow. A request sent into a managed organization with `X-Managed-Account-Id` must pass the managed organization's guardrail instead of the sender's own, when the managed organization has enabled IAM, whether or not the sender's organization has. The sender's own guardrail still decides `managed_account.impersonate`.\n\nA change that would leave the guardrail not allowing `iam_guardrail.update` answers `422`, so the first statement must allow it, for example with an allow of `*`.\n\nIts action is `iam_guardrail.update`.",
+        "operationId": "CreateIamGuardrailStatement",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "allow_all": {
+                  "summary": "Allow every action",
+                  "value": {
+                    "actions": [
+                      "*"
+                    ]
+                  }
+                },
+                "deny": {
+                  "summary": "Deny two actions",
+                  "value": {
+                    "actions": [
+                      "number.delete",
+                      "iam_settings.update"
+                    ],
+                    "effect": "deny"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamGuardrailStatementCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "number.delete",
+                      "iam_settings.update"
+                    ],
+                    "created_at": "2026-11-26T09:04:37.902615Z",
+                    "effect": "deny",
+                    "id": "b7e2d9f4-1a3c-4f6e-8d20-5c9a0e3f7b61",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_guardrail_statement",
+                    "updated_at": "2026-11-26T09:04:37.902615Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamGuardrailStatementResponse"
+                }
+              }
+            },
+            "description": "The new guardrail statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_guardrail.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_permitted": {
+                    "summary": "The caller is not allowed the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not allowed `iam_guardrail.update`, or the scope of the API key does not allow it."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "locked": {
+                    "summary": "The change would leave the guardrail not allowing `iam_guardrail.update`",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "must allow iam_guardrail.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/guardrail"
+                          },
+                          "title": "Invalid guardrail statement"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_action": {
+                    "summary": "An entry matches no action of the catalog",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "One or more actions provided do not exist.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/actions"
+                          },
+                          "title": "Invalid guardrail statement"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "An entry matches no action, `actions` is missing or empty, or the guardrail would no longer allow `iam_guardrail.update`."
+          }
+        },
+        "summary": "Add a statement to the IAM guardrail",
+        "tags": [
+          "IAM Guardrail"
+        ]
+      }
+    },
+    "/iam/guardrail/statements/{statement_id}": {
+      "delete": {
+        "description": "Deletes one statement from the organization's guardrail. A guardrail left without statements has no effect.\n\nA change that would leave the guardrail not allowing `iam_guardrail.update` answers `422`, so the first statement must allow it, for example with an allow of `*`.\n\nIts action is `iam_guardrail.update`.",
+        "operationId": "DeleteIamGuardrailStatement",
+        "parameters": [
+          {
+            "description": "The guardrail statement's ID.",
+            "example": "b7e2d9f4-1a3c-4f6e-8d20-5c9a0e3f7b61",
+            "in": "path",
+            "name": "statement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "number.delete",
+                      "iam_settings.update"
+                    ],
+                    "created_at": "2026-11-26T09:04:37.902615Z",
+                    "effect": "deny",
+                    "id": "b7e2d9f4-1a3c-4f6e-8d20-5c9a0e3f7b61",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_guardrail_statement",
+                    "updated_at": "2026-11-26T09:04:37.902615Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamGuardrailStatementResponse"
+                }
+              }
+            },
+            "description": "The deleted guardrail statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_guardrail.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_permitted": {
+                    "summary": "The caller is not allowed the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not allowed `iam_guardrail.update`, or the scope of the API key does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/guardrail/statements/:statement_id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization's guardrail has no statement with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "locked": {
+                    "summary": "The change would leave the guardrail not allowing `iam_guardrail.update`",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "must allow iam_guardrail.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/guardrail"
+                          },
+                          "title": "Invalid guardrail statement"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The guardrail would no longer allow `iam_guardrail.update`."
+          }
+        },
+        "summary": "Delete an IAM guardrail statement",
+        "tags": [
+          "IAM Guardrail"
+        ]
+      },
+      "put": {
+        "description": "Replaces a guardrail statement's effect and actions. Both are required.\n\nA change that would leave the guardrail not allowing `iam_guardrail.update` answers `422`, so the first statement must allow it, for example with an allow of `*`.\n\nIts action is `iam_guardrail.update`.",
+        "operationId": "ReplaceIamGuardrailStatement",
+        "parameters": [
+          {
+            "description": "The guardrail statement's ID.",
+            "example": "b7e2d9f4-1a3c-4f6e-8d20-5c9a0e3f7b61",
+            "in": "path",
+            "name": "statement_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "replace": {
+                  "summary": "Deny one action",
+                  "value": {
+                    "actions": [
+                      "number.delete"
+                    ],
+                    "effect": "deny"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamGuardrailStatementReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "number.delete"
+                    ],
+                    "created_at": "2026-11-26T09:04:37.902615Z",
+                    "effect": "deny",
+                    "id": "b7e2d9f4-1a3c-4f6e-8d20-5c9a0e3f7b61",
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_guardrail_statement",
+                    "updated_at": "2026-11-27T14:30:05.117392Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamGuardrailStatementResponse"
+                }
+              }
+            },
+            "description": "The replaced guardrail statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_guardrail.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_permitted": {
+                    "summary": "The caller is not allowed the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not allowed `iam_guardrail.update`, or the scope of the API key does not allow it."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/guardrail/statements/:statement_id"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization's guardrail has no statement with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "locked": {
+                    "summary": "The change would leave the guardrail not allowing `iam_guardrail.update`",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "must allow iam_guardrail.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/guardrail"
+                          },
+                          "title": "Invalid guardrail statement"
+                        }
+                      ]
+                    }
+                  },
+                  "missing_effect": {
+                    "summary": "`effect` is missing",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10004",
+                          "detail": "A required parameter was missing.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10004"
+                          },
+                          "source": {
+                            "pointer": "/effect"
+                          },
+                          "title": "Missing required parameter"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_action": {
+                    "summary": "An entry matches no action of the catalog",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "One or more actions provided do not exist.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/actions"
+                          },
+                          "title": "Invalid guardrail statement"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "An entry matches no action, `effect` or `actions` is missing, or the guardrail would no longer allow `iam_guardrail.update`."
+          }
+        },
+        "summary": "Replace an IAM guardrail statement",
+        "tags": [
+          "IAM Guardrail"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

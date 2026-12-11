@@ -1,0 +1,1098 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamApiKeyScope": {
+        "properties": {
+          "actions": {
+            "description": "Action IDs, wildcards such as `number_order.*`, or `*`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "api_key_id": {
+            "description": "The API key the statement narrows.",
+            "type": "string"
+          },
+          "created_at": {
+            "description": "When the statement was created.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "effect": {
+            "description": "Whether the statement allows or denies its actions to the key.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "description": "The scope statement's ID.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "api_key_scope"
+            ],
+            "type": "string"
+          },
+          "updated_at": {
+            "description": "When the statement was last changed.",
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "api_key_id",
+          "effect",
+          "actions",
+          "record_type",
+          "created_at",
+          "updated_at"
+        ],
+        "type": "object"
+      },
+      "IamApiKeyScopeCreateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number_order.*`, which covers every action ID that starts with `number_order.`, or `*`, which covers every action. Every entry must match the catalog. Duplicates are removed.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "effect": {
+            "default": "allow",
+            "description": "Whether the statement allows or denies its actions to the key.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "actions"
+        ],
+        "type": "object"
+      },
+      "IamApiKeyScopeReplaceRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "actions": {
+            "description": "Exact action IDs from `GET /v2/iam/actions`, wildcards such as `number_order.*`, which covers every action ID that starts with `number_order.`, or `*`, which covers every action. Every entry must match the catalog. Duplicates are removed.",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "type": "array"
+          },
+          "effect": {
+            "description": "Whether the statement allows or denies its actions to the key.",
+            "enum": [
+              "allow",
+              "deny"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "effect",
+          "actions"
+        ],
+        "type": "object"
+      },
+      "IamApiKeyScopeResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IamApiKeyScope"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamApiKeyScopesListResponse": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/IamApiKeyScope"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/IamPaginationMeta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "type": "object"
+      },
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "IamPaginationMeta": {
+        "properties": {
+          "page_number": {
+            "description": "The page returned, counting from 1.",
+            "type": "integer"
+          },
+          "page_size": {
+            "description": "The number of results per page.",
+            "type": "integer"
+          },
+          "total_pages": {
+            "description": "The number of pages.",
+            "type": "integer"
+          },
+          "total_results": {
+            "description": "The number of results across all pages.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "page_number",
+          "page_size",
+          "total_pages",
+          "total_results"
+        ],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/api_keys/{id}/scopes": {
+      "get": {
+        "description": "Lists the scope statements of an API key, oldest first. A key without scope statements may do everything its user may do.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.read`. Other users and service account tokens get `403`.",
+        "operationId": "ListIamApiKeyScopes",
+        "parameters": [
+          {
+            "description": "The API key's ID, starting with `KEY`.",
+            "example": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page to return, counting from 1.",
+            "in": "query",
+            "name": "page[number]",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "The number of results per page.",
+            "in": "query",
+            "name": "page[size]",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 250,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "actions": [
+                        "phone_numbers.list",
+                        "number_order.create",
+                        "number.update"
+                      ],
+                      "api_key_id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                      "created_at": "2026-11-24T10:22:08.654321Z",
+                      "effect": "allow",
+                      "id": "5d2e8f14-6a37-4b9c-8e01-7f3a9c2d4b66",
+                      "record_type": "api_key_scope",
+                      "updated_at": "2026-11-24T10:22:08.654321Z"
+                    },
+                    {
+                      "actions": [
+                        "number.delete"
+                      ],
+                      "api_key_id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                      "created_at": "2026-11-25T08:41:07.000000Z",
+                      "effect": "deny",
+                      "id": "9e4a1c7b-2d58-4f63-a0b9-3c6e8d1f5a27",
+                      "record_type": "api_key_scope",
+                      "updated_at": "2026-11-25T08:41:07.000000Z"
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 25,
+                    "total_pages": 1,
+                    "total_results": 2
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeyScopesListResponse"
+                }
+              }
+            },
+            "description": "One page of scope statements."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.read`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/api_keys/:api_key_id/scopes"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no API key with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10033",
+                      "detail": "The 'size' parameter must be less than or equal to 250.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10033"
+                      },
+                      "source": {
+                        "pointer": "/page/size",
+                        "value": 500
+                      },
+                      "title": "Value outside of range"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "Invalid paging or filter parameters."
+          }
+        },
+        "summary": "List API key scope statements",
+        "tags": [
+          "IAM API Key Scopes"
+        ]
+      },
+      "post": {
+        "description": "Adds one scope statement to an API key of any user of the organization, the owner's own keys included. A scope narrows what the key may do and never adds to it. A request with the key needs an allow from the user's roles and an allow from the scope, and a deny in the scope refuses its actions. For the organization owner, who holds no roles, the scope alone narrows the key.\n\nA scope statement has an effect, `allow` unless it says `deny`, and a list of actions: exact action IDs, wildcards such as `number_order.*`, or `*`. Scopes apply only while the organization has enabled IAM. While IAM is disabled, a scoped key does whatever its user may do. A change applies to new requests within five seconds.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.update`. Other users and service account tokens get `403`.",
+        "operationId": "CreateIamApiKeyScope",
+        "parameters": [
+          {
+            "description": "The API key's ID, starting with `KEY`.",
+            "example": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "allow": {
+                  "summary": "Narrow the key to three actions",
+                  "value": {
+                    "actions": [
+                      "phone_numbers.list",
+                      "number_order.create",
+                      "number.update"
+                    ]
+                  }
+                },
+                "deny": {
+                  "summary": "Refuse one action to the key",
+                  "value": {
+                    "actions": [
+                      "number.delete"
+                    ],
+                    "effect": "deny"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamApiKeyScopeCreateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "phone_numbers.list",
+                      "number_order.create",
+                      "number.update"
+                    ],
+                    "api_key_id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                    "created_at": "2026-11-24T10:22:08.654321Z",
+                    "effect": "allow",
+                    "id": "5d2e8f14-6a37-4b9c-8e01-7f3a9c2d4b66",
+                    "record_type": "api_key_scope",
+                    "updated_at": "2026-11-24T10:22:08.654321Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeyScopeResponse"
+                }
+              }
+            },
+            "description": "The new scope statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.update`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/api_keys/:api_key_id/scopes"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no API key with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10027",
+                      "detail": "One or more actions provided do not exist.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                      },
+                      "source": {
+                        "pointer": "/actions"
+                      },
+                      "title": "Invalid API key scope"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "An entry matches no action, or `actions` is missing or empty."
+          }
+        },
+        "summary": "Add a scope statement to an API key",
+        "tags": [
+          "IAM API Key Scopes"
+        ]
+      }
+    },
+    "/iam/api_keys/{id}/scopes/{scope_id}": {
+      "delete": {
+        "description": "Deletes one scope statement. A key left without scope statements is no longer narrowed.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.update`. Other users and service account tokens get `403`.",
+        "operationId": "DeleteIamApiKeyScope",
+        "parameters": [
+          {
+            "description": "The API key's ID, starting with `KEY`.",
+            "example": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The scope statement's ID.",
+            "example": "9e4a1c7b-2d58-4f63-a0b9-3c6e8d1f5a27",
+            "in": "path",
+            "name": "scope_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "number.delete"
+                    ],
+                    "api_key_id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                    "created_at": "2026-11-25T08:41:07.000000Z",
+                    "effect": "deny",
+                    "id": "9e4a1c7b-2d58-4f63-a0b9-3c6e8d1f5a27",
+                    "record_type": "api_key_scope",
+                    "updated_at": "2026-11-25T08:41:07.000000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeyScopeResponse"
+                }
+              }
+            },
+            "description": "The deleted scope statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.update`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/api_keys/:api_key_id/scopes"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no API key with this ID, or the key has no scope statement with this ID."
+          }
+        },
+        "summary": "Delete an API key scope statement",
+        "tags": [
+          "IAM API Key Scopes"
+        ]
+      },
+      "put": {
+        "description": "Replaces a scope statement's effect and actions. Both are required. A change applies to new requests within five seconds.\n\nOnly the organization owner can call this endpoint. Its action is `organization_api_keys.update`. Other users and service account tokens get `403`.",
+        "operationId": "ReplaceIamApiKeyScope",
+        "parameters": [
+          {
+            "description": "The API key's ID, starting with `KEY`.",
+            "example": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The scope statement's ID.",
+            "example": "5d2e8f14-6a37-4b9c-8e01-7f3a9c2d4b66",
+            "in": "path",
+            "name": "scope_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "replace": {
+                  "summary": "Allow every number order action",
+                  "value": {
+                    "actions": [
+                      "phone_numbers.list",
+                      "number_order.*"
+                    ],
+                    "effect": "allow"
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamApiKeyScopeReplaceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "actions": [
+                      "phone_numbers.list",
+                      "number_order.*"
+                    ],
+                    "api_key_id": "KEY019A6C2E5B7D4F1A8C3E9B0D2F4A6C8E",
+                    "created_at": "2026-11-24T10:22:08.654321Z",
+                    "effect": "allow",
+                    "id": "5d2e8f14-6a37-4b9c-8e01-7f3a9c2d4b66",
+                    "record_type": "api_key_scope",
+                    "updated_at": "2026-11-25T08:41:07.000000Z"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamApiKeyScopeResponse"
+                }
+              }
+            },
+            "description": "The replaced scope statement."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow organization_api_keys.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is not the organization owner",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or the scope of the owner's API key does not allow `organization_api_keys.update`."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10005",
+                      "detail": "The requested resource or URL could not be found.",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
+                      },
+                      "source": {
+                        "pointer": "/iam/api_keys/:api_key_id/scopes"
+                      },
+                      "title": "Resource not found"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The organization has no API key with this ID, or the key has no scope statement with this ID."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "missing_effect": {
+                    "summary": "`effect` is missing",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10004",
+                          "detail": "A required parameter was missing.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10004"
+                          },
+                          "source": {
+                            "pointer": "/effect"
+                          },
+                          "title": "Missing required parameter"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_action": {
+                    "summary": "An entry matches no action of the catalog",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "One or more actions provided do not exist.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/actions"
+                          },
+                          "title": "Invalid API key scope"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "An entry matches no action, or `effect` or `actions` is missing."
+          }
+        },
+        "summary": "Replace an API key scope statement",
+        "tags": [
+          "IAM API Key Scopes"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

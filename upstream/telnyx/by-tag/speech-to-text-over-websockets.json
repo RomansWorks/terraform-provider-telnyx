@@ -12,7 +12,7 @@
         }
       },
       "input_format": {
-        "description": "The format of input audio stream.",
+        "description": "The format of input audio stream. Supported formats vary by engine and model; `mulaw` and `alaw` are raw telephony encodings and need `sample_rate`. See [Audio formats](https://developers.telnyx.com/docs/voice/stt/websocket-streaming/parameters/audio-formats).",
         "example": "mp3",
         "in": "query",
         "name": "input_format",
@@ -22,7 +22,9 @@
             "mp3",
             "wav",
             "linear16",
-            "linear32"
+            "linear32",
+            "mulaw",
+            "alaw"
           ],
           "type": "string"
         }
@@ -104,6 +106,9 @@
               "$ref": "#/components/schemas/reson8_models"
             },
             {
+              "$ref": "#/components/schemas/fish_audio_models"
+            },
+            {
               "$ref": "#/components/schemas/cohere_ar_stt_models"
             }
           ]
@@ -147,7 +152,8 @@
             "Parakeet",
             "Humain",
             "Reson8",
-            "Cohere"
+            "Cohere",
+            "FishAudio"
           ],
           "type": "string"
         }
@@ -184,7 +190,7 @@
     },
     "schemas": {
       "SttClientEvent": {
-        "description": "Binary audio data in mp3, wav, linear16, or linear32 format, per `input_format`.",
+        "description": "Binary audio data in mp3, wav, linear16, linear32, mulaw, or alaw format, per `input_format`.",
         "format": "binary",
         "type": "string"
       },
@@ -271,6 +277,13 @@
         "enum": [
           "deepgram/nova-2",
           "deepgram/nova-3"
+        ],
+        "type": "string"
+      },
+      "fish_audio_models": {
+        "description": "Available Fish Audio models. `fish/transcribe-stream-2` is vendor-hosted and accepts raw audio only: set `input_format` to `linear16`, `linear32`, `mulaw`, or `alaw`, and `sample_rate` to 8000, 12000, 16000, 22050, 24000, 32000, 44100, or 48000. It detects the language of each turn; `language` defaults to `auto`.",
+        "enum": [
+          "fish/transcribe-stream-2"
         ],
         "type": "string"
       },
@@ -498,7 +511,7 @@
   "paths": {
     "/speech-to-text/transcription": {
       "get": {
-        "description": "Open a WebSocket connection to stream audio and receive transcriptions in real-time. Authentication is provided via the standard `Authorization: Bearer \u003cAPI_KEY\u003e` header.\n\nSupported engines: `Azure`, `Deepgram`, `Google`, `Telnyx`, `xAI`, `Speechmatics`, `Soniox`, `Parakeet`, `Humain`, `Reson8`, `Cohere`.\n\n**Connection flow:**\n1. Open WebSocket with query parameters specifying engine, input format, and language.\n2. Send binary audio frames (mp3, wav, linear16, or linear32 format, per `input_format`).\n3. Receive JSON transcript frames with `transcript`, `is_final`, and `confidence` fields.\n4. Close connection when done.",
+        "description": "Open a WebSocket connection to stream audio and receive transcriptions in real-time. Authentication is provided via the standard `Authorization: Bearer \u003cAPI_KEY\u003e` header.\n\nSupported engines: `Azure`, `Deepgram`, `Google`, `Telnyx`, `xAI`, `Speechmatics`, `Soniox`, `Parakeet`, `Humain`, `Reson8`, `Cohere`, `FishAudio`.\n\n**Connection flow:**\n1. Open WebSocket with query parameters specifying engine, input format, and language.\n2. Send binary audio frames (mp3, wav, linear16, linear32, mulaw, or alaw format, per `input_format`).\n3. Receive JSON transcript frames with `transcript`, `is_final`, and `confidence` fields.\n4. Close connection when done.",
         "operationId": "TranscriptionOverWs",
         "parameters": [
           {
@@ -540,7 +553,7 @@
               }
             }
           },
-          "description": "Client sends binary audio frames (mp3, wav, linear16, or linear32 format, per `input_format`) over the WebSocket. See `SttClientEvent` schema."
+          "description": "Client sends binary audio frames (mp3, wav, linear16, linear32, mulaw, or alaw format, per `input_format`) over the WebSocket. See `SttClientEvent` schema."
         },
         "responses": {
           "101": {
@@ -551,7 +564,7 @@
                 }
               }
             },
-            "description": "WebSocket connection established. Communication proceeds via binary audio frames (client) and JSON transcript frames (server).\n\n**Client → Server:** Binary audio data (mp3, wav, linear16, or linear32, per `input_format`).\n**Server → Client:** See `TranscriptFrame` and `SttErrorFrame` schemas."
+            "description": "WebSocket connection established. Communication proceeds via binary audio frames (client) and JSON transcript frames (server).\n\n**Client → Server:** Binary audio data (mp3, wav, linear16, linear32, mulaw, or alaw, per `input_format`).\n**Server → Client:** See `TranscriptFrame` and `SttErrorFrame` schemas."
           },
           "200": {
             "description": "WebSocket upgrade successful — this response is not returned directly. See 101 for frame documentation."

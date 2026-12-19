@@ -159,20 +159,6 @@
         ],
         "type": "object"
       },
-      "ResendMagicLinkRequest": {
-        "properties": {
-          "email": {
-            "description": "Email address of the bot signup account to resend the magic link to.",
-            "example": "agent-owner@example.com",
-            "format": "email",
-            "type": "string"
-          }
-        },
-        "required": [
-          "email"
-        ],
-        "type": "object"
-      },
       "SuccessResponse": {
         "description": "Status envelope used by the signup and magic-link flows.",
         "properties": {
@@ -736,107 +722,6 @@
           "Bot Signup"
         ],
         "x-endpoint-cost": "medium",
-        "x-latency-category": "responsive"
-      }
-    },
-    "/bot_signup/resend_magic_link": {
-      "post": {
-        "description": "Resends the one-time sign-in (magic) link for an eligible bot signup account. Eligibility (account exists, was registered through bot signup, is active, and has not exceeded the resend limit or rate window) is evaluated server-side; the response is intentionally uniform and does not reveal whether the account exists or whether a link was actually sent. This endpoint is public and unauthenticated, gated by the freemium feature flags and per-country availability.",
-        "operationId": "resendBotSignupMagicLink",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "example": {
-                "email": "agent-owner@example.com"
-              },
-              "schema": {
-                "$ref": "#/components/schemas/ResendMagicLinkRequest"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "message": "A one-time sign-in link has been sent to your email address.",
-                  "success": true
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/SuccessResponse"
-                }
-              }
-            },
-            "description": "Uniform acknowledgement, returned whether or not a link was sent."
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "errors": [
-                    {
-                      "detail": "There was a problem in the JSON you submitted. Please check your formatting and try again."
-                    }
-                  ]
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/bot-signup_ErrorResponse"
-                }
-              }
-            },
-            "description": "The JSON request body could not be parsed."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "errors": [
-                    {
-                      "detail": "Your registration cannot be accepted as it does not comply with our security standards. You may contact support for assistance."
-                    }
-                  ]
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/bot-signup_ErrorResponse"
-                }
-              }
-            },
-            "description": "Request blocked by security policy (for example, the caller's country is not accepted)."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "example": {
-                  "errors": [
-                    {
-                      "code": "10005",
-                      "detail": "The requested resource or URL could not be found.",
-                      "meta": {
-                        "url": "https://developers.telnyx.com/docs/overview/errors/10005"
-                      },
-                      "source": {
-                        "pointer": "/"
-                      },
-                      "title": "Resource not found"
-                    }
-                  ]
-                },
-                "schema": {
-                  "$ref": "#/components/schemas/bot-signup_ErrorResponse"
-                }
-              }
-            },
-            "description": "Bot signup is not available (freemium master switch disabled or the caller's country is not enabled)."
-          }
-        },
-        "security": [],
-        "summary": "Resend a bot signup magic link",
-        "tags": [
-          "Bot Signup"
-        ],
-        "x-endpoint-cost": "light",
         "x-latency-category": "responsive"
       }
     }

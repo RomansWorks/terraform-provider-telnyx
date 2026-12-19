@@ -161,12 +161,12 @@
               "example": {
                 "additional_documents": [
                   {
-                    "document_id": "22771a52-c43a-4539-80db-9dd9ec36e237",
-                    "document_type": "loa"
+                    "document_id": "40bc547a-7f96-4cd5-926a-da4842671e88",
+                    "document_type": "invoice"
                   },
                   {
-                    "document_id": "d91474e6-4ebc-4ec1-b379-c596eeb405d6",
-                    "document_type": "invoice"
+                    "document_id": "c1a2b3d4-0000-4000-8000-000000000001",
+                    "document_type": "loa"
                   }
                 ]
               },
@@ -985,11 +985,51 @@
             "readOnly": true,
             "type": "string"
           },
+          "reject_details": {
+            "description": "Human-readable detail matching reject_reason; null unless validation_status is rejected.",
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reject_reason": {
+            "description": "Structured reason the document was rejected; null unless validation_status is rejected. other is used only for documents too large for automated processing (upload a smaller file or contact support).",
+            "enum": [
+              "blank_or_unreadable",
+              "unsupported_format",
+              "corrupted_file",
+              "data_mismatch",
+              "download_failed",
+              "other",
+              null
+            ],
+            "example": null,
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "updated_at": {
             "description": "ISO 8601 formatted date indicating when the resource was updated.",
             "example": "2021-03-19T10:07:15.527000Z",
             "format": "date-time",
             "type": "string"
+          },
+          "validation_status": {
+            "description": "Document validation outcome. pending: the document passed sync checks and awaits a possible async AI verdict, or sync validation failed open on a newly inserted row (transient download error or unexpected exception — sync checks not known to have passed). An async verdict is possible only when the porting order is not in draft status, the document_validation_worker feature flag is enabled, the document type is invoice or csr, the row is not a re-upload conflict, and enqueue succeeded — otherwise the row keeps its sync verdict (pending stays pending; rejected stays rejected). Sync validation produces only pending or rejected; validated and validated_with_warnings are produced exclusively by the async validator. rejected is the document's most recent validation outcome — fix per reject_details and re-upload under a NEW document_id (re-posting the same porting_order_id + document_id + document_type is a conflict: the stored verdict is preserved and no new validation is enqueued) — and is not guaranteed permanent: a later successful async pass can overwrite it. Transient async download failures preserve the stored verdict.",
+            "enum": [
+              "pending",
+              "validated",
+              "validated_with_warnings",
+              "rejected",
+              null
+            ],
+            "example": "pending",
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "type": "object"
@@ -2335,19 +2375,45 @@
           "field_type": {
             "description": "Type of value expected on field_value field",
             "enum": [
-              "document"
+              "document",
+              "textual",
+              "action"
             ],
             "example": "document",
             "type": "string"
           },
           "field_value": {
-            "description": "identifies the document that satisfies this requirement",
+            "description": "Satisfying value for this requirement: the associated document's ID for document requirements, the caller-provided text (for example an account number) for textual requirements, or null for action requirements. Null, empty, or whitespace-only while the requirement is missing.",
             "example": "9787fb5f-cbe5-4de4-b765-3303774ee9fe",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "missing": {
+            "description": "True when a required requirement is still in requirement-info-pending status with no usable field value (null, empty, or whitespace-only). Bypassed requirements (required: false) are never missing.",
+            "example": false,
+            "type": "boolean"
           },
           "record_type": {
             "description": "Identifies the type of the resource.",
             "example": "porting_requirement",
+            "type": "string"
+          },
+          "required": {
+            "description": "Whether the requirement must be satisfied before the porting order can be submitted.",
+            "example": true,
+            "type": "boolean"
+          },
+          "requirement_status": {
+            "description": "Status of the requirement",
+            "enum": [
+              "requirement-info-pending",
+              "requirement-info-under-review",
+              "requirement-info-exception",
+              "approved"
+            ],
+            "example": "approved",
             "type": "string"
           },
           "requirement_type_id": {
@@ -2364,23 +2430,43 @@
             "description": "Type of value expected on field_value field",
             "enum": [
               "document",
-              "textual"
+              "textual",
+              "action"
             ],
             "example": "document",
             "type": "string"
           },
           "field_value": {
-            "description": "Identifies the document that satisfies this requirement",
+            "description": "Satisfying value for this requirement: the associated document's ID for document requirements, the caller-provided text (for example an account number) for textual requirements, or null for action requirements. Null, empty, or whitespace-only while the requirement is missing.",
             "example": "9787fb5f-cbe5-4de4-b765-3303774ee9fe",
-            "type": "string"
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "missing": {
+            "description": "True when a required requirement is still in requirement-info-pending status with no usable field value (null, empty, or whitespace-only). Bypassed requirements (required: false) are never missing.",
+            "example": false,
+            "type": "boolean"
           },
           "record_type": {
             "description": "Identifies the type of the resource.",
             "example": "porting_requirement",
             "type": "string"
           },
+          "required": {
+            "description": "Whether the requirement must be satisfied before the porting order can be submitted.",
+            "example": true,
+            "type": "boolean"
+          },
           "requirement_status": {
             "description": "Status of the requirement",
+            "enum": [
+              "requirement-info-pending",
+              "requirement-info-under-review",
+              "requirement-info-exception",
+              "approved"
+            ],
             "example": "approved",
             "type": "string"
           },
@@ -2505,6 +2591,7 @@
               "submitted",
               "exception",
               "foc-date-confirmed",
+              "activation-in-progress",
               "ported",
               "cancelled",
               "cancel-pending"
@@ -2605,7 +2692,7 @@
                 "enum": [
                   "loa",
                   "invoice",
-                  "null"
+                  null
                 ],
                 "type": [
                   "string",
@@ -2892,7 +2979,7 @@
                 "enum": [
                   "loa",
                   "invoice",
-                  "null"
+                  null
                 ],
                 "type": [
                   "string",
@@ -2963,6 +3050,7 @@
               "submitted",
               "exception",
               "foc-date-confirmed",
+              "activation-in-progress",
               "cancel-pending",
               "ported",
               "cancelled"
@@ -3443,6 +3531,69 @@
           "requirement_type_id"
         ],
         "type": "object"
+      },
+      "porting-order_Error": {
+        "properties": {
+          "errors": {
+            "items": {
+              "properties": {
+                "code": {
+                  "description": "Stable machine-readable error code.",
+                  "type": "string"
+                },
+                "detail": {
+                  "description": "Human-readable error detail.",
+                  "type": "string"
+                },
+                "meta": {
+                  "properties": {
+                    "retryable": {
+                      "description": "Whether retrying the identical request can succeed. Present on all porting-lifecycle error responses; see the Porting API error catalog for per-code guidance.",
+                      "type": "boolean"
+                    },
+                    "url": {
+                      "description": "Documentation URL for the error code.",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "retryable"
+                  ],
+                  "type": "object"
+                },
+                "source": {
+                  "properties": {
+                    "parameter": {
+                      "description": "Query parameter that caused the error.",
+                      "type": "string"
+                    },
+                    "pointer": {
+                      "description": "JSON pointer (RFC 6901) to the offending request field, or '/' for request-level errors.",
+                      "type": "string"
+                    }
+                  },
+                  "type": "object"
+                },
+                "title": {
+                  "description": "Human-readable error title.",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "code",
+                "title",
+                "detail",
+                "meta"
+              ],
+              "type": "object"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -3643,9 +3794,23 @@
             "description": "Successful response"
           },
           "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unprocessable entity. Check the 'detail' field in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3688,9 +3853,23 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3721,9 +3900,23 @@
             "description": "No content"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3765,9 +3958,23 @@
             "description": "Successful response"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3799,9 +4006,23 @@
             "description": "Successful response"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3832,9 +4053,23 @@
             "description": "Successful response"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3865,9 +4100,23 @@
             "description": "No content"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3908,9 +4157,23 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3954,12 +4217,33 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -3999,9 +4283,23 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -4072,9 +4370,23 @@
             "description": "Successful response"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -4106,9 +4418,23 @@
             "description": "Successful response"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -4151,9 +4477,23 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -4187,9 +4527,23 @@
             "description": "Successful response"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -4356,10 +4710,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all porting orders",
@@ -4454,7 +4822,17 @@
                         ],
                         "porting_phone_numbers_count": 1,
                         "record_type": "porting_order",
-                        "requirements": [],
+                        "requirements": [
+                          {
+                            "field_type": "textual",
+                            "field_value": null,
+                            "missing": true,
+                            "record_type": "porting_requirement",
+                            "required": true,
+                            "requirement_status": "requirement-info-pending",
+                            "requirement_type_id": "53970723-fbff-4f46-a975-f62be6c1a585"
+                          }
+                        ],
                         "requirements_met": false,
                         "status": {
                           "details": [],
@@ -4486,10 +4864,50 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
+          "409": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "80026",
+                      "detail": "The account is not in a valid billing state for this operation.",
+                      "meta": {
+                        "retryable": false,
+                        "url": "https://developers.telnyx.com/docs/overview/errors/80026"
+                      },
+                      "source": {
+                        "pointer": "/"
+                      },
+                      "title": "Account billing state error"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Conflict - the account is not in a valid billing state for this operation. Not retryable; requires a payment action."
+          },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Create a porting order",
@@ -4523,10 +4941,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all exception types",
@@ -4642,10 +5074,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all phone number configurations",
@@ -4679,10 +5125,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Create a list of phone number configurations",
@@ -4705,10 +5165,24 @@
             "description": "No content"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Delete a porting order",
@@ -4754,6 +5228,13 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           }
         },
@@ -4884,10 +5365,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Edit a porting order",
@@ -4922,10 +5417,24 @@
             "description": "Activation request accepted. Track it via GET /porting_orders/{id}/activation_jobs/{activationJobId} using the returned activation job id."
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Activate every number in a porting order asynchronously.",
@@ -5041,10 +5550,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Cancel a porting order",
@@ -5166,10 +5689,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Submit a porting order.",
@@ -5222,9 +5759,23 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Porting Order not found"
           }
         },
@@ -5269,10 +5820,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all porting activation jobs",
@@ -5310,10 +5875,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Retrieve a porting activation job",
@@ -5352,10 +5931,24 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Update a porting activation job",
@@ -5431,20 +6024,39 @@
                   "example": {
                     "data": [
                       {
+                        "content_type": "application/pdf",
                         "created_at": "2023-06-01T10:00:00.00000Z",
                         "document_id": "40bc547a-7f96-4cd5-926a-da4842671e88",
-                        "document_type": "loa",
+                        "document_type": "invoice",
+                        "filename": "invoice_june.pdf",
                         "id": "2acd1061-33cb-49b8-8014-beb6dc3fedbf",
                         "porting_order_id": "9d7b3b8e-4e67-4837-9c44-d110cd2c82a1",
                         "record_type": "porting_additional_document",
-                        "updated_at": "2023-06-01T10:00:00.00000Z"
+                        "reject_details": null,
+                        "reject_reason": null,
+                        "updated_at": "2023-06-01T10:05:00.00000Z",
+                        "validation_status": "validated"
+                      },
+                      {
+                        "content_type": "application/pdf",
+                        "created_at": "2023-06-01T10:00:00.00000Z",
+                        "document_id": "c1a2b3d4-0000-4000-8000-000000000001",
+                        "document_type": "loa",
+                        "filename": "loa_signed.pdf",
+                        "id": "8f3e2d1c-9a0b-4c5d-8e7f-000000000002",
+                        "porting_order_id": "9d7b3b8e-4e67-4837-9c44-d110cd2c82a1",
+                        "record_type": "porting_additional_document",
+                        "reject_details": null,
+                        "reject_reason": null,
+                        "updated_at": "2023-06-01T10:00:00.00000Z",
+                        "validation_status": "pending"
                       }
                     ],
                     "meta": {
                       "page_number": 1,
                       "page_size": 25,
                       "total_pages": 1,
-                      "total_results": 1
+                      "total_results": 2
                     }
                   },
                   "properties": {
@@ -5465,9 +6077,23 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           }
         },
@@ -5495,13 +6121,32 @@
                   "example": {
                     "data": [
                       {
+                        "content_type": "application/pdf",
                         "created_at": "2023-06-01T10:00:00.00000Z",
                         "document_id": "40bc547a-7f96-4cd5-926a-da4842671e88",
-                        "document_type": "loa",
+                        "document_type": "invoice",
+                        "filename": "invoice_june.pdf",
                         "id": "2acd1061-33cb-49b8-8014-beb6dc3fedbf",
                         "porting_order_id": "9d7b3b8e-4e67-4837-9c44-d110cd2c82a1",
                         "record_type": "porting_additional_document",
-                        "updated_at": "2023-06-01T10:00:00.00000Z"
+                        "reject_details": "Document could not be parsed. Re-upload the document.",
+                        "reject_reason": "corrupted_file",
+                        "updated_at": "2023-06-01T10:00:00.00000Z",
+                        "validation_status": "rejected"
+                      },
+                      {
+                        "content_type": "application/pdf",
+                        "created_at": "2023-06-01T10:00:00.00000Z",
+                        "document_id": "c1a2b3d4-0000-4000-8000-000000000001",
+                        "document_type": "loa",
+                        "filename": "loa_signed.pdf",
+                        "id": "8f3e2d1c-9a0b-4c5d-8e7f-000000000002",
+                        "porting_order_id": "9d7b3b8e-4e67-4837-9c44-d110cd2c82a1",
+                        "record_type": "porting_additional_document",
+                        "reject_details": null,
+                        "reject_reason": null,
+                        "updated_at": "2023-06-01T10:00:00.00000Z",
+                        "validation_status": "pending"
                       }
                     ]
                   },
@@ -5520,13 +6165,34 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Create a list of additional documents",
@@ -5559,9 +6225,23 @@
             "description": "No content"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           }
         },
@@ -5603,6 +6283,13 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           }
         },
@@ -5647,10 +6334,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all comments of a porting order",
@@ -5693,10 +6394,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Create a comment for a porting order",
@@ -5739,6 +6454,13 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           }
         },
@@ -5765,6 +6487,88 @@
             "content": {
               "application/json": {
                 "schema": {
+                  "example": {
+                    "data": [
+                      {
+                        "field_type": "document",
+                        "field_value": "9787fb5f-cbe5-4de4-a799-aa6d9a6ab26e",
+                        "missing": false,
+                        "record_type": "porting_requirement",
+                        "required": true,
+                        "requirement_status": "approved",
+                        "requirement_type": {
+                          "acceptance_criteria": {
+                            "acceptable_characters": null,
+                            "acceptable_values": null,
+                            "locality_limit": null,
+                            "max_length": null,
+                            "min_length": null,
+                            "time_limit": null
+                          },
+                          "description": "A copy of the latest phone bill from the current provider",
+                          "example": "Most recent phone bill",
+                          "id": "59b0762a-b274-4f76-ac32-4d5cf0272e66",
+                          "name": "Latest Invoice",
+                          "type": "document"
+                        }
+                      },
+                      {
+                        "field_type": "textual",
+                        "field_value": null,
+                        "missing": true,
+                        "record_type": "porting_requirement",
+                        "required": true,
+                        "requirement_status": "requirement-info-pending",
+                        "requirement_type": {
+                          "acceptance_criteria": {
+                            "acceptable_characters": null,
+                            "acceptable_values": null,
+                            "locality_limit": null,
+                            "max_length": null,
+                            "min_length": null,
+                            "time_limit": null
+                          },
+                          "description": "Account number with the current provider",
+                          "example": "1234567",
+                          "id": "53970723-fbff-4f46-a975-f62be6c1a585",
+                          "name": "Account Number",
+                          "type": "textual"
+                        }
+                      },
+                      {
+                        "field_type": "action",
+                        "field_value": null,
+                        "missing": false,
+                        "record_type": "porting_requirement",
+                        "required": false,
+                        "requirement_status": "requirement-info-exception",
+                        "requirement_type": {
+                          "acceptance_criteria": {
+                            "acceptable_characters": null,
+                            "acceptable_values": null,
+                            "locality_limit": null,
+                            "max_length": null,
+                            "min_length": null,
+                            "time_limit": null
+                          },
+                          "description": "Triggers a port-out pin request action",
+                          "example": "Port-out pin request flow",
+                          "id": "00000000-0000-4000-8000-0000000000a7",
+                          "name": "Port-out Pin",
+                          "type": "action"
+                        }
+                      }
+                    ],
+                    "meta": {
+                      "missing_requirement_type_ids": [
+                        "53970723-fbff-4f46-a975-f62be6c1a585"
+                      ],
+                      "page_number": 1,
+                      "page_size": 25,
+                      "total_pages": 1,
+                      "total_results": 3
+                    }
+                  },
                   "properties": {
                     "data": {
                       "items": {
@@ -5773,7 +6577,21 @@
                       "type": "array"
                     },
                     "meta": {
-                      "$ref": "#/components/schemas/PaginationMeta"
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/PaginationMeta"
+                        }
+                      ],
+                      "properties": {
+                        "missing_requirement_type_ids": {
+                          "description": "Requirement type IDs from the full (unpaginated) requirement list for this porting order that are currently missing a value: required requirements still in requirement-info-pending status with no usable field value (null, empty, or whitespace-only). Bypassed requirements (required: false) are never included.",
+                          "items": {
+                            "format": "uuid",
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      }
                     }
                   },
                   "type": "object"
@@ -5783,10 +6601,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List porting order requirements",
@@ -5821,9 +6653,23 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Porting Order not found"
           }
         },
@@ -5932,9 +6778,23 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           }
         },
@@ -5961,13 +6821,34 @@
             "description": "No content"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Send the verification codes",
@@ -6028,13 +6909,34 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Resource not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Verify the verification code for a list of phone numbers",
@@ -6150,12 +7052,33 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Porting order not found"
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -6209,18 +7132,53 @@
             "description": "Successful response"
           },
           "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Bad request"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Porting order or action requirement not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           },
           "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Internal server error"
           }
         },
@@ -6320,13 +7278,34 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all associated phone numbers",
@@ -6369,10 +7348,24 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Create an associated phone number",
@@ -6424,10 +7417,24 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Delete an associated phone number",
@@ -6502,13 +7509,34 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all phone number blocks",
@@ -6551,10 +7579,24 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Create a phone number block",
@@ -6606,10 +7648,24 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Delete a phone number block",
@@ -6699,13 +7755,34 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all phone number extensions",
@@ -6748,10 +7825,24 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Create a phone number extension",
@@ -6803,10 +7894,24 @@
             "description": "Successful response"
           },
           "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Not found"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "Delete a phone number extension",
@@ -6880,10 +7985,24 @@
             "description": "Successful response"
           },
           "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
             "description": "Unauthorized"
           },
           "422": {
-            "description": "Unprocessable entity. Check message field in response for details."
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/porting-order_Error"
+                }
+              }
+            },
+            "description": "Unprocessable entity. Check errors[].detail in response for details."
           }
         },
         "summary": "List all porting phone numbers",

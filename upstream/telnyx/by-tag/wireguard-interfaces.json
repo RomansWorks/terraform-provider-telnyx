@@ -1,7 +1,18 @@
 {
   "components": {
     "parameters": {
-      "PageConsolidated": {
+      "ResourceId": {
+        "description": "Identifies the resource.",
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "netapps_PageConsolidated": {
         "description": "Consolidated page parameter (deepObject style). Originally: page[number], page[size]",
         "explode": true,
         "in": "query",
@@ -16,7 +27,7 @@
             },
             "size": {
               "default": 20,
-              "description": "The size of the page",
+              "description": "The size of the page. Values outside 1..250 are clamped to the nearest bound.",
               "maximum": 250,
               "minimum": 1,
               "type": "integer"
@@ -25,17 +36,6 @@
           "type": "object"
         },
         "style": "deepObject"
-      },
-      "ResourceId": {
-        "description": "Identifies the resource.",
-        "in": "path",
-        "name": "id",
-        "required": true,
-        "schema": {
-          "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
-          "format": "uuid",
-          "type": "string"
-        }
       }
     },
     "responses": {
@@ -384,6 +384,49 @@
         },
         "title": "WireguardPeerPatch",
         "type": "object"
+      },
+      "netapps_WireguardPeer": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/Record"
+          },
+          {
+            "$ref": "#/components/schemas/WireguardPeerPatch"
+          },
+          {
+            "properties": {
+              "last_seen": {
+                "description": "ISO 8601 formatted date-time indicating when peer sent traffic last time, or null if the peer has not connected yet.",
+                "example": "2018-02-02T22:25:27.521Z",
+                "readOnly": true,
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "private_key": {
+                "description": "Your WireGuard `Interface.PrivateKey`.\u003cbr /\u003e\u003cbr /\u003eThis attribute is only ever utlised if, on POST, you do NOT provide your own `public_key`. In which case, a new Public and Private key pair will be generated for you. When your `private_key` is returned, you must save this immediately as we do not save it within Telnyx. If you lose your Private Key, it can not be recovered.",
+                "example": "qF4EqlZq+5JL2IKYY8ij49daYyfKVhevJrcDxdqC8GU=",
+                "readOnly": true,
+                "type": "string"
+              },
+              "record_type": {
+                "description": "Identifies the type of the resource.",
+                "example": "wireguard_peer",
+                "readOnly": true,
+                "type": "string"
+              },
+              "wireguard_interface_id": {
+                "description": "The id of the wireguard interface associated with the peer.",
+                "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "title": "WireguardPeer",
+            "type": "object"
+          }
+        ]
       }
     },
     "securitySchemes": {
@@ -525,7 +568,7 @@
             "style": "deepObject"
           },
           {
-            "$ref": "#/components/parameters/PageConsolidated"
+            "$ref": "#/components/parameters/netapps_PageConsolidated"
           }
         ],
         "responses": {
@@ -576,7 +619,7 @@
           "required": true
         },
         "responses": {
-          "202": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
@@ -702,7 +745,7 @@
             "style": "deepObject"
           },
           {
-            "$ref": "#/components/parameters/PageConsolidated"
+            "$ref": "#/components/parameters/netapps_PageConsolidated"
           }
         ],
         "responses": {
@@ -713,7 +756,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/WireguardPeer"
+                        "$ref": "#/components/schemas/netapps_WireguardPeer"
                       },
                       "type": "array"
                     },
@@ -753,13 +796,13 @@
           "required": true
         },
         "responses": {
-          "202": {
+          "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/WireguardPeer"
+                      "$ref": "#/components/schemas/netapps_WireguardPeer"
                     }
                   },
                   "type": "object"
@@ -797,7 +840,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/WireguardPeer"
+                      "$ref": "#/components/schemas/netapps_WireguardPeer"
                     }
                   },
                   "type": "object"
@@ -833,7 +876,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/WireguardPeer"
+                      "$ref": "#/components/schemas/netapps_WireguardPeer"
                     }
                   },
                   "type": "object"
@@ -879,7 +922,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/WireguardPeer"
+                      "$ref": "#/components/schemas/netapps_WireguardPeer"
                     }
                   },
                   "type": "object"

@@ -1,0 +1,838 @@
+{
+  "components": {
+    "responses": {
+      "IamUnauthorized": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10009",
+                  "detail": "Could not find any usable credentials in the request.",
+                  "meta": {
+                    "url": "https://developers.telnyx.com/docs/overview/errors/10009"
+                  },
+                  "source": {
+                    "pointer": "/"
+                  },
+                  "title": "Authentication failed"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/IamErrors"
+            }
+          }
+        },
+        "description": "The request has no valid credential."
+      }
+    },
+    "schemas": {
+      "IamError": {
+        "properties": {
+          "code": {
+            "description": "The Telnyx error code.",
+            "type": "string"
+          },
+          "detail": {
+            "description": "What went wrong.",
+            "type": "string"
+          },
+          "meta": {
+            "properties": {
+              "denied_role_ids": {
+                "description": "The granted roles whose deny statements refused the request, when a role refused it.",
+                "items": {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              "url": {
+                "description": "The documentation page for the error code.",
+                "format": "uri",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "source": {
+            "description": "The part of the request that caused the error.",
+            "properties": {
+              "pointer": {
+                "description": "A JSON pointer to the field that caused the error.",
+                "type": "string"
+              },
+              "value": {
+                "description": "The value that caused the error."
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "description": "A short summary of the error.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "IamErrors": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "errors"
+        ],
+        "type": "object"
+      },
+      "IamServiceAccountTokenRules": {
+        "additionalProperties": false,
+        "properties": {
+          "max_lifetime_days": {
+            "description": "Maximum lifetime in days from creation. Null clears the cap; omission preserves it. Requires an explicit expires_at when enforced.",
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "type": "object"
+      },
+      "IamSettings": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "Whether IAM is enabled, so that granted roles decide what the organization's users and service accounts may do.",
+            "type": "boolean"
+          },
+          "organization_id": {
+            "description": "The organization the settings belong to.",
+            "type": "string"
+          },
+          "record_type": {
+            "description": "Identifies the type of the resource.",
+            "enum": [
+              "iam_settings"
+            ],
+            "type": "string"
+          },
+          "service_account_token_rules": {
+            "$ref": "#/components/schemas/IamServiceAccountTokenRules"
+          },
+          "updated_at": {
+            "description": "When the settings were last changed. `null` until they are first changed.",
+            "format": "date-time",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "v2_api_key_rules": {
+            "$ref": "#/components/schemas/IamV2ApiKeyRules"
+          }
+        },
+        "required": [
+          "organization_id",
+          "enabled",
+          "record_type",
+          "updated_at",
+          "v2_api_key_rules",
+          "service_account_token_rules"
+        ],
+        "type": "object"
+      },
+      "IamSettingsResponse": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/IamSettings"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "type": "object"
+      },
+      "IamSettingsUpdateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "enabled": {
+            "description": "`true` enables IAM for the organization, and `false` disables it.",
+            "type": "boolean"
+          },
+          "service_account_token_rules": {
+            "$ref": "#/components/schemas/IamServiceAccountTokenRules"
+          },
+          "v2_api_key_rules": {
+            "$ref": "#/components/schemas/IamV2ApiKeyRules"
+          }
+        },
+        "type": "object"
+      },
+      "IamTemplateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "template": {
+            "enum": [
+              "enterprise"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "template"
+        ],
+        "type": "object"
+      },
+      "IamTemplateResponse": {
+        "properties": {
+          "data": {
+            "properties": {
+              "record_type": {
+                "enum": [
+                  "iam_template_application"
+                ],
+                "type": "string"
+              },
+              "steps": {
+                "items": {
+                  "properties": {
+                    "errors": {
+                      "items": {
+                        "$ref": "#/components/schemas/IamError"
+                      },
+                      "type": "array"
+                    },
+                    "id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "status": {
+                      "enum": [
+                        "succeeded",
+                        "failed",
+                        "skipped"
+                      ],
+                      "type": "string"
+                    },
+                    "step": {
+                      "enum": [
+                        "seed_guardrail",
+                        "deny_api_key_authentication",
+                        "deny_api_key_creation",
+                        "set_sat_lifetime"
+                      ],
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "step",
+                    "status"
+                  ],
+                  "type": "object"
+                },
+                "type": "array"
+              },
+              "success": {
+                "type": "boolean"
+              },
+              "template": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "record_type",
+              "template",
+              "success",
+              "steps"
+            ],
+            "type": "object"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/IamError"
+            },
+            "type": "array"
+          }
+        },
+        "type": "object"
+      },
+      "IamV2ApiKeyRules": {
+        "additionalProperties": false,
+        "properties": {
+          "max_lifetime_days": {
+            "description": "Maximum lifetime in days from creation. Null clears the cap; omission preserves it. Requires an explicit expires_at when enforced.",
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "require_scope": {
+            "default": false,
+            "description": "Require an explicit scope when using an API key, including on IAM-exempt requests.",
+            "type": "boolean"
+          }
+        },
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "BearerAuth": {
+        "bearerFormat": "API key",
+        "description": "Telnyx API key supplied as `Authorization: Bearer \u003ctoken\u003e`. In production, auth may be validated by the API gateway and forwarded via Telnyx auth headers.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "Payment": {
+        "description": "Machine Payment Protocol credential used on paid retries, sent as `Authorization: Payment ...`. Obtained by paying a challenge returned in the `WWW-Authenticate` header of a 402 response. This is not a Telnyx API key; initial challenge requests use standard bearer authentication instead.",
+        "in": "header",
+        "name": "Authorization",
+        "type": "apiKey"
+      },
+      "agent-gateway_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "agent-memory_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "branded-calling_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "collections_bearerAuth": {
+        "description": "Telnyx API key. Collections and results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "number-reputation_bearerAuth": {
+        "description": "Telnyx API key. Generate one at https://portal.telnyx.com/#/app/api-keys.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "oauthClientAuth": {
+        "description": "OAuth 2.0 authentication for Telnyx API and MCP integrations",
+        "flows": {
+          "authorizationCode": {
+            "authorizationUrl": "https://api.telnyx.com/v2/oauth/authorize",
+            "refreshUrl": "https://api.telnyx.com/v2/oauth/token",
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          },
+          "clientCredentials": {
+            "scopes": {
+              "admin": "Administrative access to Telnyx resources"
+            },
+            "tokenUrl": "https://api.telnyx.com/v2/oauth/token"
+          }
+        },
+        "type": "oauth2"
+      },
+      "outbound-voice-profiles_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pay-connectors_bearerAuth": {
+        "description": "Telnyx API key, not the processor bearer token.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "pronunciation-dicts_bearerAuth": {
+        "description": "Telnyx API v2 key. Obtain from https://portal.telnyx.com",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "rcs-registration_bearerAuth": {
+        "bearerFormat": "API key",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "stored-payment-transactions_bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "telnyxApiKey": {
+        "description": "Management-only Telnyx account credential.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "transcriptions-search_bearerAuth": {
+        "description": "Telnyx API key. Results are automatically scoped to the authenticated user's organization.",
+        "scheme": "bearer",
+        "type": "http"
+      },
+      "web-search_bearerAuth": {
+        "description": "Telnyx API key",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "contact": {
+      "email": "support@telnyx.com"
+    },
+    "description": "SIP trunking, SMS, MMS, Call Control and Telephony Data Services.",
+    "title": "Telnyx API",
+    "version": "2.0.0",
+    "x-endpoint-cost": "light",
+    "x-latency-category": "responsive"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/iam/settings": {
+      "get": {
+        "description": "Returns IAM enablement and the organization's API-key and service account token rules. An organization starts with IAM disabled, and `updated_at` is `null` until its settings are first changed.\n\nRules apply when IAM is enabled and enforcement is active. API-key lifetime caps apply on creation and user updates; service account token lifetime caps apply on creation only. Existing credentials are not rewritten.\n\nIts action is `iam_settings.read`. The organization owner can always call this endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action. Service account tokens get `403`.",
+        "operationId": "GetIamSettings",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "enabled": true,
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_settings",
+                    "service_account_token_rules": {
+                      "max_lifetime_days": null
+                    },
+                    "updated_at": "2026-11-24T11:02:45.901233Z",
+                    "v2_api_key_rules": {
+                      "max_lifetime_days": null,
+                      "require_scope": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamSettingsResponse"
+                }
+              }
+            },
+            "description": "The organization's IAM settings."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the caller's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_settings.read",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is a service account token, or a user of an organization that has not enabled IAM",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is a service account token, a user other than the organization owner whose roles do not allow `iam_settings.read` or whose organization has not enabled IAM, or an API key whose scope does not allow the action."
+          }
+        },
+        "summary": "Get IAM settings",
+        "tags": [
+          "IAM Settings"
+        ]
+      },
+      "patch": {
+        "description": "Updates IAM enablement and the organization's API-key and service account token rules.\n\nOnce IAM is enabled, the roles granted to each user, group, and service account decide what it may do, and a user or a service account without a grant is refused every action. A user signed in with a session or an OAuth token always keeps seven actions that no role can remove: `account_levels.read`, `in_app_notification.read`, `organization.read`, `self.read`, `self.update`, `whoami.read`, and `workspace.read`. The organization owner holds no roles and is never refused for a missing grant. Once IAM is on, a scope on one of the owner's own API keys still narrows that key.\n\nWhile IAM is disabled, grants, API key scopes, and credential rules change nothing, and users and service accounts keep their existing permissions. Roles, grants, scopes, and rules stay as they are, so IAM can be enabled again without rewriting them. Omitted fields keep their current values; setting a lifetime cap to `null` clears it. Existing credentials are not rewritten. A change applies to new requests within five seconds.\n\nIts action is `iam_settings.update`. The organization owner can always call this endpoint. Once the organization has enabled IAM, so can a user whose roles allow the action. Service account tokens get `403`.",
+        "operationId": "UpdateIamSettings",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "enable": {
+                  "summary": "Enable IAM",
+                  "value": {
+                    "enabled": true
+                  }
+                }
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamSettingsUpdateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "enabled": true,
+                    "organization_id": "6e9d4c3a-2f8b-4a71-9c05-3b8e1f2d7a64",
+                    "record_type": "iam_settings",
+                    "service_account_token_rules": {
+                      "max_lifetime_days": null
+                    },
+                    "updated_at": "2026-11-24T11:02:45.901233Z",
+                    "v2_api_key_rules": {
+                      "max_lifetime_days": null,
+                      "require_scope": false
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamSettingsResponse"
+                }
+              }
+            },
+            "description": "The updated settings."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the caller's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_settings.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "The caller is a service account token, or a user of an organization that has not enabled IAM",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is a service account token, a user other than the organization owner whose roles do not allow `iam_settings.update` or whose organization has not enabled IAM, or an API key whose scope does not allow the action."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10026",
+                      "detail": "The 'enabled' parameter must be of type 'boolean'",
+                      "meta": {
+                        "url": "https://developers.telnyx.com/docs/overview/errors/10026"
+                      },
+                      "source": {
+                        "pointer": "/enabled",
+                        "value": "yes"
+                      },
+                      "title": "Invalid parameter type"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "Invalid enabled, rules object, require_scope, or lifetime cap. Caps must be positive integers or null."
+          }
+        },
+        "summary": "Update IAM settings",
+        "tags": [
+          "IAM Settings"
+        ]
+      }
+    },
+    "/iam/settings/actions/apply_template": {
+      "post": {
+        "description": "Organization owner only. Seeds an empty guardrail, denies v2_api_key authentication on regular IAM requests, denies API-key creation, and sets the SAT lifetime cap to exactly 90 days. Preserves IAM enablement and API-key rules. Existing tokens and IAM-exempt routes are unchanged. Steps persist independently; on failure earlier successes remain and later steps are skipped. Repeating the request reuses existing statements.",
+        "operationId": "ApplyIamTemplate",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "example": {
+                "template": "enterprise"
+              },
+              "schema": {
+                "$ref": "#/components/schemas/IamTemplateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "record_type": "iam_template_application",
+                    "steps": [
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440000",
+                        "status": "succeeded",
+                        "step": "seed_guardrail"
+                      },
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440001",
+                        "status": "succeeded",
+                        "step": "deny_api_key_authentication"
+                      },
+                      {
+                        "id": "550e8400-e29b-41d4-a716-446655440002",
+                        "status": "succeeded",
+                        "step": "deny_api_key_creation"
+                      },
+                      {
+                        "id": null,
+                        "status": "succeeded",
+                        "step": "set_sat_lifetime"
+                      }
+                    ],
+                    "success": true,
+                    "template": "enterprise"
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamTemplateResponse"
+                }
+              }
+            },
+            "description": "Template applied."
+          },
+          "401": {
+            "$ref": "#/components/responses/IamUnauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "key_scope": {
+                    "summary": "The scope of the owner's API key does not allow the action",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "the credential's scope does not allow iam_settings.update",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  },
+                  "not_owner": {
+                    "summary": "Caller is not authorized",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10010",
+                          "detail": "You do not have permission to perform the requested action on the specified resource or resources.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10010"
+                          },
+                          "source": {
+                            "pointer": "/"
+                          },
+                          "title": "Authorization failed"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamErrors"
+                }
+              }
+            },
+            "description": "The caller is not the organization owner, or authorization refuses the action."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "failed_step": {
+                    "summary": "API-key creation deny failed; earlier steps remain applied",
+                    "value": {
+                      "data": {
+                        "record_type": "iam_template_application",
+                        "steps": [
+                          {
+                            "id": "550e8400-e29b-41d4-a716-446655440000",
+                            "status": "succeeded",
+                            "step": "seed_guardrail"
+                          },
+                          {
+                            "id": "550e8400-e29b-41d4-a716-446655440001",
+                            "status": "succeeded",
+                            "step": "deny_api_key_authentication"
+                          },
+                          {
+                            "errors": [
+                              {
+                                "code": "10027",
+                                "detail": "unknown actions: api_keys.create",
+                                "meta": {
+                                  "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                                },
+                                "source": {
+                                  "pointer": "/actions"
+                                },
+                                "title": "Invalid guardrail statement"
+                              }
+                            ],
+                            "status": "failed",
+                            "step": "deny_api_key_creation"
+                          },
+                          {
+                            "status": "skipped",
+                            "step": "set_sat_lifetime"
+                          }
+                        ],
+                        "success": false,
+                        "template": "enterprise"
+                      },
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "unknown actions: api_keys.create",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/actions"
+                          },
+                          "title": "Invalid guardrail statement"
+                        }
+                      ]
+                    }
+                  },
+                  "unknown_template": {
+                    "summary": "Unsupported template",
+                    "value": {
+                      "errors": [
+                        {
+                          "code": "10027",
+                          "detail": "The template must be enterprise.",
+                          "meta": {
+                            "url": "https://developers.telnyx.com/docs/overview/errors/10027"
+                          },
+                          "source": {
+                            "pointer": "/template"
+                          },
+                          "title": "Invalid IAM template"
+                        }
+                      ]
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/IamTemplateResponse"
+                }
+              }
+            },
+            "description": "Unknown template or failed step. Unknown templates return errors without data."
+          }
+        },
+        "summary": "Apply the enterprise template",
+        "tags": [
+          "IAM Settings"
+        ]
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Version 2.0.0 of the Telnyx API",
+      "url": "https://api.telnyx.com/v2"
+    }
+  ]
+}

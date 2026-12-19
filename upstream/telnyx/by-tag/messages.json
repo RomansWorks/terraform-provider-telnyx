@@ -66,25 +66,6 @@
         },
         "description": "Service unavailable (10016), including unavailable Edge idempotency protection for a keyed request. Retry with the same key."
       },
-      "messaging_BadRequestResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10015",
-                  "detail": "The request failed because it was not well-formed.",
-                  "title": "Bad Request"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/messaging_Errors"
-            }
-          }
-        },
-        "description": "Bad Request"
-      },
       "messaging_BadRequestResponse_0b38e7044b": {
         "content": {
           "application/json": {
@@ -168,25 +149,6 @@
         },
         "description": "Not Found"
       },
-      "messaging_UnauthorizedResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10009",
-                  "detail": "The required authentication headers were either invalid or not included in the request.",
-                  "title": "Authentication failed"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/messaging_Errors"
-            }
-          }
-        },
-        "description": "Unauthorized"
-      },
       "messaging_UnauthorizedResponse_0b38e7044b": {
         "content": {
           "application/json": {
@@ -207,25 +169,6 @@
         "description": "Unauthorized"
       },
       "messaging_UnprocessableEntityResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10027",
-                  "detail": "The server understood the syntax of the request but was unable to process the instructions.",
-                  "title": "Unprocessable Entity"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/messaging_Errors"
-            }
-          }
-        },
-        "description": "Unprocessable Entity"
-      },
-      "messaging_UnprocessableEntityResponse_0b38e7044b": {
         "content": {
           "application/json": {
             "example": {
@@ -269,7 +212,7 @@
             "x-format": "address"
           },
           "media_urls": {
-            "description": "A list of media URLs. The total media size must be less than 1 MB.",
+            "description": "A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5 MiB.",
             "items": {
               "format": "url",
               "type": "string"
@@ -279,6 +222,13 @@
           "subject": {
             "description": "Subject of multimedia message",
             "type": "string"
+          },
+          "tags": {
+            "description": "A list of user-defined tags to help organize and report on messages.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "text": {
             "description": "Message body (i.e., content) as a non-empty string.",
@@ -295,6 +245,11 @@
             "default": true,
             "description": "If the profile this number is associated with has webhooks, use them for delivery notifications. If webhooks are also specified on the message itself, they will be attempted first, then those on the profile.",
             "type": "boolean"
+          },
+          "validity_period_secs": {
+            "default": 3600000,
+            "description": "The number of milliseconds for which the message is valid for delivery. Note: despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).",
+            "type": "number"
           },
           "webhook_failover_url": {
             "description": "The failover URL where webhooks related to this message will be sent if sending to the primary URL fails.",
@@ -330,7 +285,7 @@
         "properties": {
           "auto_detect": {
             "default": false,
-            "description": "Automatically detect if an SMS message is unusually long and exceeds a recommended limit of message parts.",
+            "description": "When `true`, rejects the request with error `40328` if `text` is longer than 765 characters and can be encoded as GSM-7, or longer than 670 characters otherwise. This is a character limit on `text` as submitted, before `encoding` or smart encoding is applied, not a count of the parts the message is sent in. Not applied to MMS.",
             "type": "boolean"
           },
           "encoding": {
@@ -349,7 +304,7 @@
             "x-format": "address"
           },
           "media_urls": {
-            "description": "A list of media URLs. The total media size must be less than 1 MB.\n\n**Required for MMS**",
+            "description": "A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5 MiB.\n\n**Required for MMS**",
             "items": {
               "format": "url",
               "type": "string"
@@ -359,6 +314,13 @@
           "subject": {
             "description": "Subject of multimedia message",
             "type": "string"
+          },
+          "tags": {
+            "description": "A list of user-defined tags to help organize and report on messages.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "text": {
             "description": "Message body (i.e., content) as a non-empty string.\n\n**Required for SMS**",
@@ -379,6 +341,11 @@
             "default": true,
             "description": "If the profile this number is associated with has webhooks, use them for delivery notifications. If webhooks are also specified on the message itself, they will be attempted first, then those on the profile.",
             "type": "boolean"
+          },
+          "validity_period_secs": {
+            "default": 3600000,
+            "description": "The number of milliseconds for which the message is valid for delivery. Note: despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).",
+            "type": "number"
           },
           "webhook_failover_url": {
             "description": "The failover URL where webhooks related to this message will be sent if sending to the primary URL fails.",
@@ -415,7 +382,7 @@
         "properties": {
           "auto_detect": {
             "default": false,
-            "description": "Automatically detect if an SMS message is unusually long and exceeds a recommended limit of message parts.",
+            "description": "When `true`, rejects the request with error `40328` if `text` is longer than 765 characters and can be encoded as GSM-7, or longer than 670 characters otherwise. This is a character limit on `text` as submitted, before `encoding` or smart encoding is applied, not a count of the parts the message is sent in. Not applied to MMS or to messages sent from an alphanumeric sender ID.",
             "type": "boolean"
           },
           "encoding": {
@@ -434,7 +401,7 @@
             "x-format": "address"
           },
           "media_urls": {
-            "description": "A list of media URLs. The total media size must be less than 1 MB.\n\n**Required for MMS**",
+            "description": "A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5 MiB.\n\n**Required for MMS**",
             "items": {
               "format": "url",
               "type": "string"
@@ -446,7 +413,7 @@
             "type": "string"
           },
           "send_at": {
-            "description": "ISO 8601 formatted date indicating when to send the message - accurate up till a minute.",
+            "description": "ISO 8601 formatted date indicating when to send the message - accurate up till a minute.\n\nThe `send_at` timestamp must be in ISO 8601 format ending in `Z` (UTC), at least 5 minutes and no more than 5 days in the future.",
             "format": "date-time",
             "type": [
               "string",
@@ -456,6 +423,13 @@
           "subject": {
             "description": "Subject of multimedia message",
             "type": "string"
+          },
+          "tags": {
+            "description": "A list of user-defined tags to help organize and report on messages.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "text": {
             "description": "Message body (i.e., content) as a non-empty string.\n\n**Required for SMS**",
@@ -476,6 +450,11 @@
             "default": true,
             "description": "If the profile this number is associated with has webhooks, use them for delivery notifications. If webhooks are also specified on the message itself, they will be attempted first, then those on the profile.",
             "type": "boolean"
+          },
+          "validity_period_secs": {
+            "default": 3600000,
+            "description": "The number of milliseconds for which the message is valid for delivery. Note: despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).",
+            "type": "number"
           },
           "webhook_failover_url": {
             "description": "The failover URL where webhooks related to this message will be sent if sending to the primary URL fails.",
@@ -510,7 +489,7 @@
         "properties": {
           "auto_detect": {
             "default": false,
-            "description": "Automatically detect if an SMS message is unusually long and exceeds a recommended limit of message parts.",
+            "description": "When `true`, rejects the request with error `40328` if `text` is longer than 765 characters and can be encoded as GSM-7, or longer than 670 characters otherwise. This is a character limit on `text` as submitted, before `encoding` or smart encoding is applied, not a count of the parts the message is sent in. Not applied to MMS.",
             "type": "boolean"
           },
           "encoding": {
@@ -524,7 +503,7 @@
             "type": "string"
           },
           "media_urls": {
-            "description": "A list of media URLs. The total media size must be less than 1 MB.\n\n**Required for MMS**",
+            "description": "A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5 MiB.\n\n**Required for MMS**",
             "items": {
               "format": "url",
               "type": "string"
@@ -538,6 +517,13 @@
           "subject": {
             "description": "Subject of multimedia message",
             "type": "string"
+          },
+          "tags": {
+            "description": "A list of user-defined tags to help organize and report on messages.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "text": {
             "description": "Message body (i.e., content) as a non-empty string.\n\n**Required for SMS**",
@@ -558,6 +544,11 @@
             "default": true,
             "description": "If the profile this number is associated with has webhooks, use them for delivery notifications. If webhooks are also specified on the message itself, they will be attempted first, then those on the profile.",
             "type": "boolean"
+          },
+          "validity_period_secs": {
+            "default": 3600000,
+            "description": "The number of milliseconds for which the message is valid for delivery. Note: despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).",
+            "type": "number"
           },
           "webhook_failover_url": {
             "description": "The failover URL where webhooks related to this message will be sent if sending to the primary URL fails.",
@@ -573,87 +564,6 @@
         "required": [
           "to",
           "messaging_profile_id"
-        ],
-        "type": "object"
-      },
-      "CreateScheduledMessageRequest": {
-        "example": {
-          "from": "+18445550001",
-          "messaging_profile_id": "abc85f64-5717-4562-b3fc-2c9600000000",
-          "send_at": "2019-01-23T18:30:00Z",
-          "subject": "From Telnyx!",
-          "text": "Hello, World!",
-          "to": "+18445550001",
-          "type": "SMS",
-          "use_profile_webhooks": true,
-          "webhook_failover_url": "https://backup.example.com/hooks",
-          "webhook_url": "http://example.com/webhooks"
-        },
-        "properties": {
-          "auto_detect": {
-            "default": false,
-            "description": "Automatically detect if an SMS message is unusually long and exceeds a recommended limit of message parts.",
-            "type": "boolean"
-          },
-          "from": {
-            "description": "Sending address (+E.164 formatted phone number, alphanumeric sender ID, or short code).\n\n**Required if sending with a phone number, short code, or alphanumeric sender ID.**\n",
-            "type": "string",
-            "x-format": "address"
-          },
-          "media_urls": {
-            "description": "A list of media URLs. The total media size must be less than 1 MB.\n\n**Required for MMS**",
-            "items": {
-              "format": "url",
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "messaging_profile_id": {
-            "description": "Unique identifier for a messaging profile.\n\n**Required if sending via number pool or with an alphanumeric sender ID.**\n",
-            "type": "string"
-          },
-          "send_at": {
-            "description": "ISO 8601 formatted date indicating when to send the message - accurate up till a minute.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "subject": {
-            "description": "Subject of multimedia message",
-            "type": "string"
-          },
-          "text": {
-            "description": "Message body (i.e., content) as a non-empty string.\n\n**Required for SMS**",
-            "type": "string"
-          },
-          "to": {
-            "$ref": "#/components/schemas/ToNumber"
-          },
-          "type": {
-            "description": "The protocol for sending the message, either SMS or MMS.",
-            "enum": [
-              "SMS",
-              "MMS"
-            ],
-            "type": "string"
-          },
-          "use_profile_webhooks": {
-            "default": true,
-            "description": "If the profile this number is associated with has webhooks, use them for delivery notifications. If webhooks are also specified on the message itself, they will be attempted first, then those on the profile.",
-            "type": "boolean"
-          },
-          "webhook_failover_url": {
-            "description": "The failover URL where webhooks related to this message will be sent if sending to the primary URL fails.",
-            "format": "url",
-            "type": "string"
-          },
-          "webhook_url": {
-            "description": "The URL where webhooks related to this message will be sent.",
-            "format": "url",
-            "type": "string"
-          }
-        },
-        "required": [
-          "to"
         ],
         "type": "object"
       },
@@ -674,7 +584,7 @@
         "properties": {
           "auto_detect": {
             "default": false,
-            "description": "Automatically detect if an SMS message is unusually long and exceeds a recommended limit of message parts.",
+            "description": "When `true`, rejects the request with error `40328` if `text` is longer than 765 characters and can be encoded as GSM-7, or longer than 670 characters otherwise. This is a character limit on `text` as submitted, before `encoding` or smart encoding is applied, not a count of the parts the message is sent in. Not applied to MMS.",
             "type": "boolean"
           },
           "encoding": {
@@ -693,7 +603,7 @@
             "x-format": "address"
           },
           "media_urls": {
-            "description": "A list of media URLs. The total media size must be less than 1 MB.\n\n**Required for MMS**",
+            "description": "A list of media URLs. The sum of the sizes of all `media_url`s must be no more than 5 MiB.\n\n**Required for MMS**",
             "items": {
               "format": "url",
               "type": "string"
@@ -703,6 +613,13 @@
           "subject": {
             "description": "Subject of multimedia message",
             "type": "string"
+          },
+          "tags": {
+            "description": "A list of user-defined tags to help organize and report on messages.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
           },
           "text": {
             "description": "Message body (i.e., content) as a non-empty string.\n\n**Required for SMS**",
@@ -723,6 +640,11 @@
             "default": true,
             "description": "If the profile this number is associated with has webhooks, use them for delivery notifications. If webhooks are also specified on the message itself, they will be attempted first, then those on the profile.",
             "type": "boolean"
+          },
+          "validity_period_secs": {
+            "default": 3600000,
+            "description": "The number of milliseconds for which the message is valid for delivery. Note: despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).",
+            "type": "number"
           },
           "webhook_failover_url": {
             "description": "The failover URL where webhooks related to this message will be sent if sending to the primary URL fails.",
@@ -1794,535 +1716,7 @@
         },
         "type": "object"
       },
-      "OutboundMessagePayload": {
-        "example": {
-          "cc": [],
-          "completed_at": null,
-          "cost": {
-            "amount": "0.0051",
-            "currency": "USD"
-          },
-          "cost_breakdown": {
-            "carrier_fee": {
-              "amount": "0.00305",
-              "currency": "USD"
-            },
-            "rate": {
-              "amount": "0.00205",
-              "currency": "USD"
-            }
-          },
-          "direction": "outbound",
-          "encoding": "GSM-7",
-          "errors": [],
-          "from": {
-            "carrier": "TELNYX LLC",
-            "line_type": "VoIP",
-            "phone_number": "+18445550001"
-          },
-          "id": "40385f64-5717-4562-b3fc-2c963f66afa6",
-          "media": [
-            {
-              "content_type": null,
-              "sha256": null,
-              "size": null,
-              "url": "https://pbs.twimg.com/profile_images/1142168442042118144/AW3F4fFD_400x400.png"
-            }
-          ],
-          "messaging_profile_id": "4000eba1-a0c0-4563-9925-b25e842a7cb6",
-          "num_chars": 13,
-          "organization_id": "b448f9cc-a842-4784-98e9-03c1a5872950",
-          "parts": 1,
-          "received_at": "2019-01-23T18:10:02.574Z",
-          "record_type": "message",
-          "sent_at": null,
-          "subject": "From Telnyx!",
-          "tags": [
-            "Greetings"
-          ],
-          "tcr_campaign_billable": true,
-          "tcr_campaign_id": "TCPA3X7",
-          "tcr_campaign_registered": "REGISTERED",
-          "text": "Hello, World!",
-          "to": [
-            {
-              "carrier": "T-MOBILE USA, INC.",
-              "line_type": "Wireless",
-              "phone_number": "+18665550001",
-              "status": "queued"
-            }
-          ],
-          "type": "MMS",
-          "valid_until": null,
-          "wait_seconds": 0.5,
-          "webhook_failover_url": "https://backup.example.com/hooks",
-          "webhook_url": "https://www.example.com/hooks"
-        },
-        "properties": {
-          "cc": {
-            "items": {
-              "properties": {
-                "carrier": {
-                  "description": "The carrier of the receiver.",
-                  "type": "string"
-                },
-                "line_type": {
-                  "description": "The line-type of the receiver.",
-                  "enum": [
-                    "Wireline",
-                    "Wireless",
-                    "VoWiFi",
-                    "VoIP",
-                    "Pre-Paid Wireless",
-                    ""
-                  ],
-                  "type": "string"
-                },
-                "phone_number": {
-                  "description": "Receiving address (+E.164 formatted phone number or short code).",
-                  "type": "string",
-                  "x-format": "address"
-                },
-                "status": {
-                  "enum": [
-                    "queued",
-                    "sending",
-                    "sent",
-                    "delivered",
-                    "sending_failed",
-                    "delivery_failed",
-                    "delivery_unconfirmed"
-                  ],
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "completed_at": {
-            "description": "ISO 8601 formatted date indicating when the message was finalized.",
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "cost": {
-            "properties": {
-              "amount": {
-                "description": "The amount deducted from your account.",
-                "type": "string",
-                "x-format": "decimal"
-              },
-              "currency": {
-                "description": "The ISO 4217 currency identifier.",
-                "type": "string",
-                "x-format": "iso4217"
-              }
-            },
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "cost_breakdown": {
-            "description": "Detailed breakdown of the message cost components.",
-            "properties": {
-              "carrier_fee": {
-                "properties": {
-                  "amount": {
-                    "description": "The carrier fee amount.",
-                    "type": "string",
-                    "x-format": "decimal"
-                  },
-                  "currency": {
-                    "description": "The ISO 4217 currency identifier.",
-                    "type": "string",
-                    "x-format": "iso4217"
-                  }
-                },
-                "type": "object"
-              },
-              "rate": {
-                "properties": {
-                  "amount": {
-                    "description": "The rate amount applied.",
-                    "type": "string",
-                    "x-format": "decimal"
-                  },
-                  "currency": {
-                    "description": "The ISO 4217 currency identifier.",
-                    "type": "string",
-                    "x-format": "iso4217"
-                  }
-                },
-                "type": "object"
-              }
-            },
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "direction": {
-            "description": "The direction of the message. Inbound messages are sent to you whereas outbound messages are sent from you.",
-            "enum": [
-              "outbound"
-            ],
-            "example": "outbound",
-            "type": "string"
-          },
-          "encoding": {
-            "description": "Encoding scheme used for the message body.",
-            "type": "string"
-          },
-          "errors": {
-            "description": "These errors may point at addressees when referring to unsuccessful/unconfirmed delivery statuses.",
-            "items": {
-              "$ref": "#/components/schemas/messaging_Error"
-            },
-            "type": "array"
-          },
-          "from": {
-            "properties": {
-              "carrier": {
-                "description": "The carrier of the receiver.",
-                "type": "string"
-              },
-              "line_type": {
-                "description": "The line-type of the receiver.",
-                "enum": [
-                  "Wireline",
-                  "Wireless",
-                  "VoWiFi",
-                  "VoIP",
-                  "Pre-Paid Wireless",
-                  ""
-                ],
-                "type": "string"
-              },
-              "phone_number": {
-                "description": "Sending address (+E.164 formatted phone number, alphanumeric sender ID, or short code).",
-                "type": "string",
-                "x-format": "address"
-              }
-            },
-            "type": "object"
-          },
-          "id": {
-            "description": "Identifies the type of resource.",
-            "format": "uuid",
-            "type": "string"
-          },
-          "media": {
-            "items": {
-              "properties": {
-                "content_type": {
-                  "description": "The MIME type of the requested media.",
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "x-format": "mime-type"
-                },
-                "sha256": {
-                  "description": "The SHA256 hash of the requested media.",
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "size": {
-                  "description": "The size of the requested media.",
-                  "type": [
-                    "integer",
-                    "null"
-                  ]
-                },
-                "url": {
-                  "description": "The url of the media requested to be sent.",
-                  "format": "url",
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "messaging_profile_id": {
-            "description": "Unique identifier for a messaging profile.",
-            "type": "string"
-          },
-          "num_chars": {
-            "description": "The number of characters in the message text",
-            "type": "integer"
-          },
-          "organization_id": {
-            "description": "The id of the organization the messaging profile belongs to.",
-            "format": "uuid",
-            "type": "string"
-          },
-          "parts": {
-            "description": "Number of parts into which the message's body must be split.",
-            "maximum": 10,
-            "minimum": 1,
-            "type": "integer"
-          },
-          "received_at": {
-            "description": "ISO 8601 formatted date indicating when the message request was received.",
-            "format": "date-time",
-            "type": "string"
-          },
-          "record_type": {
-            "description": "Identifies the type of the resource.",
-            "enum": [
-              "message"
-            ],
-            "example": "message",
-            "type": "string"
-          },
-          "sent_at": {
-            "description": "ISO 8601 formatted date indicating when the message was sent.",
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "smart_encoding_applied": {
-            "description": "Indicates whether smart encoding was applied to this message. When `true`, one or more Unicode characters were automatically replaced with GSM-7 equivalents to reduce segment count and cost. The original message text is preserved in webhooks.",
-            "type": "boolean"
-          },
-          "subject": {
-            "description": "Subject of multimedia message",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "tags": {
-            "description": "Tags associated with the resource.",
-            "items": {
-              "type": "string"
-            },
-            "type": "array"
-          },
-          "tcr_campaign_billable": {
-            "description": "Indicates whether the TCR campaign is billable.",
-            "type": "boolean"
-          },
-          "tcr_campaign_id": {
-            "description": "The Campaign Registry (TCR) campaign ID associated with the message.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "tcr_campaign_registered": {
-            "description": "The registration status of the TCR campaign.",
-            "example": "REGISTERED",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "text": {
-            "description": "Message body (i.e., content) as a non-empty string.\n\n**Required for SMS**",
-            "type": "string"
-          },
-          "to": {
-            "items": {
-              "properties": {
-                "carrier": {
-                  "description": "The carrier of the receiver.",
-                  "type": "string"
-                },
-                "line_type": {
-                  "description": "The line-type of the receiver.",
-                  "enum": [
-                    "Wireline",
-                    "Wireless",
-                    "VoWiFi",
-                    "VoIP",
-                    "Pre-Paid Wireless",
-                    ""
-                  ],
-                  "type": "string"
-                },
-                "phone_number": {
-                  "description": "Receiving address (+E.164 formatted phone number or short code).",
-                  "type": "string",
-                  "x-format": "address"
-                },
-                "status": {
-                  "description": "The delivery status of the message.",
-                  "enum": [
-                    "queued",
-                    "sending",
-                    "sent",
-                    "expired",
-                    "sending_failed",
-                    "delivery_unconfirmed",
-                    "delivered",
-                    "delivery_failed"
-                  ],
-                  "type": "string"
-                }
-              },
-              "type": "object"
-            },
-            "type": "array"
-          },
-          "type": {
-            "description": "The type of message.",
-            "enum": [
-              "SMS",
-              "MMS"
-            ],
-            "type": "string"
-          },
-          "valid_until": {
-            "description": "Message must be out of the queue by this time or else it will be discarded and marked as 'sending_failed'. Once the message moves out of the queue, this field will be nulled",
-            "format": "date-time",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "wait_seconds": {
-            "description": "Seconds the message is queued due to rate limiting before being sent to the carrier. Represents the maximum wait across all applicable rate limits (account, carrier, campaign). 0.0 = no queuing delay.",
-            "example": 0.5,
-            "format": "float",
-            "type": [
-              "number",
-              "null"
-            ]
-          },
-          "webhook_failover_url": {
-            "description": "The failover URL where webhooks related to this message will be sent if sending to the primary URL fails.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "webhook_url": {
-            "description": "The URL where webhooks related to this message will be sent.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "type": "object"
-      },
-      "OutboundMessageResponse": {
-        "properties": {
-          "data": {
-            "$ref": "#/components/schemas/OutboundMessagePayload"
-          }
-        },
-        "type": "object"
-      },
-      "ToNumber": {
-        "description": "Receiving address (+E.164 formatted phone number or short code).",
-        "example": "+E.164",
-        "type": "string",
-        "x-format": "address"
-      },
-      "messaging_Error": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "x-format": "integer"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "format": "json-pointer",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ]
-      },
-      "messaging_Error_0b38e7044b": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "x-format": "integer"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "format": "json-pointer",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ]
-      },
-      "messaging_Errors": {
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/messaging_Error"
-            },
-            "type": "array"
-          }
-        }
-      },
-      "messaging_Errors_0b38e7044b": {
-        "properties": {
-          "errors": {
-            "items": {
-              "$ref": "#/components/schemas/messaging_Error_0b38e7044b"
-            },
-            "type": "array"
-          }
-        }
-      },
-      "messaging_OutboundMessagePayloadCancelled": {
+      "OutboundMessagePayloadCancelled": {
         "example": {
           "cc": [],
           "completed_at": null,
@@ -2726,13 +2120,64 @@
         },
         "type": "object"
       },
-      "messaging_OutboundMessageResponse": {
+      "OutboundMessageResponse": {
         "properties": {
           "data": {
             "$ref": "#/components/schemas/MessagingOutboundMessagePayload"
           }
         },
         "type": "object"
+      },
+      "ToNumber": {
+        "description": "Receiving address (+E.164 formatted phone number or short code).",
+        "example": "+E.164",
+        "type": "string",
+        "x-format": "address"
+      },
+      "messaging_Error_0b38e7044b": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "x-format": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "meta": {
+            "type": "object"
+          },
+          "source": {
+            "properties": {
+              "parameter": {
+                "description": "Indicates which query parameter caused the error.",
+                "type": "string"
+              },
+              "pointer": {
+                "description": "JSON pointer (RFC6901) to the offending entity.",
+                "format": "json-pointer",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ]
+      },
+      "messaging_Errors_0b38e7044b": {
+        "properties": {
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/messaging_Error_0b38e7044b"
+            },
+            "type": "array"
+          }
+        }
       }
     },
     "securitySchemes": {
@@ -2911,10 +2356,15 @@
         ]
       }
     },
-    "/messages/alphanumeric/sender/id": {
+    "/messages/alphanumeric_sender_id": {
       "post": {
         "description": "Send an SMS message using an alphanumeric sender ID. This is SMS only.",
         "operationId": "SendAlphanumericSenderIdMessage",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKey"
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2930,6 +2380,13 @@
                     "format": "uuid",
                     "type": "string"
                   },
+                  "tags": {
+                    "description": "A list of user-defined tags to help organize and report on messages.",
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
                   "text": {
                     "description": "The message body.",
                     "type": "string"
@@ -2941,6 +2398,11 @@
                   "use_profile_webhooks": {
                     "description": "If true, use the messaging profile's webhook settings.",
                     "type": "boolean"
+                  },
+                  "validity_period_secs": {
+                    "default": 3600000,
+                    "description": "The number of milliseconds for which the message is valid for delivery. Note: despite the field name, the value is in **milliseconds**. Defaults to 3600000 (1 hour).",
+                    "type": "number"
                   },
                   "webhook_failover_url": {
                     "description": "Failover callback URL for delivery status updates.",
@@ -2980,99 +2442,6 @@
                 }
               }
             },
-            "description": "Successful response with the sent message."
-          },
-          "400": {
-            "$ref": "#/components/responses/messaging_BadRequestResponse"
-          },
-          "401": {
-            "$ref": "#/components/responses/messaging_UnauthorizedResponse"
-          },
-          "422": {
-            "$ref": "#/components/responses/messaging_UnprocessableEntityResponse"
-          }
-        },
-        "summary": "Send a message using an alphanumeric sender ID",
-        "tags": [
-          "Messages"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
-    "/messages/alphanumeric_sender_id": {
-      "post": {
-        "description": "Send an SMS message using an alphanumeric sender ID. This is SMS only.",
-        "operationId": "SendAlphanumericSenderIdMessage",
-        "parameters": [
-          {
-            "$ref": "#/components/parameters/IdempotencyKey"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "properties": {
-                  "from": {
-                    "description": "A valid alphanumeric sender ID on the user's account.",
-                    "example": "MyCompany",
-                    "type": "string"
-                  },
-                  "messaging_profile_id": {
-                    "description": "The messaging profile ID to use.",
-                    "format": "uuid",
-                    "type": "string"
-                  },
-                  "text": {
-                    "description": "The message body.",
-                    "type": "string"
-                  },
-                  "to": {
-                    "$ref": "#/components/schemas/ToNumber",
-                    "description": "Receiving address (+E.164 formatted phone number)."
-                  },
-                  "use_profile_webhooks": {
-                    "description": "If true, use the messaging profile's webhook settings.",
-                    "type": "boolean"
-                  },
-                  "webhook_failover_url": {
-                    "description": "Failover callback URL for delivery status updates.",
-                    "format": "url",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  },
-                  "webhook_url": {
-                    "description": "Callback URL for delivery status updates.",
-                    "format": "url",
-                    "type": [
-                      "string",
-                      "null"
-                    ]
-                  }
-                },
-                "required": [
-                  "from",
-                  "to",
-                  "text",
-                  "messaging_profile_id"
-                ],
-                "type": "object"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/messaging_OutboundMessageResponse"
-                }
-              }
-            },
             "description": "Successful response with the sent message.",
             "headers": {
               "Idempotent-Replayed": {
@@ -3093,7 +2462,7 @@
             "$ref": "#/components/responses/IdempotencyPayloadTooLargeResponse"
           },
           "422": {
-            "$ref": "#/components/responses/messaging_UnprocessableEntityResponse_0b38e7044b"
+            "$ref": "#/components/responses/messaging_UnprocessableEntityResponse"
           },
           "503": {
             "$ref": "#/components/responses/IdempotencyProtectionUnavailableResponse"
@@ -3333,47 +2702,6 @@
         ]
       }
     },
-    "/messages/schedule": {
-      "post": {
-        "description": "Schedule a message with a Phone Number, Alphanumeric Sender ID, Short Code or Number Pool.\n\nThis endpoint allows you to schedule a message with any messaging resource.\nCurrent messaging resources include: long-code, short-code, number-pool, and\nalphanumeric-sender-id.\n",
-        "operationId": "ScheduleMessage",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateScheduledMessageRequest"
-              }
-            }
-          },
-          "description": "Message payload with send_at set"
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/MessagingOutboundMessagePayload"
-                    }
-                  },
-                  "title": "Message Response",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response with details about a message."
-          },
-          "4XX": {
-            "$ref": "#/components/responses/messaging_GenericErrorResponse_0b38e7044b"
-          }
-        },
-        "summary": "Schedule a message",
-        "tags": [
-          "Messages"
-        ]
-      }
-    },
     "/messages/short_code": {
       "post": {
         "description": "Queues an outbound SMS or MMS using a short-code sender. Delivery progress and final disposition are reported asynchronously through messaging webhooks.",
@@ -3455,7 +2783,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/messaging_OutboundMessagePayloadCancelled"
+                  "$ref": "#/components/schemas/OutboundMessagePayloadCancelled"
                 }
               }
             },

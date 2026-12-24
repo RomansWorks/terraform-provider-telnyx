@@ -24,7 +24,7 @@ func AIGatewayTokenKeysList() *engine.List {
 				{Name: "created_at", JSON: "created_at", Kind: engine.KindString, Computed: true, InResponse: true},
 				{Name: "expires_at", JSON: "expires_at", Kind: engine.KindString, Computed: true, InResponse: true},
 				{Name: "id", JSON: "id", Kind: engine.KindString, Computed: true, InResponse: true},
-				{Name: "max_budget", JSON: "max_budget", Kind: engine.KindFloat, Computed: true, InResponse: true, Description: "Stored key limit; set to the maximum when the key was written without one (on a blocked key, null is kept until the key is unblocked)."},
+				{Name: "max_budget", JSON: "max_budget", Kind: engine.KindFloat, Computed: true, InResponse: true, Description: "Stored individual key budget; null means no individual cap. The current gateway budget still applies. Existing explicit budgets are preserved."},
 				{Name: "max_parallel_requests", JSON: "max_parallel_requests", Kind: engine.KindInt, Computed: true, InResponse: true, Description: "Optional maximum concurrent reserved/dispatched cache misses across replicas. Null means no concurrency cap. Cache hits do not consume slots; unknown usage retains its budget hold without a slot."},
 				{Name: "name", JSON: "name", Kind: engine.KindString, Computed: true, InResponse: true},
 				{Name: "provisioning", JSON: "provisioning", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Provisioning state of the key's current policy. `pending`: retry readiness with bounded backoff (treat `unknown` the same). `inactive` and `unsupported` are terminal until the key, group, user or catalog changes. `unavailable` means provisioning is stuck and is retried slowly; surface it. Absent while the gateway runs in compatibility mode."},

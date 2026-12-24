@@ -40,14 +40,14 @@ resource "telnyx_outbound_voice_profile" "office" {
 - `calling_window` (Attributes) Specifies the time window and call limits for calls made using this outbound voice profile. Note that all times are UTC in 24-hour clock time. (see [below for nested schema](#nestedatt--calling_window))
 - `concurrent_call_limit` (Number) Must be no more than your global concurrent call limit. Null means no limit.
 - `daily_spend_limit` (String) The maximum amount of usage charges, in USD, you want Telnyx to allow on this outbound voice profile in a day before disallowing new calls.
-- `daily_spend_limit_enabled` (Boolean) Specifies whether to enforce the daily_spend_limit on this outbound voice profile.
+- `daily_spend_limit_enabled` (Boolean) Specifies whether to enforce the daily_spend_limit on this outbound voice profile. Supported emergency calls can still be placed after the daily spend limit has been reached.
 - `enabled` (Boolean) Specifies whether the outbound voice profile can be used. Disabled profiles will result in outbound calls being blocked for the associated Connections.
-- `max_destination_rate` (Number) Maximum rate (price per minute) for a Destination to be allowed when making outbound calls.
+- `max_destination_rate` (Number) Maximum rate (price per minute) for a Destination to be allowed when making outbound calls. Supported emergency calls are exempt from this restriction.
 - `service_plan` (String) Indicates the coverage of the termination regions. One of `global`.
 - `tags` (Set of String)
 - `traffic_type` (String) Specifies the type of traffic allowed in this profile. One of `conversational`.
 - `usage_payment_method` (String) Setting for how costs for outbound profile are calculated. One of `rate-deck`.
-- `whitelisted_destinations` (Set of String) The list of destinations you want to be able to call using this outbound voice profile formatted in alpha2.
+- `whitelisted_destinations` (Set of String) The list of destinations you want to be able to call using this outbound voice profile formatted in alpha2. Supported emergency calls are exempt from this restriction.
 
 ### Read-Only
 

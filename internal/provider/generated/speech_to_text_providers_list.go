@@ -12,17 +12,18 @@ func SpeechToTextProvidersList() *engine.List {
 		Description: "The speech-to-text providers and models, with their languages and the services that can use them.",
 		Op:          &engine.Op{Method: "GET", Path: "/speech-to-text/providers", Envelope: true},
 		Params: []*engine.Attr{
-			{Name: "provider_filter", JSON: "provider", Kind: engine.KindString, Optional: true, Enum: []string{"assemblyai", "azure", "cohere", "deepgram", "google", "humain", "openai", "parakeet", "reson8", "soniox", "speechmatics", "telnyx", "xai"}},
+			{Name: "provider_filter", JSON: "provider", Kind: engine.KindString, Optional: true},
 			{Name: "service_type", JSON: "service_type", Kind: engine.KindString, Optional: true, Enum: []string{"ai_assistant", "file_based", "in_call", "streaming"}, Description: "Service surface a model is available on. `ai_assistant` is the STT surface configured via Call Control voice-assistant transcription; it covers both live-streaming and non-streaming/batch models (matching the `TranscriptionConfig.model` enum on `call-control` voice assistants)."},
 		},
 		Items: &engine.Attr{Name: "speech_to_text_providers", JSON: "data", Kind: engine.KindList, Computed: true, InResponse: true, Description: "The objects, in the order the API returns them.",
 			Attrs: []*engine.Attr{
-				{Name: "hosted", JSON: "hosted", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided by a third-party vendor (`false`)."},
-				{Name: "model", JSON: "model", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Provider-scoped model name."},
-				{Name: "provider", JSON: "provider", Kind: engine.KindString, Computed: true, InResponse: true, Description: "STT provider name."},
+				{Name: "community", JSON: "community", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Whether this entry is a community STT engine (`true`), registered by a Telnyx customer, rather than a built-in provider (`false`). Your organization's own engines are listed in every status they can be used in, drafts included."},
+				{Name: "hosted", JSON: "hosted", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided by a third-party vendor or a community engine (`false`)."},
+				{Name: "model", JSON: "model", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Provider-scoped model name, `<provider>/<model>`. For a community engine, `<engine>/<model>`."},
+				{Name: "provider", JSON: "provider", Kind: engine.KindString, Computed: true, InResponse: true, Description: "STT provider name: a built-in provider, or a community engine's registered name."},
 				{Name: "service_types", JSON: "service_types", Kind: engine.KindList, Computed: true, InResponse: true, Description: "Service surfaces this (provider, model) supports. When the request filters by `service_type`, only the matching nested entry is returned for each matching model.",
 					Attrs: []*engine.Attr{
-						{Name: "languages", JSON: "languages", Kind: engine.KindList, Computed: true, InResponse: true, Description: "Languages accepted on this service surface, in the provider's native code format. `auto` indicates the provider performs language detection.", Elem: &engine.Attr{Kind: engine.KindString}},
+						{Name: "languages", JSON: "languages", Kind: engine.KindList, Computed: true, InResponse: true, Description: "Languages accepted on this service surface, in the provider's native code format. `auto` indicates the provider performs language detection. For a community engine's model that lists no languages, the array is empty: the engine accepts any language code.", Elem: &engine.Attr{Kind: engine.KindString}},
 						{Name: "type", JSON: "type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Service surface a model is available on. `ai_assistant` is the STT surface configured via Call Control voice-assistant transcription; it covers both live-streaming and non-streaming/batch models (matching the `TranscriptionConfig.model` enum on `call-control` voice assistants)."},
 					}},
 			}},

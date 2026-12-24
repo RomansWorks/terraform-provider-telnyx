@@ -40,7 +40,7 @@ Read-Only:
 - `locality` (String)
 - `postal_code` (String)
 - `record_type` (String) Identifies the type of the resource.
-- `sip_geolocation_id` (String) Unique location reference string to be used in SIP INVITE from / p-asserted headers.
+- `sip_geolocation_id` (String) Unique location reference for the dynamic emergency address. Include this value in the `Geolocation` header of the SIP INVITE.
 - `status` (String) Status of dynamic emergency address
 - `street_name` (String)
 - `street_post_directional` (String)

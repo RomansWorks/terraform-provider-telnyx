@@ -10,7 +10,7 @@ func UserAddressesList() *engine.List {
 	return &engine.List{
 		TypeName:    "telnyx_user_addresses",
 		Description: "Lists user addresses, with optional filters. Each item has the attributes of `telnyx_user_address`.",
-		Op:          &engine.Op{Method: "GET", Path: "/user/addresses", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
+		Op:          &engine.Op{Method: "GET", Path: "/user_addresses", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
 		Params: []*engine.Attr{
 			{Name: "filter_customer_reference", JSON: "filter[customer_reference][eq]", Kind: engine.KindString, Optional: true, Description: "Filter user addresses via exact customer reference match. Matching is not case-sensitive."},
 			{Name: "filter_customer_reference_contains", JSON: "filter[customer_reference][contains]", Kind: engine.KindString, Optional: true, Description: "If present, user addresses with <code>customer_reference</code> containing the given value will be returned. Matching is not case-sensitive."},

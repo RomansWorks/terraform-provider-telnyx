@@ -31,5 +31,15 @@ data "telnyx_ai_mcp_server" "example" {
 - `api_key_ref` (String)
 - `created_at` (String)
 - `name` (String)
+- `store_fields_as_variables` (Attributes List) Store fields of this server's tool results as dynamic variables, like a webhook tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic variable, and a dot-separated path into the tool's JSON result (read from its text content). A missing path or a non-JSON result leaves the variable unset; the tool result the assistant receives is unchanged. Variable names starting with `telnyx_` are reserved. Applies to voice conversations. (see [below for nested schema](#nestedatt--store_fields_as_variables))
 - `type` (String)
 - `url` (String)
+
+<a id="nestedatt--store_fields_as_variables"></a>
+### Nested Schema for `store_fields_as_variables`
+
+Read-Only:
+
+- `name` (String) Dynamic variable to store the value in. Letters, digits, `.`, `_` and `-` only; must not start with `telnyx_`.
+- `tool_name` (String) Name of the MCP tool whose result the field is read from.
+- `value_path` (String) Dot-separated path into the tool's JSON result. A numeric segment indexes an array, e.g. `orders.0.id`.

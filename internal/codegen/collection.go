@@ -15,6 +15,7 @@ import (
 // data-source-only descriptor) and, when the override names a list
 // operation, a list data source. Either may be nil.
 func (g *Generator) DeriveAll(ov *Override) (*engine.Resource, *engine.List, error) {
+	defer g.withMergeVariants(ov)()
 	var r *engine.Resource
 	var err error
 	switch {

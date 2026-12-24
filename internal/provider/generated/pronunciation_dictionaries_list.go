@@ -18,10 +18,10 @@ func PronunciationDictionariesList() *engine.List {
 				{Name: "id", JSON: "id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Unique identifier for the pronunciation dictionary."},
 				{Name: "items", JSON: "items", Kind: engine.KindList, Computed: true, InResponse: true, Description: "List of pronunciation items (alias or phoneme type).",
 					Attrs: []*engine.Attr{
-						{Name: "alias", JSON: "alias", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The replacement text that will be spoken instead."},
+						{Name: "alias", JSON: "alias", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The replacement text that will be spoken instead: 1-500 characters and at most 4,000 bytes (UTF-8)."},
 						{Name: "alphabet", JSON: "alphabet", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The phonetic alphabet used for the phoneme notation."},
-						{Name: "phoneme", JSON: "phoneme", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The phoneme notation representing the desired pronunciation."},
-						{Name: "text", JSON: "text", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The text to match in the input. Case-insensitive matching is used during synthesis."},
+						{Name: "phoneme", JSON: "phoneme", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The phoneme notation representing the desired pronunciation: 1-500 characters and at most 4,000 bytes (UTF-8)."},
+						{Name: "text", JSON: "text", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The text to match in the input: 1-200 characters and at most 1,600 bytes (UTF-8). Matching is case-insensitive. Text that starts and ends with a letter, digit or underscore matches whole words only; other text matches anywhere, including inside a word, and only its ASCII letters match case-insensitively. When items overlap, the leftmost match wins, and the longest match wins at the same position."},
 						{Name: "type", JSON: "type", Kind: engine.KindString, Computed: true, InResponse: true},
 					}},
 				{Name: "name", JSON: "name", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Human-readable name for the dictionary. Must be unique within the organization."},

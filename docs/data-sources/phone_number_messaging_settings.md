@@ -33,6 +33,7 @@ The messaging settings of a phone number. Destroy removes them from Terraform st
 - `phone_number` (String) +E.164 formatted phone number.
 - `record_type` (String) Identifies the type of the resource.
 - `tags` (Set of String) Tags associated with this phone number.
+- `test_mode` (Boolean) If true, one can send test messages from this number to the verified phone number without campaign registration
 - `traffic_type` (String) The messaging traffic or use case for which the number is currently configured.
 - `type` (String) The type of the phone number
 - `updated_at` (String) ISO 8601 formatted date indicating when the resource was updated.

@@ -10,8 +10,8 @@ func UserAddress() *engine.Resource {
 	return &engine.Resource{
 		TypeName:    "telnyx_user_address",
 		Description: "An address of a user, used for number orders and emergency services. The Telnyx API cannot change or delete user addresses.",
-		Create:      &engine.Op{Method: "POST", Path: "/user/addresses", Envelope: true},
-		Read:        &engine.Op{Method: "GET", Path: "/user/addresses/{id}", Envelope: true},
+		Create:      &engine.Op{Method: "POST", Path: "/user_addresses", Envelope: true},
+		Read:        &engine.Op{Method: "GET", Path: "/user_addresses/{id}", Envelope: true},
 		IDAttr:      "id",
 		Import:      []string{"id"},
 		DataSource:  true,

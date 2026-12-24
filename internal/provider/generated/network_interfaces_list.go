@@ -13,7 +13,7 @@ func NetworkInterfacesList() *engine.List {
 		Op:          &engine.Op{Method: "GET", Path: "/networks/{id}/network_interfaces", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
 		Params: []*engine.Attr{
 			{Name: "filter_name", JSON: "filter[name]", Kind: engine.KindString, Optional: true, Description: "The interface name to filter on."},
-			{Name: "filter_status", JSON: "filter[status]", Kind: engine.KindString, Optional: true, Enum: []string{"created", "deleting", "provisioned", "provisioning"}, Description: "The current status of the interface deployment."},
+			{Name: "filter_status", JSON: "filter[status]", Kind: engine.KindString, Optional: true, Enum: []string{"created", "deleting", "failed", "provisioned", "provisioning"}, Description: "The current status of the interface deployment."},
 			{Name: "filter_type", JSON: "filter[type]", Kind: engine.KindString, Optional: true, Description: "The interface type to filter on."},
 			{Name: "network_id", Kind: engine.KindString, Required: true, PathParams: []string{"id"}, Description: "The network id."},
 		},

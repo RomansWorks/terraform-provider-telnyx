@@ -10,7 +10,7 @@ func TrafficPolicyProfilesList() *engine.List {
 	return &engine.List{
 		TypeName:    "telnyx_traffic_policy_profiles",
 		Description: "Lists traffic policy profiles, with optional filters. Each item has the attributes of `telnyx_traffic_policy_profile`.",
-		Op:          &engine.Op{Method: "GET", Path: "/traffic/policy/profiles", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
+		Op:          &engine.Op{Method: "GET", Path: "/traffic_policy_profiles", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
 		Params: []*engine.Attr{
 			{Name: "filter_service", JSON: "filter[service]", Kind: engine.KindString, Optional: true},
 			{Name: "filter_type", JSON: "filter[type]", Kind: engine.KindString, Optional: true, Enum: []string{"blacklist", "throttling", "whitelist"}},

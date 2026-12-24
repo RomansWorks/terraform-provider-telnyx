@@ -14,6 +14,7 @@ import (
 // DeriveAction derives an action from an override with kind: action. Its
 // attributes are the path parameters and the request body fields.
 func (g *Generator) DeriveAction(ov *Override) (*engine.Action, error) {
+	defer g.withMergeVariants(ov)()
 	op, err := g.operation(ov.Op)
 	if err != nil {
 		return nil, fmt.Errorf("%s: op: %w", ov.Type, err)

@@ -86,5 +86,6 @@ Read-Only:
 
 - `domain` (String) One of the domains provided by the Telnyx URL shortener service.
 - `prefix` (String) Optional prefix that can be used to identify your brand, and will appear in the Telnyx generated URLs after the domain name.
+- `prevent_additional_segments` (Boolean) When true, preserves the original message body if URL replacement would increase the number of SMS message parts (segments).
 - `replace_blacklist_only` (Boolean) Use the link replacement tool only for links that are specifically blacklisted by Telnyx.
 - `send_webhooks` (Boolean) Receive webhooks for when your replaced links are clicked. Webhooks are sent to the webhooks on the messaging profile.

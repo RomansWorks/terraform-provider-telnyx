@@ -22,13 +22,14 @@ The assignment of a phone number to a 10DLC campaign, which decides the register
 ### Read-Only
 
 - `assignment_status` (String) The assignment status of the number.
+- `att_number_mapping_status` (String) The AT&T assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`, or `DELETED`.
 - `brand_id` (String) Brand ID. Empty if the number is associated to a shared campaign.
 - `campaign_id` (String) For shared campaigns, this is the TCR campaign ID, otherwise it is the campaign ID
 - `created_at` (String)
 - `failure_reasons` (String) Extra info about a failure to assign/unassign a number. Relevant only if the assignmentStatus is either FAILED_ASSIGNMENT or FAILED_UNASSIGNMENT
-- `non_tmobile_number_mapping_status` (String) The assignment status of the number towards other carriers.
+- `non_tmobile_number_mapping_status` (String) The assignment status of the number with carriers other than T-Mobile and AT&T, such as Verizon. The only value is `ADDED`.
 - `tcr_brand_id` (String) TCR's alphanumeric ID for the brand.
 - `tcr_campaign_id` (String) TCR's alphanumeric ID for the campaign.
 - `telnyx_campaign_id` (String) Campaign ID. Empty if the number is associated to a shared campaign.
-- `tmobile_number_mapping_status` (String) The T-Mobile assignment status of the number.
+- `tmobile_number_mapping_status` (String) The T-Mobile assignment status of the number. One of `PENDING`, `ADDED`, `FAILED`, or `DELETED`.
 - `updated_at` (String)

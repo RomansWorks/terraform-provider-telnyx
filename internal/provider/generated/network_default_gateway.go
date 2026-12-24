@@ -10,11 +10,12 @@ func NetworkDefaultGateway() *engine.Resource {
 	return &engine.Resource{
 		TypeName:    "telnyx_network_default_gateway",
 		Description: "The default gateway of a network: the WireGuard peer that traffic without a more specific route leaves through. There is one per network, identified by the network id.",
-		Create:      &engine.Op{Method: "POST", Path: "/networks/{id}/default_gateway", Envelope: true, First: true},
+		Create:      &engine.Op{Method: "POST", Path: "/networks/{id}/default_gateway", Envelope: true},
+		Read:        &engine.Op{Method: "GET", Path: "/networks/{id}/default_gateway", Envelope: true},
 		Delete:      &engine.Op{Method: "DELETE", Path: "/networks/{id}/default_gateway", Envelope: false},
-		ReadFrom:    &engine.ReadFrom{Op: &engine.Op{Method: "GET", Path: "/networks/{id}/default_gateway", Envelope: true}, Field: "", Key: "network_id"},
 		IDAttr:      "network_id",
 		Import:      []string{"network_id"},
+		DataSource:  true,
 		Attrs: []*engine.Attr{
 			{Name: "created_at", JSON: "created_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date-time indicating when the resource was created."},
 			{Name: "id", JSON: "id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the resource."},

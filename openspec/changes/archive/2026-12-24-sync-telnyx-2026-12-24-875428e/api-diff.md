@@ -1,0 +1,640 @@
+# Telnyx API changes
+
+Upstream `team-telnyx/openapi` from `bf2eb8e` to `875428e`.
+
+| Change | Count |
+|---|---|
+| Operations added | 94 |
+| Operations removed | 57 |
+| Operations changed | 367 |
+| Newly deprecated | 0 |
+| Candidate resources added | 8 |
+| Candidate resources removed | 5 |
+| Candidate resources changed | 65 |
+
+## Candidate resources added
+
+Each needs a spec requirement, an override file and tests, or a coverage note explaining why not.
+
+- `/ai/sandboxes/{sandbox_id}`
+- `/ai/sandboxes/{sandbox_id}/files`
+- `/dns_servers/{id}`
+- `/iam/roles/{id}`
+- `/iam/service_accounts/{id}`
+- `/iam/service_accounts/{id}/tokens/{token_id}`
+- `/iam/settings`
+- `/stt_integrations/{id}`
+
+## Candidate resources removed
+
+Removing a resource is a breaking change: deprecate first, remove in the next major release.
+
+- `/oauth/clients/{id}`
+- `/oauth/grants/{id}`
+- `/traffic/policy/profiles/{id}`
+- `/v2/whatsapp_message_templates/{id}`
+- `/wireless/detail/records/reports/{id}`
+
+## Candidate resources changed
+
+Request or response schema changed. Regenerate and check for new, removed or retyped attributes.
+
+- `/10dlc/brand/{brandId}`
+- `/10dlc/phone_number_campaigns/{phoneNumber}`
+- `/addresses/{id}`
+- `/ai/assistants/tests/{test_id}`
+- `/ai/assistants/{assistant_id}`
+- `/ai/collections/{uuid}`
+- `/ai/mcp_servers/{mcp_server_id}`
+- `/alphanumeric_sender_ids/{id}`
+- `/calendar_connections/{id}`
+- `/credential_connections/{id}`
+- `/dynamic_emergency_addresses/{id}`
+- `/faxes/{id}`
+- `/fqdn_connections/{id}`
+- `/global_ip_assignments/{id}`
+- `/global_ip_health_checks/{id}`
+- `/global_ips/{id}`
+- `/ip_connections/{id}`
+- `/legacy/reporting/batch_detail_records/messaging/{id}`
+- `/legacy/reporting/batch_detail_records/speech_to_text/{id}`
+- `/legacy/reporting/batch_detail_records/voice/{id}`
+- `/llm_token_gateway/token_keys/{id}`
+- `/meeting_sessions/{id}`
+- `/messages/{id}`
+- `/messaging_hosted_numbers/{id}`
+- `/messaging_profiles/{id}`
+- `/messaging_profiles/{profile_id}/autoresp_configs/{autoresp_cfg_id}`
+- `/messaging_tollfree/verification/requests/{id}`
+- `/mobile_phone_numbers/{id}`
+- `/network_routes/{id}`
+- `/networks/{id}`
+- `/notification_channels/{id}`
+- `/number_order_phone_numbers/{number_order_phone_number_id}`
+- `/number_orders/{number_order_id}`
+- `/oauth_clients/{id}`
+- `/outbound_voice_profiles/{id}`
+- `/phone_numbers/{id}`
+- `/phone_numbers/{id}/messaging`
+- `/phone_numbers/{id}/voice`
+- `/porting/loa_configurations/{id}`
+- `/porting_orders/{id}`
+- `/porting_orders/{id}/activation_jobs/{activationJobId}`
+- `/pronunciation_dicts/{id}`
+- `/public_internet_gateways/{id}`
+- `/rcs/agents/{id}`
+- `/rcs/brands/{id}`
+- `/requirement_groups/{id}`
+- `/siprec_connectors/{connector_name}`
+- `/sub_number_orders/{sub_number_order_id}`
+- `/tailscale_subnet_routers/{id}`
+- `/texml/Accounts/{account_sid}/Calls/{call_sid}`
+- `/texml/Accounts/{account_sid}/Conferences/{conference_sid}/Participants/{call_sid_or_participant_label}`
+- `/texml_applications/{id}`
+- `/tunnels/{id}`
+- `/uac_connections/{id}`
+- `/user_profile`
+- `/virtual_cross_connects/{id}`
+- `/whatsapp/business_accounts/{id}/settings`
+- `/whatsapp/message_templates/{id}`
+- `/whatsapp/phone_numbers/{id}/calling_routing`
+- `/whatsapp/phone_numbers/{phone_number}/calling_settings`
+- `/whatsapp/phone_numbers/{phone_number}/conversational_components`
+- `/whatsapp/phone_numbers/{phone_number}/profile`
+- `/wireguard_interfaces/{id}`
+- `/wireguard_peers/{id}`
+- `/wireless_blocklists/{id}`
+
+## Operations removed
+
+Check coverage.yaml history for the Terraform type that used each one.
+
+- `DELETE /oauth/clients/{id}`
+- `DELETE /oauth/grants/{id}`
+- `DELETE /requirements/{id}/versions/pending`
+- `DELETE /traffic/policy/profiles/{id}`
+- `DELETE /v2/whatsapp_message_templates/{id}`
+- `DELETE /wireless/detail/records/reports/{id}`
+- `GET /10dlc/brand_feedback/{brandId}`
+- `GET /10dlc/campaign/{campaignId}/osr_attributes`
+- `GET /customer_service_records`
+- `GET /customer_service_records/{customer_service_record_id}`
+- `GET /global_ip_assignment_health`
+- `GET /global_ip_assignments_usage`
+- `GET /global_ip_usage`
+- `GET /messages/rcs_deeplinks/{agent_id}`
+- `GET /messaging/hosted/numbers`
+- `GET /messaging/profiles/{id}/alphanumeric/sender/ids`
+- `GET /messaging/tollfree/verification/requests/{id}/status/history`
+- `GET /messaging_numbers/bulk_updates/{order_id}`
+- `GET /messaging_tollfree/verification/requests/{id}/status_history`
+- `GET /oauth/clients`
+- `GET /oauth/clients/{id}`
+- `GET /oauth/grants`
+- `GET /oauth/grants/{id}`
+- `GET /reports/mdrs`
+- `GET /reports/wdrs`
+- `GET /sub_number_orders/report/{report_id}`
+- `GET /sub_number_orders/report/{report_id}/download`
+- `GET /traffic/policy/profiles`
+- `GET /traffic/policy/profiles/services`
+- `GET /traffic/policy/profiles/{id}`
+- `GET /user/addresses`
+- `GET /user/addresses/{id}`
+- `GET /v2/whatsapp_message_templates/{id}`
+- `GET /wireless/detail/records/reports`
+- `GET /wireless/detail/records/reports/{id}`
+- `PATCH /notification_channels/{id}`
+- `PATCH /traffic/policy/profiles/{id}`
+- `PATCH /v2/whatsapp_message_templates/{id}`
+- `POST /10dlc/brand/{brandId}/2faEmail`
+- `POST /ai/memory/namespaces/{namespace}/profiles/{profile_id}/summary/preview`
+- `POST /bot_signup/resend_magic_link`
+- `POST /customer_service_records`
+- `POST /customer_service_records/phone_number_coverages`
+- `POST /email_domains/{domain_id}/rotate_dkim`
+- `POST /messages/alphanumeric/sender/id`
+- `POST /messages/schedule`
+- `POST /messaging/profiles/{id}/actions/regenerate/secret`
+- `POST /messaging_numbers/bulk_updates`
+- `POST /oauth/clients`
+- `POST /requirements/{id}/versions`
+- `POST /sub_number_orders/report`
+- `POST /traffic/policy/profiles`
+- `POST /user/addresses`
+- `POST /wireless/detail/records/reports`
+- `PUT /oauth/clients/{id}`
+- `PUT /oauth_clients/{id}`
+- `PUT /siprec_connectors/{connector_name}`
+
+## Operations added
+
+Added to coverage.yaml with reviewed: false. Confirm each bucket.
+
+- `DELETE /ai/sandboxes/{sandbox_id}/files`
+- `DELETE /dns_servers/{id}`
+- `DELETE /iam/api_keys/{id}`
+- `DELETE /iam/api_keys/{id}/scopes/{scope_id}`
+- `DELETE /iam/grants/{id}`
+- `DELETE /iam/guardrail`
+- `DELETE /iam/guardrail/statements/{statement_id}`
+- `DELETE /iam/roles/{id}`
+- `DELETE /iam/roles/{role_id}/statements/{statement_id}`
+- `DELETE /iam/service_accounts/{id}`
+- `DELETE /iam/service_accounts/{id}/federated_credentials/{credential_id}`
+- `DELETE /iam/service_accounts/{id}/tokens/{token_id}`
+- `DELETE /meeting_sessions/{id}/transcript`
+- `DELETE /stt_integrations/{id}`
+- `GET /ai/conversations/quality`
+- `GET /ai/conversations/{conversation_id}/quality`
+- `GET /ai/sandbox-access`
+- `GET /ai/sandbox-gpu-types`
+- `GET /ai/sandboxes`
+- `GET /ai/sandboxes/{sandbox_id}`
+- `GET /ai/sandboxes/{sandbox_id}/execs`
+- `GET /ai/sandboxes/{sandbox_id}/execs/{exec_id}`
+- `GET /ai/sandboxes/{sandbox_id}/files`
+- `GET /ai/sandboxes/{sandbox_id}/logs`
+- `GET /ai/sandboxes/{sandbox_id}/metrics`
+- `GET /ai/sandboxes/{sandbox_id}/wait`
+- `GET /dns_servers`
+- `GET /dns_servers/{id}`
+- `GET /iam/access_logs`
+- `GET /iam/actions`
+- `GET /iam/actions/{id}`
+- `GET /iam/api_keys`
+- `GET /iam/api_keys/{id}/scopes`
+- `GET /iam/grants`
+- `GET /iam/guardrail/statements`
+- `GET /iam/roles`
+- `GET /iam/roles/{id}`
+- `GET /iam/roles/{role_id}/statements`
+- `GET /iam/service_accounts`
+- `GET /iam/service_accounts/{id}`
+- `GET /iam/service_accounts/{id}/federated_credentials`
+- `GET /iam/service_accounts/{id}/tokens`
+- `GET /iam/service_accounts/{id}/tokens/{token_id}`
+- `GET /iam/settings`
+- `GET /meeting_sessions/{id}/meeting`
+- `GET /porting/customer_service_records`
+- `GET /porting/customer_service_records/{customer_service_record_id}`
+- `GET /stt_integrations`
+- `GET /stt_integrations/discoverable`
+- `GET /stt_integrations/{id}`
+- `GET /usage_reports/summary`
+- `PATCH /ai/sandboxes/{sandbox_id}`
+- `PATCH /dns_servers/{id}`
+- `PATCH /iam/roles/{id}`
+- `PATCH /iam/service_accounts/{id}`
+- `PATCH /iam/service_accounts/{id}/tokens/{token_id}`
+- `PATCH /iam/settings`
+- `PATCH /oauth_clients/{id}`
+- `PATCH /stt_integrations/{id}`
+- `POST /ai/sandboxes`
+- `POST /ai/sandboxes/{sandbox_id}/execs`
+- `POST /ai/sandboxes/{sandbox_id}/execs/{exec_id}/kill`
+- `POST /ai/sandboxes/{sandbox_id}/execs/{exec_id}/stdin/close`
+- `POST /ai/sandboxes/{sandbox_id}/stdin/close`
+- `POST /ai/sandboxes/{sandbox_id}/terminate`
+- `POST /audio_watermark_detections`
+- `POST /dns_servers`
+- `POST /iam/api_keys/{id}/actions/activate`
+- `POST /iam/api_keys/{id}/actions/deactivate`
+- `POST /iam/api_keys/{id}/scopes`
+- `POST /iam/explain`
+- `POST /iam/grants`
+- `POST /iam/guardrail/statements`
+- `POST /iam/roles`
+- `POST /iam/roles/{role_id}/statements`
+- `POST /iam/service_accounts`
+- `POST /iam/service_accounts/{id}/actions/disable`
+- `POST /iam/service_accounts/{id}/actions/enable`
+- `POST /iam/service_accounts/{id}/federated_credentials`
+- `POST /iam/service_accounts/{id}/tokens`
+- `POST /iam/service_accounts/{id}/tokens/{token_id}/actions/activate`
+- `POST /iam/service_accounts/{id}/tokens/{token_id}/actions/deactivate`
+- `POST /iam/settings/actions/apply_template`
+- `POST /iam/simulate`
+- `POST /porting/customer_service_records`
+- `POST /porting/customer_service_records/phone_number_coverages`
+- `POST /stt_integrations`
+- `POST /stt_integrations/{id}/disable`
+- `POST /stt_integrations/{id}/enable`
+- `PUT /ai/sandboxes/{sandbox_id}/files`
+- `PUT /iam/api_keys/{id}/scopes/{scope_id}`
+- `PUT /iam/guardrail/statements/{statement_id}`
+- `PUT /iam/roles/{role_id}/statements/{statement_id}`
+- `PUT /stt_integrations/{id}`
+
+## Operations changed
+
+Schema or parameters changed.
+
+- `DELETE /10dlc/phone_number_campaigns/{phoneNumber}`
+- `DELETE /credential_connections/{id}`
+- `DELETE /dynamic_emergency_addresses/{id}`
+- `DELETE /fqdn_connections/{id}`
+- `DELETE /ip_connections/{id}`
+- `DELETE /meeting_sessions/{id}`
+- `DELETE /messages/{id}`
+- `DELETE /messaging_profiles/{id}`
+- `DELETE /messaging_tollfree/verification/requests/{id}`
+- `DELETE /networks/{id}/default_gateway`
+- `DELETE /oauth_clients/{id}`
+- `DELETE /oauth_grants/{id}`
+- `DELETE /outbound_voice_profiles/{id}`
+- `DELETE /porting/loa_configurations/{id}`
+- `DELETE /porting_orders/{id}`
+- `DELETE /porting_orders/{id}/additional_documents/{additional_document_id}`
+- `DELETE /porting_orders/{porting_order_id}/associated_phone_numbers/{id}`
+- `DELETE /porting_orders/{porting_order_id}/phone_number_blocks/{id}`
+- `DELETE /porting_orders/{porting_order_id}/phone_number_extensions/{id}`
+- `DELETE /texml_applications/{id}`
+- `DELETE /uac_connections/{id}`
+- `DELETE /whatsapp/business_accounts/{id}`
+- `DELETE /whatsapp/message_templates/{id}`
+- `DELETE /whatsapp/phone_numbers/{phone_number}`
+- `DELETE /whatsapp/phone_numbers/{phone_number}/profile/photo`
+- `DELETE /wireguard_peers/{id}`
+- `GET /.well-known/oauth-authorization-server`
+- `GET /.well-known/oauth-protected-resource`
+- `GET /10dlc/brand/{brandId}/externalVetting`
+- `GET /10dlc/phone_number_campaigns`
+- `GET /10dlc/phone_number_campaigns/{phoneNumber}`
+- `GET /addresses/{id}`
+- `GET /ai/assistants`
+- `GET /ai/assistants/deleted`
+- `GET /ai/assistants/{assistant_id}`
+- `GET /ai/assistants/{assistant_id}/deleted`
+- `GET /ai/assistants/{assistant_id}/versions`
+- `GET /ai/assistants/{assistant_id}/versions/{version_id}`
+- `GET /ai/collections`
+- `GET /ai/collections/slug/{slug}`
+- `GET /ai/collections/{uuid}`
+- `GET /ai/collections/{uuid}/sources`
+- `GET /ai/knowledge/collections/{slug}/documents`
+- `GET /ai/mcp_servers`
+- `GET /ai/mcp_servers/{mcp_server_id}`
+- `GET /ai/models`
+- `GET /ai/openai/models`
+- `GET /alphanumeric_sender_ids`
+- `GET /available_phone_numbers`
+- `GET /bulk_sim_card_actions`
+- `GET /bulk_sim_card_actions/{id}`
+- `GET /credential_connections`
+- `GET /credential_connections/{id}`
+- `GET /dynamic_emergency_addresses`
+- `GET /dynamic_emergency_addresses/{id}`
+- `GET /faxes`
+- `GET /faxes/{id}`
+- `GET /fqdn_connections`
+- `GET /fqdn_connections/{id}`
+- `GET /global_ip_assignments`
+- `GET /global_ip_health_check_types`
+- `GET /global_ip_health_checks`
+- `GET /global_ips`
+- `GET /ip_connections`
+- `GET /ip_connections/{id}`
+- `GET /legacy/reporting/batch_detail_records/messaging`
+- `GET /legacy/reporting/batch_detail_records/speech_to_text`
+- `GET /legacy/reporting/batch_detail_records/voice`
+- `GET /llm_token_gateway/token_keys`
+- `GET /llm_token_gateway/token_keys/{id}`
+- `GET /meeting_sessions`
+- `GET /meeting_sessions/{id}`
+- `GET /meeting_sessions/{id}/recordings`
+- `GET /meeting_sessions/{id}/transcript`
+- `GET /messaging/profiles/{id}/metrics`
+- `GET /messaging/rcs/agents`
+- `GET /messaging_hosted_numbers`
+- `GET /messaging_hosted_numbers/{id}`
+- `GET /messaging_profiles`
+- `GET /messaging_profiles/{id}`
+- `GET /messaging_profiles/{id}/phone_numbers`
+- `GET /messaging_profiles/{profile_id}/autoresp_configs`
+- `GET /messaging_tollfree/verification/requests`
+- `GET /messaging_tollfree/verification/requests/{id}`
+- `GET /mobile_network_operators`
+- `GET /mobile_phone_numbers`
+- `GET /mobile_phone_numbers/{id}`
+- `GET /network_coverage`
+- `GET /network_routes`
+- `GET /networks`
+- `GET /networks/{id}/default_gateway`
+- `GET /networks/{id}/network_interfaces`
+- `GET /number_lookup/{phone_number}`
+- `GET /number_order_phone_numbers`
+- `GET /number_order_phone_numbers/{number_order_phone_number_id}`
+- `GET /number_orders/{number_order_id}`
+- `GET /oauth/consent/{consent_token}`
+- `GET /oauth/jwks`
+- `GET /oauth_clients`
+- `GET /oauth_clients/{id}`
+- `GET /oauth_grants`
+- `GET /oauth_grants/{id}`
+- `GET /ota_updates`
+- `GET /outbound_voice_profiles`
+- `GET /outbound_voice_profiles/{id}`
+- `GET /phone_numbers`
+- `GET /phone_numbers/messaging`
+- `GET /phone_numbers/slim`
+- `GET /phone_numbers/voice`
+- `GET /phone_numbers/{id}`
+- `GET /phone_numbers/{id}/messaging`
+- `GET /phone_numbers/{id}/voice`
+- `GET /porting/events`
+- `GET /porting/events/{id}`
+- `GET /porting/loa_configurations`
+- `GET /porting/loa_configurations/{id}`
+- `GET /porting/loa_configurations/{id}/preview`
+- `GET /porting/reports`
+- `GET /porting/reports/{id}`
+- `GET /porting/uk_carriers`
+- `GET /porting_orders`
+- `GET /porting_orders/exception_types`
+- `GET /porting_orders/phone_number_configurations`
+- `GET /porting_orders/{id}`
+- `GET /porting_orders/{id}/activation_jobs`
+- `GET /porting_orders/{id}/activation_jobs/{activationJobId}`
+- `GET /porting_orders/{id}/additional_documents`
+- `GET /porting_orders/{id}/allowed_foc_windows`
+- `GET /porting_orders/{id}/comments`
+- `GET /porting_orders/{id}/loa_template`
+- `GET /porting_orders/{id}/requirements`
+- `GET /porting_orders/{id}/sub_request`
+- `GET /porting_orders/{id}/verification_codes`
+- `GET /porting_orders/{porting_order_id}/action_requirements`
+- `GET /porting_orders/{porting_order_id}/associated_phone_numbers`
+- `GET /porting_orders/{porting_order_id}/phone_number_blocks`
+- `GET /porting_orders/{porting_order_id}/phone_number_extensions`
+- `GET /porting_phone_numbers`
+- `GET /portouts`
+- `GET /portouts/events`
+- `GET /portouts/events/{id}`
+- `GET /portouts/rejections/{portout_id}`
+- `GET /portouts/reports`
+- `GET /portouts/reports/{id}`
+- `GET /portouts/{id}`
+- `GET /portouts/{id}/comments`
+- `GET /portouts/{id}/supporting_documents`
+- `GET /pronunciation_dicts`
+- `GET /pronunciation_dicts/{id}`
+- `GET /public_internet_gateways`
+- `GET /rcs/agents`
+- `GET /sim_card_actions`
+- `GET /sim_card_actions/{id}`
+- `GET /sim_card_orders`
+- `GET /sim_cards`
+- `GET /speech-to-text/providers`
+- `GET /speech-to-text/transcription`
+- `GET /sub_number_orders`
+- `GET /sub_number_orders/{sub_number_order_id}`
+- `GET /tailscale_subnet_routers`
+- `GET /texml_applications`
+- `GET /texml_applications/{id}`
+- `GET /text-to-speech/voices`
+- `GET /tunnels`
+- `GET /uac_connections`
+- `GET /uac_connections/{id}`
+- `GET /usage_reports`
+- `GET /usage_reports/options`
+- `GET /user_addresses`
+- `GET /user_addresses/{id}`
+- `GET /user_profile`
+- `GET /v2/whatsapp/business_accounts/{id}/phone_numbers`
+- `GET /v2/whatsapp/phone_numbers`
+- `GET /virtual_cross_connects`
+- `GET /virtual_cross_connects_coverage`
+- `GET /whatsapp/business_accounts`
+- `GET /whatsapp/business_accounts/{id}`
+- `GET /whatsapp/business_accounts/{id}/phone_numbers`
+- `GET /whatsapp/business_accounts/{id}/settings`
+- `GET /whatsapp/hosted_signups`
+- `GET /whatsapp/hosted_signups/{id}`
+- `GET /whatsapp/message_templates`
+- `GET /whatsapp/message_templates/{id}`
+- `GET /whatsapp/phone_numbers`
+- `GET /whatsapp/phone_numbers/{id}/calling_routing`
+- `GET /whatsapp/phone_numbers/{phone_number}`
+- `GET /whatsapp/phone_numbers/{phone_number}/calling_settings`
+- `GET /whatsapp/phone_numbers/{phone_number}/conversation_window`
+- `GET /whatsapp/phone_numbers/{phone_number}/conversational_components`
+- `GET /whatsapp/phone_numbers/{phone_number}/profile`
+- `GET /whatsapp/phone_numbers/{phone_number}/profile/photo`
+- `GET /whatsapp/signup`
+- `GET /whatsapp/signup/{id}/status`
+- `GET /wireguard_interfaces`
+- `GET /wireguard_peers`
+- `GET /wireguard_peers/{id}`
+- `GET /wireless_blocklist_values`
+- `GET /wireless_blocklists`
+- `GET /wireless_blocklists/{id}`
+- `PATCH /ai/collections/{uuid}`
+- `PATCH /calendar_connections/{id}`
+- `PATCH /credential_connections/{id}`
+- `PATCH /fqdn_connections/{id}`
+- `PATCH /ip_connections/{id}`
+- `PATCH /llm_token_gateway/token_keys/{id}`
+- `PATCH /meeting_sessions/{id}`
+- `PATCH /messaging_hosted_numbers/{id}`
+- `PATCH /messaging_profiles/{id}`
+- `PATCH /messaging_tollfree/verification/requests/{id}`
+- `PATCH /mobile_phone_numbers/{id}`
+- `PATCH /number_order_phone_numbers/{number_order_phone_number_id}`
+- `PATCH /number_orders/{number_order_id}`
+- `PATCH /outbound_voice_profiles/{id}`
+- `PATCH /phone_numbers/{id}`
+- `PATCH /phone_numbers/{id}/actions/bundle_status_change`
+- `PATCH /phone_numbers/{id}/messaging`
+- `PATCH /phone_numbers/{id}/voice`
+- `PATCH /porting/loa_configurations/{id}`
+- `PATCH /porting_orders/{id}`
+- `PATCH /porting_orders/{id}/activation_jobs/{activationJobId}`
+- `PATCH /portouts/{id}/{status}`
+- `PATCH /pronunciation_dicts/{id}`
+- `PATCH /rcs/agents/{id}`
+- `PATCH /rcs/brands/{id}`
+- `PATCH /sub_number_orders/{sub_number_order_id}`
+- `PATCH /sub_number_orders/{sub_number_order_id}/cancel`
+- `PATCH /texml_applications/{id}`
+- `PATCH /uac_connections/{id}`
+- `PATCH /user_profile`
+- `PATCH /whatsapp/business_accounts/{id}/settings`
+- `PATCH /whatsapp/message_templates/{id}`
+- `PATCH /whatsapp/phone_numbers/{id}/calling_routing`
+- `PATCH /whatsapp/phone_numbers/{phone_number}/calling_settings`
+- `PATCH /whatsapp/phone_numbers/{phone_number}/conversational_components`
+- `PATCH /whatsapp/phone_numbers/{phone_number}/profile`
+- `PATCH /wireguard_peers/{id}`
+- `PATCH /wireless_blocklists/{id}`
+- `POST /10dlc/brand`
+- `POST /10dlc/brand/{brandId}/externalVetting`
+- `POST /10dlc/phone_number_campaigns`
+- `POST /ai/assistants`
+- `POST /ai/assistants/import`
+- `POST /ai/assistants/tests`
+- `POST /ai/assistants/{assistant_id}`
+- `POST /ai/assistants/{assistant_id}/clone`
+- `POST /ai/assistants/{assistant_id}/restore`
+- `POST /ai/assistants/{assistant_id}/versions/{version_id}`
+- `POST /ai/assistants/{assistant_id}/versions/{version_id}/promote`
+- `POST /ai/audio/transcriptions`
+- `POST /ai/chat/completions`
+- `POST /ai/collections`
+- `POST /ai/collections/{uuid}/sources`
+- `POST /ai/mcp_servers`
+- `POST /ai/memory/namespaces`
+- `POST /ai/openai/chat/completions`
+- `POST /ai/openai/responses`
+- `POST /ai/typesafe/v1/systemone`
+- `POST /alphanumeric_sender_ids`
+- `POST /calls`
+- `POST /calls/{call_control_id}/actions/ai_assistant_start`
+- `POST /calls/{call_control_id}/actions/answer`
+- `POST /calls/{call_control_id}/actions/bridge`
+- `POST /calls/{call_control_id}/actions/conversation_relay_start`
+- `POST /calls/{call_control_id}/actions/gather_using_ai`
+- `POST /calls/{call_control_id}/actions/gather_using_speak`
+- `POST /calls/{call_control_id}/actions/pay`
+- `POST /calls/{call_control_id}/actions/record_start`
+- `POST /calls/{call_control_id}/actions/speak`
+- `POST /calls/{call_control_id}/actions/streaming_start`
+- `POST /calls/{call_control_id}/actions/suppression_start`
+- `POST /calls/{call_control_id}/actions/suppression_stop`
+- `POST /calls/{call_control_id}/actions/transcription_start`
+- `POST /calls/{call_control_id}/actions/transfer`
+- `POST /conferences/{id}/actions/record_start`
+- `POST /conferences/{id}/actions/speak`
+- `POST /credential_connections`
+- `POST /dynamic_emergency_addresses`
+- `POST /faxes`
+- `POST /fqdn_connections`
+- `POST /ip_connections`
+- `POST /llm_token_gateway/token_keys`
+- `POST /meeting_sessions`
+- `POST /meeting_sessions/{id}/artifacts`
+- `POST /messages`
+- `POST /messages/alphanumeric_sender_id`
+- `POST /messages/group_mms`
+- `POST /messages/long_code`
+- `POST /messages/number_pool`
+- `POST /messages/rcs`
+- `POST /messages/short_code`
+- `POST /messages/whatsapp`
+- `POST /messaging_profiles`
+- `POST /messaging_profiles/{id}/actions/regenerate_secret`
+- `POST /messaging_profiles/{profile_id}/autoresp_configs`
+- `POST /messaging_tollfree/verification/requests`
+- `POST /networks/{id}/default_gateway`
+- `POST /number_orders`
+- `POST /oauth/grants`
+- `POST /oauth/introspect`
+- `POST /oauth/token`
+- `POST /oauth_clients`
+- `POST /outbound_voice_profiles`
+- `POST /phone_numbers/jobs/update_phone_numbers`
+- `POST /phone_numbers/{id}/actions/enable_emergency`
+- `POST /portability_checks`
+- `POST /porting/events/{id}/republish`
+- `POST /porting/loa_configurations`
+- `POST /porting/loa_configurations/preview`
+- `POST /porting/reports`
+- `POST /porting_orders`
+- `POST /porting_orders/phone_number_configurations`
+- `POST /porting_orders/{id}/actions/activate`
+- `POST /porting_orders/{id}/actions/cancel`
+- `POST /porting_orders/{id}/actions/confirm`
+- `POST /porting_orders/{id}/actions/share`
+- `POST /porting_orders/{id}/additional_documents`
+- `POST /porting_orders/{id}/comments`
+- `POST /porting_orders/{id}/verification_codes/send`
+- `POST /porting_orders/{id}/verification_codes/verify`
+- `POST /porting_orders/{porting_order_id}/action_requirements/{id}/initiate`
+- `POST /porting_orders/{porting_order_id}/associated_phone_numbers`
+- `POST /porting_orders/{porting_order_id}/phone_number_blocks`
+- `POST /porting_orders/{porting_order_id}/phone_number_extensions`
+- `POST /portouts/events/{id}/republish`
+- `POST /portouts/reports`
+- `POST /portouts/{id}/comments`
+- `POST /portouts/{id}/supporting_documents`
+- `POST /pronunciation_dicts`
+- `POST /public_internet_gateways`
+- `POST /rcs/agents`
+- `POST /rcs/agents/{id}/launch`
+- `POST /rcs/agents/{id}/submit`
+- `POST /rcs/agents/{id}/test_devices`
+- `POST /rcs/brands`
+- `POST /requirement_groups`
+- `POST /sim_cards/actions/bulk_disable_voice`
+- `POST /sim_cards/actions/bulk_enable_voice`
+- `POST /sim_cards/actions/bulk_set_public_ips`
+- `POST /sim_cards/{id}/actions/disable`
+- `POST /sim_cards/{id}/actions/disable_voice`
+- `POST /sim_cards/{id}/actions/enable`
+- `POST /sim_cards/{id}/actions/enable_voice`
+- `POST /sim_cards/{id}/actions/remove_public_ip`
+- `POST /sim_cards/{id}/actions/set_public_ip`
+- `POST /sim_cards/{id}/actions/set_standby`
+- `POST /sub_number_orders/{id}/requirement_group`
+- `POST /texml/Accounts/{account_sid}/Calls`
+- `POST /texml/Accounts/{account_sid}/Calls/{call_sid}/Recordings.json`
+- `POST /texml/Accounts/{account_sid}/Conferences/{conference_sid}/Participants`
+- `POST /texml_applications`
+- `POST /uac_connections`
+- `POST /user_addresses`
+- `POST /whatsapp/business_accounts/{id}/phone_numbers`
+- `POST /whatsapp/hosted_signups`
+- `POST /whatsapp/message_templates`
+- `POST /whatsapp/phone_numbers/{phone_number}/profile/photo`
+- `POST /whatsapp/phone_numbers/{phone_number}/resend_verification`
+- `POST /whatsapp/phone_numbers/{phone_number}/verify`
+- `POST /wireguard_interfaces`
+- `POST /wireguard_peers`
+- `POST /wireless_blocklists`
+- `PUT /10dlc/brand/{brandId}`
+- `PUT /10dlc/brand/{brandId}/externalVetting`
+- `PUT /10dlc/phone_number_campaigns/{phoneNumber}`
+- `PUT /ai/collections/{uuid}/sources`
+- `PUT /ai/mcp_servers/{mcp_server_id}`
+- `PUT /messaging_profiles/{profile_id}/autoresp_configs/{autoresp_cfg_id}`
+

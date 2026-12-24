@@ -22,6 +22,12 @@ func AIMCPServersList() *engine.List {
 				{Name: "created_at", JSON: "created_at", Kind: engine.KindString, Computed: true, InResponse: true},
 				{Name: "id", JSON: "id", Kind: engine.KindString, Computed: true, InResponse: true},
 				{Name: "name", JSON: "name", Kind: engine.KindString, Computed: true, InResponse: true},
+				{Name: "store_fields_as_variables", JSON: "store_fields_as_variables", Kind: engine.KindList, Computed: true, InResponse: true, Description: "Store fields of this server's tool results as dynamic variables, like a webhook tool's `store_fields_as_variables`. Each entry names the MCP tool, the dynamic variable, and a dot-separated path into the tool's JSON result (read from its text content). A missing path or a non-JSON result leaves the variable unset; the tool result the assistant receives is unchanged. Variable names starting with `telnyx_` are reserved. Applies to voice conversations.",
+					Attrs: []*engine.Attr{
+						{Name: "name", JSON: "name", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Dynamic variable to store the value in. Letters, digits, `.`, `_` and `-` only; must not start with `telnyx_`."},
+						{Name: "tool_name", JSON: "tool_name", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Name of the MCP tool whose result the field is read from."},
+						{Name: "value_path", JSON: "value_path", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Dot-separated path into the tool's JSON result. A numeric segment indexes an array, e.g. `orders.0.id`."},
+					}},
 				{Name: "type", JSON: "type", Kind: engine.KindString, Computed: true, InResponse: true},
 				{Name: "url", JSON: "url", Kind: engine.KindString, Computed: true, InResponse: true},
 			}},

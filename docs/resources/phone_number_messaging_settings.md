@@ -32,6 +32,7 @@ resource "telnyx_phone_number_messaging_settings" "example" {
 - `messaging_product` (String) The messaging product that the number is registered to use
 - `messaging_profile_id` (String) Unique identifier for a messaging profile.
 - `tags` (Set of String) Tags associated with this phone number.
+- `test_mode` (Boolean) If true, one can send test messages from this number to the verified phone number without campaign registration
 
 ### Read-Only
 

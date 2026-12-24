@@ -33,6 +33,7 @@ func NumberOrderPhoneNumber() *engine.Resource {
 					{Name: "field_value", JSON: "field_value", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The value of the requirement, this could be an id to a resource or a string value."},
 					{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true},
 					{Name: "requirement_id", JSON: "requirement_id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Unique id for a requirement."},
+					{Name: "status", JSON: "status", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The status of the regulatory requirement for this phone number."},
 				}},
 			{Name: "requirements_met", JSON: "requirements_met", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "True if all requirements are met for a phone number, false otherwise."},
 			{Name: "requirements_status", JSON: "requirements_status", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Status of requirements (if applicable)"},

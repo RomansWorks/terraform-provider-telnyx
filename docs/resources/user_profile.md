@@ -44,7 +44,6 @@ resource "telnyx_user_profile" "this" {
 - `low_balance_threshold_amount` (Number) Low-balance notification threshold in the billing currency. The resulting profile must have both a threshold and notification frequency, or neither. The API does not return this value, so changes made outside Terraform are not detected.
 - `notify_on_invoice_available` (Boolean) Whether to notify the user when an invoice is available. The API does not return this value, so changes made outside Terraform are not detected.
 - `notify_on_invoice_payment` (Boolean) Whether to notify the user when an invoice is paid. The API does not return this value, so changes made outside Terraform are not detected.
-- `npac_user` (Boolean) Whether the user is an NPAC user. The API does not return this value, so changes made outside Terraform are not detected.
 - `onboarding_build_method` (List of String) Build methods reported during onboarding. The API does not return this value, so changes made outside Terraform are not detected.
 - `onboarding_industries` (List of String) Industries reported during onboarding. The API does not return this value, so changes made outside Terraform are not detected.
 - `onboarding_monthly_budget` (List of String) Monthly budget ranges reported during onboarding. The API does not return this value, so changes made outside Terraform are not detected.
@@ -68,6 +67,7 @@ resource "telnyx_user_profile" "this" {
 - `data_locality_migration_status` (String) Status of the user's data locality migration, or null when no migration status is recorded.
 - `data_locality_updated_at` (String) Timestamp when the user's data locality was last changed, or null if it has not been changed.
 - `id` (String) Always user_profile: there is one per account.
+- `npac_user` (Boolean) Whether the user is an NPAC user.
 - `record_type` (String) Identifies the type of resource.
 - `updated_at` (String) Timestamp of the most recent profile update.
 - `user_id` (String) Identifier of the user who owns this profile.

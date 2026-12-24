@@ -37,10 +37,10 @@ resource "telnyx_texml_application" "hello" {
 - `first_command_timeout_secs` (Number) Specifies how many seconds to wait before timing out a dial command.
 - `inbound` (Attributes) (see [below for nested schema](#nestedatt--inbound))
 - `outbound` (Attributes) (see [below for nested schema](#nestedatt--outbound))
-- `status_callback` (String) URL for Telnyx to send requests to containing information about call progress events.
+- `status_callback` (String) URL for Telnyx to send requests to containing information about call progress events. This URL has no dedicated fallback parameter. If delivery fails, Telnyx uses `voice_fallback_url`, the fallback URL shared with TeXML instruction requests.
 - `status_callback_method` (String) HTTP request method Telnyx should use when requesting the status_callback URL. One of `get`, `post`.
 - `tags` (Set of String) Tags associated with the Texml Application.
-- `voice_fallback_url` (String) URL to which Telnyx will deliver your XML Translator webhooks if we get an error response from your voice_url.
+- `voice_fallback_url` (String) Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks to this URL when `voice_url` returns an error response. Call progress event callbacks share this fallback: Telnyx also uses this URL when delivery to `status_callback` fails. `status_callback` has no separate fallback parameter, so independent failover destinations for TeXML instructions and call progress callbacks are not available. The endpoint at this URL must handle both request types.
 - `voice_method` (String) HTTP request method Telnyx will use to interact with your XML Translator webhooks. Either 'get' or 'post'. One of `get`, `post`.
 
 ### Read-Only

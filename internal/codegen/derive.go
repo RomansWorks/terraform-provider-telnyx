@@ -330,6 +330,12 @@ func (g *Generator) norm(n any) map[string]any {
 		}
 		delete(out, key)
 		delete(out, "discriminator")
+		// Variants that only constrain the object's own fields, such as
+		// "set exactly one of a and b", add no shape: with merge_variants, keep
+		// the object.
+		if g.mergeUnions && constraintOnly(properties(out), vs) {
+			continue
+		}
 		var variants []map[string]any
 		for _, v := range vs {
 			nv := g.norm(v)
@@ -399,6 +405,39 @@ func sameShape(g *Generator, a, b map[string]any) bool {
 			return true
 		}
 		return sameShape(g, ia, ib)
+	}
+	return true
+}
+
+// withMergeVariants applies the override's merge_variants setting until the
+// returned function restores the previous one.
+func (g *Generator) withMergeVariants(ov *Override) func() {
+	prev := g.mergeUnions
+	g.mergeUnions = prev || ov.MergeVariants
+	return func() { g.mergeUnions = prev }
+}
+
+// constraintOnly reports whether every union variant is an inline schema
+// that names only fields the enclosing object already has, so the union
+// constrains which fields are set rather than adding a shape.
+func constraintOnly(props map[string]any, vs []any) bool {
+	if len(props) == 0 || len(vs) == 0 {
+		return false
+	}
+	for _, v := range vs {
+		m, ok := v.(map[string]any)
+		if !ok || m["$ref"] != nil || m["oneOf"] != nil || m["anyOf"] != nil || m["allOf"] != nil {
+			return false
+		}
+		if t, ok := m["type"].(string); ok && t != "object" {
+			return false
+		}
+		vp, _ := m["properties"].(map[string]any)
+		for k := range vp {
+			if _, ok := props[k]; !ok {
+				return false
+			}
+		}
 	}
 	return true
 }
@@ -942,8 +981,7 @@ func snake(s string) string {
 
 // Derive builds the descriptor for one override.
 func (g *Generator) Derive(ov *Override) (*engine.Resource, error) {
-	g.mergeUnions = ov.MergeVariants
-	defer func() { g.mergeUnions = false }()
+	defer g.withMergeVariants(ov)()
 	ops := map[string]*operation{}
 	readKey := ov.Read
 	if readKey == ReadNone {

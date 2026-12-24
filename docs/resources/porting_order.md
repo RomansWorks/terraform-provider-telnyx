@@ -182,13 +182,16 @@ Optional:
 
 Optional:
 
-- `field_value` (String) identifies the document that satisfies this requirement
+- `field_value` (String) Satisfying value for this requirement: the associated document's ID for document requirements, the caller-provided text (for example an account number) for textual requirements, or null for action requirements. Null, empty, or whitespace-only while the requirement is missing.
 - `requirement_type_id` (String) Identifies the requirement type that meets this requirement
 
 Read-Only:
 
 - `field_type` (String) Type of value expected on field_value field
+- `missing` (Boolean) True when a required requirement is still in requirement-info-pending status with no usable field value (null, empty, or whitespace-only). Bypassed requirements (required: false) are never missing.
 - `record_type` (String) Identifies the type of the resource.
+- `required` (Boolean) Whether the requirement must be satisfied before the porting order can be submitted.
+- `requirement_status` (String) Status of the requirement
 
 
 <a id="nestedatt--user_feedback"></a>

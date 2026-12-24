@@ -33,8 +33,8 @@ A pronunciation dictionary, which tells text-to-speech how to say words such as 
 
 Read-Only:
 
-- `alias` (String) The replacement text that will be spoken instead.
+- `alias` (String) The replacement text that will be spoken instead: 1-500 characters and at most 4,000 bytes (UTF-8).
 - `alphabet` (String) The phonetic alphabet used for the phoneme notation. One of `ipa`.
-- `phoneme` (String) The phoneme notation representing the desired pronunciation.
-- `text` (String) The text to match in the input. Case-insensitive matching is used during synthesis.
+- `phoneme` (String) The phoneme notation representing the desired pronunciation: 1-500 characters and at most 4,000 bytes (UTF-8).
+- `text` (String) The text to match in the input: 1-200 characters and at most 1,600 bytes (UTF-8). Matching is case-insensitive. Text that starts and ends with a letter, digit or underscore matches whole words only; other text matches anywhere, including inside a word, and only its ASCII letters match case-insensitively. When items overlap, the leftmost match wins, and the longest match wins at the same position.
 - `type` (String) One of `alias`, `phoneme`.

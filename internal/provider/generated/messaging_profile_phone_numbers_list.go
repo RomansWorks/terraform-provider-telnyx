@@ -48,6 +48,7 @@ func MessagingProfilePhoneNumbersList() *engine.List {
 				{Name: "phone_number", JSON: "phone_number", Kind: engine.KindString, Computed: true, InResponse: true, Description: "+E.164 formatted phone number."},
 				{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the type of the resource."},
 				{Name: "tags", JSON: "tags", Kind: engine.KindList, Computed: true, InResponse: true, Description: "Tags associated with this phone number.", Elem: &engine.Attr{Kind: engine.KindString}},
+				{Name: "test_mode", JSON: "test_mode", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "If true, one can send test messages from this number to the verified phone number without campaign registration"},
 				{Name: "traffic_type", JSON: "traffic_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The messaging traffic or use case for which the number is currently configured."},
 				{Name: "type", JSON: "type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The type of the phone number"},
 				{Name: "updated_at", JSON: "updated_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date indicating when the resource was updated."},

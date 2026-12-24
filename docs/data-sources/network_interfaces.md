@@ -22,7 +22,7 @@ The interfaces of a network: WireGuard interfaces, gateways and other attachment
 ### Optional
 
 - `filter_name` (String) The interface name to filter on.
-- `filter_status` (String) The current status of the interface deployment. One of `created`, `deleting`, `provisioned`, `provisioning`.
+- `filter_status` (String) The current status of the interface deployment. One of `created`, `deleting`, `failed`, `provisioned`, `provisioning`.
 - `filter_type` (String) The interface type to filter on.
 - `max_items` (Number) Stop reading after this many items. By default every page is read.
 

@@ -43,6 +43,7 @@ variable "address_requirement_id" {
 ### Optional
 
 - `customer_reference` (String) Reference for the customer
+- `end_user_type` (String) Who will hold the phone numbers ordered with this requirement group: a business (`company`) or a person (`individual`). Accepted for any country. Required where the regulatory requirements that apply differ for a company and for an individual, which is currently India (`IN`); omitting it there returns `422`. Optional elsewhere. This value is accepted on create, cannot be changed afterwards, and is not returned in the requirement group response. One of `company`, `individual`. The API does not return this value, so changes made outside Terraform are not detected.
 - `regulatory_requirements` (Attributes List) (see [below for nested schema](#nestedatt--regulatory_requirements))
 
 ### Read-Only

@@ -110,8 +110,11 @@ func PortingOrdersList() *engine.List {
 				{Name: "requirements", JSON: "requirements", Kind: engine.KindList, Computed: true, InResponse: true, Description: "List of documentation requirements for porting numbers. Can be set directly or via the `requirement_group_id` parameter.",
 					Attrs: []*engine.Attr{
 						{Name: "field_type", JSON: "field_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Type of value expected on field_value field"},
-						{Name: "field_value", JSON: "field_value", Kind: engine.KindString, Computed: true, InResponse: true, Description: "identifies the document that satisfies this requirement"},
+						{Name: "field_value", JSON: "field_value", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Satisfying value for this requirement: the associated document's ID for document requirements, the caller-provided text (for example an account number) for textual requirements, or null for action requirements. Null, empty, or whitespace-only while the requirement is missing."},
+						{Name: "missing", JSON: "missing", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "True when a required requirement is still in requirement-info-pending status with no usable field value (null, empty, or whitespace-only). Bypassed requirements (required: false) are never missing."},
 						{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the type of the resource."},
+						{Name: "required", JSON: "required", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Whether the requirement must be satisfied before the porting order can be submitted."},
+						{Name: "requirement_status", JSON: "requirement_status", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Status of the requirement"},
 						{Name: "requirement_type_id", JSON: "requirement_type_id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the requirement type that meets this requirement"},
 					}},
 				{Name: "requirements_met", JSON: "requirements_met", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Is true when the required documentation is met"},

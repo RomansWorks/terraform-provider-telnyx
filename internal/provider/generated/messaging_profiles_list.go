@@ -59,6 +59,7 @@ func MessagingProfilesList() *engine.List {
 					Attrs: []*engine.Attr{
 						{Name: "domain", JSON: "domain", Kind: engine.KindString, Computed: true, InResponse: true, Description: "One of the domains provided by the Telnyx URL shortener service."},
 						{Name: "prefix", JSON: "prefix", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Optional prefix that can be used to identify your brand, and will appear in the Telnyx generated URLs after the domain name."},
+						{Name: "prevent_additional_segments", JSON: "prevent_additional_segments", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "When true, preserves the original message body if URL replacement would increase the number of SMS message parts (segments)."},
 						{Name: "replace_blacklist_only", JSON: "replace_blacklist_only", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Use the link replacement tool only for links that are specifically blacklisted by Telnyx."},
 						{Name: "send_webhooks", JSON: "send_webhooks", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Receive webhooks for when your replaced links are clicked. Webhooks are sent to the webhooks on the messaging profile."},
 					}},

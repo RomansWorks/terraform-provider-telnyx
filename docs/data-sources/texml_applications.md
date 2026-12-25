@@ -43,11 +43,11 @@ Read-Only:
 - `inbound` (Attributes) (see [below for nested schema](#nestedatt--texml_applications--inbound))
 - `outbound` (Attributes) (see [below for nested schema](#nestedatt--texml_applications--outbound))
 - `record_type` (String) Identifies the type of the resource.
-- `status_callback` (String) URL for Telnyx to send requests to containing information about call progress events.
+- `status_callback` (String) URL for Telnyx to send requests to containing information about call progress events. This URL has no dedicated fallback parameter. If delivery fails, Telnyx uses `voice_fallback_url`, the fallback URL shared with TeXML instruction requests.
 - `status_callback_method` (String) HTTP request method Telnyx should use when requesting the status_callback URL.
 - `tags` (Set of String) Tags associated with the Texml Application.
 - `updated_at` (String) ISO 8601 formatted date indicating when the resource was updated.
-- `voice_fallback_url` (String) URL to which Telnyx will deliver your XML Translator webhooks if we get an error response from your voice_url.
+- `voice_fallback_url` (String) Fallback URL for the TeXML Application. Telnyx delivers XML Translator webhooks to this URL when `voice_url` returns an error response. Call progress event callbacks share this fallback: Telnyx also uses this URL when delivery to `status_callback` fails. `status_callback` has no separate fallback parameter, so independent failover destinations for TeXML instructions and call progress callbacks are not available. The endpoint at this URL must handle both request types.
 - `voice_method` (String) HTTP request method Telnyx will use to interact with your XML Translator webhooks. Either 'get' or 'post'.
 - `voice_url` (String) URL to which Telnyx will deliver your XML Translator webhooks.
 

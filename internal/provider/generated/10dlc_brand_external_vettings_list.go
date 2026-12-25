@@ -13,15 +13,19 @@ func TenDLCBrandExternalVettingsList() *engine.List {
 		Op:          &engine.Op{Method: "GET", Path: "/10dlc/brand/{brandId}/externalVetting", Envelope: false},
 		Params: []*engine.Attr{
 			{Name: "brand_id", Kind: engine.KindString, Required: true, PathParams: []string{"brandId"}, Description: "The brand id."},
+			{Name: "vetting_status", JSON: "vettingStatus", Kind: engine.KindList, Optional: true, Elem: &engine.Attr{Kind: engine.KindString}},
 		},
 		Items: &engine.Attr{Name: "brand_external_vettings", JSON: "data", Kind: engine.KindList, Computed: true, InResponse: true, Description: "The objects, in the order the API returns them.",
 			Attrs: []*engine.Attr{
 				{Name: "create_date", JSON: "createDate", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Vetting submission date. This is the date when the vetting request is generated in ISO 8601 format."},
 				{Name: "evp_id", JSON: "evpId", Kind: engine.KindString, Computed: true, InResponse: true, Description: "External vetting provider ID for the brand."},
+				{Name: "expiration_date", JSON: "expirationDate", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Date the vet actually expired, in ISO 8601 format. Null while the record is active, and can also be null on some expired records."},
+				{Name: "valid_until", JSON: "validUntil", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Expiry date assigned to the vet by the vetting provider, in ISO 8601 format. This may differ from the date the vet actually expired (see expirationDate)."},
 				{Name: "vetted_date", JSON: "vettedDate", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Vetting effective date. This is the date when vetting was completed, or the starting effective date in ISO 8601 format. If this date is missing, then the vetting was not complete or not valid."},
 				{Name: "vetting_class", JSON: "vettingClass", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the vetting classification."},
 				{Name: "vetting_id", JSON: "vettingId", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Unique ID that identifies a vetting transaction performed by a vetting provider. This ID is provided by the vetting provider at time of vetting."},
 				{Name: "vetting_score", JSON: "vettingScore", Kind: engine.KindInt, Computed: true, InResponse: true, Description: "Vetting score ranging from 0-100."},
+				{Name: "vetting_status", JSON: "vettingStatus", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Status of the vetting record."},
 				{Name: "vetting_token", JSON: "vettingToken", Kind: engine.KindString, Computed: true, Sensitive: true, InResponse: true, Description: "Required by some providers for vetting record confirmation."},
 			}},
 	}

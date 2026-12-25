@@ -38,6 +38,7 @@ func NumberOrder() *engine.Resource {
 							{Name: "field_value", JSON: "field_value", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The value of the requirement, this could be an id to a resource or a string value."},
 							{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true},
 							{Name: "requirement_id", JSON: "requirement_id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Unique id for a requirement."},
+							{Name: "status", JSON: "status", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The status of the regulatory requirement for this phone number."},
 						}},
 					{Name: "requirement_group_id", JSON: "requirement_group_id", Kind: engine.KindString, Optional: true, InCreate: true, Description: "ID of requirement group to use to satisfy number requirements"},
 					{Name: "requirements_met", JSON: "requirements_met", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "True if all requirements are met for a phone number, false otherwise."},

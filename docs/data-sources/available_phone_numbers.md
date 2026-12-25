@@ -29,13 +29,18 @@ data "telnyx_available_phone_numbers" "chicago" {
 ### Optional
 
 - `filter_administrative_area` (String) Find numbers in a particular US state or CA province.
+- `filter_aged_numbers` (Boolean) When true, filters available warehouse inventory to numbers whose modified_on timestamp is at least 120 days old. Reserved or held numbers are not subject to this age condition; behavior for other inventory providers may differ.
 - `filter_best_effort` (Boolean) Filter to determine if best effort results should be included. Only available in USA/CANADA.
+- `filter_consecutive` (Number) Return consecutive blocks of available numbers. Determines the block size for consecutive number search.
 - `filter_country_code` (String) Filter phone numbers by country.
 - `filter_exclude_held_numbers` (Boolean) Filter to exclude phone numbers that are currently on hold/reserved for your account.
+- `filter_exclude_prev_owned_numbers` (Boolean) When true, excludes numbers previously owned by the account.
 - `filter_features` (List of String) Filter phone numbers with specific features.
-- `filter_limit` (Number) Limits the number of results.
+- `filter_international_sms_capable` (Boolean) Filter to numbers that support international SMS.
+- `filter_limit` (Number) Limits the number of results. Defaults to 50. Values above the normal limit of 500 are clamped; account-specific limits may differ.
 - `filter_locality` (String) Filter phone numbers by city.
-- `filter_national_destination_code` (String) Filter by the national destination code of the number.
+- `filter_national_destination_code` (List of String) Filter by the national destination code (area code) of the number. Accepts a single value, a comma-separated list, or repeated parameters.
+- `filter_only_reserved_numbers` (Boolean) When true, returns only numbers currently reserved for the account.
 - `filter_phone_number_contains` (String) Filter numbers containing a pattern (excludes NDC if used with `national_destination_code` filter).
 - `filter_phone_number_ends_with` (String) Filter numbers ending with a pattern (excludes NDC if used with `national_destination_code` filter).
 - `filter_phone_number_starts_with` (String) Filter numbers starting with a pattern (excludes NDC if used with `national_destination_code` filter).
@@ -43,6 +48,7 @@ data "telnyx_available_phone_numbers" "chicago" {
 - `filter_quickship` (Boolean) Filter to exclude phone numbers that need additional time after to purchase to activate. Only applicable for +1 toll_free numbers.
 - `filter_rate_center` (String) Filter phone numbers by rate center. This filter is only applicable to USA and Canada numbers.
 - `filter_reservable` (Boolean) Filter to ensure only numbers that can be reserved are included in the results.
+- `filter_telnyx_bundle` (Boolean) When true, filters for numbers eligible for a Telnyx bundle, not numbers already assigned to a bundle.
 - `max_items` (Number) Stop reading after this many items. By default every page is read.
 
 ### Read-Only

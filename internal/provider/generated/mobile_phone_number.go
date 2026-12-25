@@ -42,6 +42,7 @@ func MobilePhoneNumber() *engine.Resource {
 			{Name: "country_iso_alpha2", JSON: "country_iso_alpha2", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The ISO 3166-1 alpha-2 country code of the number."},
 			{Name: "created_at", JSON: "created_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date indicating when the resource was created."},
 			{Name: "customer_reference", JSON: "customer_reference", Kind: engine.KindString, Optional: true, Computed: true, InCreate: true, InUpdate: true, InResponse: true, Description: "A customer reference string."},
+			{Name: "hd_voice_enabled", JSON: "hd_voice_enabled", Kind: engine.KindBool, Optional: true, InCreate: true, InUpdate: true, Description: "Enable or disable HD voice for the phone number."},
 			{Name: "id", JSON: "id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the mobile phone number."},
 			{Name: "inbound", JSON: "inbound", Kind: engine.KindObject, Optional: true, Computed: true, InCreate: true, InUpdate: true, InResponse: true, Description: "Settings for inbound calls.",
 				Attrs: []*engine.Attr{

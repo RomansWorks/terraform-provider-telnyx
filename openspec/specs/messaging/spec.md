@@ -52,11 +52,15 @@ The provider SHALL manage `telnyx_messaging_tollfree_verification_request` and l
 - **THEN** the provider sends `POST /messaging_tollfree/verification/requests` and stores the request id
 
 ### Requirement: Notifications
-The provider SHALL manage `telnyx_notification_channel`, `telnyx_notification_profile` and `telnyx_notification_setting`, list them, and read the notification events and event conditions.
+The provider SHALL manage `telnyx_notification_channel`, `telnyx_notification_profile` and `telnyx_notification_setting`, list them, and read the notification events and event conditions. A notification channel SHALL be replaced when its configuration changes, because the API has no update for it.
 
 #### Scenario: Setting without update
 - **WHEN** a notification setting's configuration changes
 - **THEN** the plan replaces it, because the API has no update
+
+#### Scenario: Channel without update
+- **WHEN** a notification channel's `channel_destination` changes
+- **THEN** the plan replaces the channel
 
 ### Requirement: RCS
 The provider SHALL manage `telnyx_rcs_brand`, `telnyx_rcs_agent` and `telnyx_rcs_agent_test_device`, list them, read an agent's carrier approvals and a recipient's RCS capabilities, and offer brand submit, agent submit and launch, and test number invites as actions. RCS brands and agents have no delete: destroy SHALL remove them from state with a warning.

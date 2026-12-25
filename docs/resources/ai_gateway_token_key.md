@@ -47,7 +47,7 @@ output "gateway_token" {
 - `blocked` (Boolean)
 - `budget_duration` (String) One of `1d`, `30d`, `7d`.
 - `expires_at` (String)
-- `max_budget` (Number) Stored key limit; set to the maximum when the key was written without one (on a blocked key, null is kept until the key is unblocked).
+- `max_budget` (Number) Stored individual key budget; null means no individual cap. The current gateway budget still applies. Existing explicit budgets are preserved.
 - `max_parallel_requests` (Number) Optional maximum concurrent reserved/dispatched cache misses across replicas. Null means no concurrency cap. Cache hits do not consume slots; unknown usage retains its budget hold without a slot.
 - `required_end_user_id` (Boolean) Require a nonempty caller-asserted end-user ID; not proof of identity.
 - `rpm_limit` (Number) Stored key limit; set to the maximum when the key was written without one (on a blocked key, null is kept until the key is unblocked).

@@ -12,6 +12,7 @@ func SimCardsList() *engine.List {
 		Description: "Lists sim cards, with optional filters. Each item has the attributes of `telnyx_sim_card`.",
 		Op:          &engine.Op{Method: "GET", Path: "/sim_cards", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
 		Params: []*engine.Attr{
+			{Name: "filter_enterprise", JSON: "filter[enterprise]", Kind: engine.KindString, Optional: true, Enum: []string{"false", "true"}, Description: "When true, returns only SIM cards on the enterprise organization EID whitelist. When false or omitted, applies no enterprise filtering."},
 			{Name: "filter_iccid", JSON: "filter[iccid]", Kind: engine.KindString, Optional: true, Description: "A search string to partially match for the SIM card's ICCID."},
 			{Name: "filter_msisdn", JSON: "filter[msisdn]", Kind: engine.KindString, Optional: true, Description: "A search string to match for the SIM card's MSISDN."},
 			{Name: "filter_sim_card_group_id", JSON: "filter[sim_card_group_id]", Kind: engine.KindString, Optional: true},

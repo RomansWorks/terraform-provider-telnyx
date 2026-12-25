@@ -46,3 +46,4 @@ Read-Only:
 - `field_value` (String) The value of the requirement, this could be an id to a resource or a string value.
 - `record_type` (String)
 - `requirement_id` (String) Unique id for a requirement.
+- `status` (String) The status of the regulatory requirement for this phone number.

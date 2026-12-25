@@ -28,7 +28,7 @@ Lists mobile phone numbers, with optional filters. Each item has the attributes 
 
 Read-Only:
 
-- `call_forwarding` (Attributes) (see [below for nested schema](#nestedatt--mobile_phone_numbers--call_forwarding))
+- `call_forwarding` (Attributes) The call forwarding settings for this mobile phone number. Call forwarding is the same feature as on SIP trunking phone numbers. (see [below for nested schema](#nestedatt--mobile_phone_numbers--call_forwarding))
 - `call_recording` (Attributes) (see [below for nested schema](#nestedatt--mobile_phone_numbers--call_recording))
 - `caller_id_name_enabled` (Boolean) Indicates if caller ID name is enabled.
 - `cnam_listing` (Attributes) (see [below for nested schema](#nestedatt--mobile_phone_numbers--cnam_listing))
@@ -56,9 +56,9 @@ Read-Only:
 
 Read-Only:
 
-- `call_forwarding_enabled` (Boolean)
-- `forwarding_type` (String)
-- `forwards_to` (String)
+- `call_forwarding_enabled` (Boolean) Indicates whether call forwarding is enabled for this number. Call forwarding takes effect when forwards_to and forwarding_type are set.
+- `forwarding_type` (String) Call forwarding type. 'forwards_to' must be set for this to have an effect.
+- `forwards_to` (String) The phone number to which inbound calls to this number are forwarded. Inbound calls will not be forwarded if this field is left blank. If set, must be a +E.164-formatted phone number.
 
 
 <a id="nestedatt--mobile_phone_numbers--call_recording"></a>

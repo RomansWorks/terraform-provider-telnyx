@@ -8,6 +8,14 @@
         "name": "filter",
         "schema": {
           "properties": {
+            "enterprise": {
+              "description": "When true, returns only SIM cards on the enterprise organization EID whitelist. When false or omitted, applies no enterprise filtering.",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "type": "string"
+            },
             "iccid": {
               "description": "A search string to partially match for the SIM card's ICCID.",
               "example": "89310410106543789301",
@@ -100,7 +108,7 @@
           "type": "string"
         }
       },
-      "wireless_PageConsolidated_c5290d5308": {
+      "wireless_PageConsolidated": {
         "description": "Consolidated pagination parameter (deepObject style). Originally: page[number], page[size]",
         "explode": true,
         "in": "query",
@@ -246,10 +254,10 @@
             "type": "string"
           },
           "created_at": {
-            "$ref": "#/components/schemas/wireless_CreatedAt_c5290d5308"
+            "$ref": "#/components/schemas/wireless_CreatedAt"
           },
           "id": {
-            "$ref": "#/components/schemas/wireless_Id_c5290d5308"
+            "$ref": "#/components/schemas/wireless_Id"
           },
           "record_type": {
             "example": "bulk_sim_card_action",
@@ -264,7 +272,7 @@
             "type": "object"
           },
           "updated_at": {
-            "$ref": "#/components/schemas/wireless_UpdatedAt_c5290d5308"
+            "$ref": "#/components/schemas/wireless_UpdatedAt"
           }
         },
         "type": "object"
@@ -677,6 +685,81 @@
           }
         },
         "title": "SIMCard",
+        "type": "object"
+      },
+      "SIMCardAction": {
+        "description": "This object represents a SIM card action. It allows tracking the current status of an operation that impacts the SIM card.",
+        "properties": {
+          "action_type": {
+            "description": "The operation type. It can be one of the following: \u003cbr/\u003e\n\u003cul\u003e\n \u003cli\u003e\u003ccode\u003eenable\u003c/code\u003e - move the SIM card to the \u003ccode\u003eenabled\u003c/code\u003e status\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003eenable_standby_sim_card\u003c/code\u003e - move a SIM card previously on the \u003ccode\u003estandby\u003c/code\u003e status to the \u003ccode\u003eenabled\u003c/code\u003e status after it consumes data.\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003edisable\u003c/code\u003e - move the SIM card to the \u003ccode\u003edisabled\u003c/code\u003e status\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003eset_standby\u003c/code\u003e - move the SIM card to the \u003ccode\u003estandby\u003c/code\u003e status\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003eenable_voice\u003c/code\u003e - enable voice calling on the SIM card\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003edisable_voice\u003c/code\u003e - disable voice calling on the SIM card\u003c/li\u003e\n \u003c/ul\u003e",
+            "enum": [
+              "enable",
+              "enable_standby_sim_card",
+              "disable",
+              "set_standby",
+              "enable_voice",
+              "disable_voice"
+            ],
+            "example": "enable",
+            "readOnly": true,
+            "type": "string"
+          },
+          "created_at": {
+            "$ref": "#/components/schemas/wireless_CreatedAt"
+          },
+          "id": {
+            "$ref": "#/components/schemas/wireless_Id"
+          },
+          "record_type": {
+            "example": "sim_card_action",
+            "readOnly": true,
+            "type": "string"
+          },
+          "settings": {
+            "additionalProperties": true,
+            "description": "A JSON object representation of the action params.",
+            "example": {},
+            "readOnly": true,
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "sim_card_id": {
+            "description": "The related SIM card identifier.",
+            "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
+            "format": "uuid",
+            "readOnly": true,
+            "type": "string"
+          },
+          "status": {
+            "properties": {
+              "reason": {
+                "description": "It describes why the SIM card action is in the current status. This will be \u003ccode\u003enull\u003c/code\u003e for self-explanatory statuses, such as \u003ccode\u003ein-progress\u003c/code\u003e and \u003ccode\u003ecompleted\u003c/code\u003e but will include further information on statuses like \u003ccode\u003einterrupted\u003c/code\u003e and \u003ccode\u003efailed\u003c/code\u003e.",
+                "example": "The data limit was exceeded.",
+                "readOnly": true,
+                "type": "string"
+              },
+              "value": {
+                "description": "The current status of the SIM card action.",
+                "enum": [
+                  "in-progress",
+                  "completed",
+                  "failed",
+                  "interrupted"
+                ],
+                "example": "completed",
+                "readOnly": true,
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "updated_at": {
+            "$ref": "#/components/schemas/wireless_UpdatedAt"
+          }
+        },
+        "title": "SIMCardAction",
         "type": "object"
       },
       "SIMCardActivationCode": {
@@ -1297,7 +1380,7 @@
         ],
         "type": "object"
       },
-      "wireless_CreatedAt_c5290d5308": {
+      "wireless_CreatedAt": {
         "description": "ISO 8601 formatted date-time indicating when the resource was created.",
         "example": "2018-02-02T22:25:27.521Z",
         "readOnly": true,
@@ -1338,89 +1421,14 @@
         ],
         "type": "object"
       },
-      "wireless_Id_c5290d5308": {
+      "wireless_Id": {
         "description": "Identifies the resource.",
         "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
         "format": "uuid",
         "readOnly": true,
         "type": "string"
       },
-      "wireless_SIMCardAction": {
-        "description": "This object represents a SIM card action. It allows tracking the current status of an operation that impacts the SIM card.",
-        "properties": {
-          "action_type": {
-            "description": "The operation type. It can be one of the following: \u003cbr/\u003e\n\u003cul\u003e\n \u003cli\u003e\u003ccode\u003eenable\u003c/code\u003e - move the SIM card to the \u003ccode\u003eenabled\u003c/code\u003e status\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003eenable_standby_sim_card\u003c/code\u003e - move a SIM card previously on the \u003ccode\u003estandby\u003c/code\u003e status to the \u003ccode\u003eenabled\u003c/code\u003e status after it consumes data.\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003edisable\u003c/code\u003e - move the SIM card to the \u003ccode\u003edisabled\u003c/code\u003e status\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003eset_standby\u003c/code\u003e - move the SIM card to the \u003ccode\u003estandby\u003c/code\u003e status\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003eenable_voice\u003c/code\u003e - enable voice calling on the SIM card\u003c/li\u003e\n \u003cli\u003e\u003ccode\u003edisable_voice\u003c/code\u003e - disable voice calling on the SIM card\u003c/li\u003e\n \u003c/ul\u003e",
-            "enum": [
-              "enable",
-              "enable_standby_sim_card",
-              "disable",
-              "set_standby",
-              "enable_voice",
-              "disable_voice"
-            ],
-            "example": "enable",
-            "readOnly": true,
-            "type": "string"
-          },
-          "created_at": {
-            "$ref": "#/components/schemas/wireless_CreatedAt_c5290d5308"
-          },
-          "id": {
-            "$ref": "#/components/schemas/wireless_Id_c5290d5308"
-          },
-          "record_type": {
-            "example": "sim_card_action",
-            "readOnly": true,
-            "type": "string"
-          },
-          "settings": {
-            "additionalProperties": true,
-            "description": "A JSON object representation of the action params.",
-            "example": {},
-            "readOnly": true,
-            "type": [
-              "object",
-              "null"
-            ]
-          },
-          "sim_card_id": {
-            "description": "The related SIM card identifier.",
-            "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "status": {
-            "properties": {
-              "reason": {
-                "description": "It describes why the SIM card action is in the current status. This will be \u003ccode\u003enull\u003c/code\u003e for self-explanatory statuses, such as \u003ccode\u003ein-progress\u003c/code\u003e and \u003ccode\u003ecompleted\u003c/code\u003e but will include further information on statuses like \u003ccode\u003einterrupted\u003c/code\u003e and \u003ccode\u003efailed\u003c/code\u003e.",
-                "example": "The data limit was exceeded.",
-                "readOnly": true,
-                "type": "string"
-              },
-              "value": {
-                "description": "The current status of the SIM card action.",
-                "enum": [
-                  "in-progress",
-                  "completed",
-                  "failed",
-                  "interrupted"
-                ],
-                "example": "completed",
-                "readOnly": true,
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "updated_at": {
-            "$ref": "#/components/schemas/wireless_UpdatedAt_c5290d5308"
-          }
-        },
-        "title": "SIMCardAction",
-        "type": "object"
-      },
-      "wireless_UpdatedAt_c5290d5308": {
+      "wireless_UpdatedAt": {
         "description": "ISO 8601 formatted date-time indicating when the resource was updated.",
         "example": "2018-02-02T22:25:27.521Z",
         "readOnly": true,
@@ -1897,7 +1905,7 @@
             "$ref": "#/components/parameters/FilterSIMCardConsolidated"
           },
           {
-            "$ref": "#/components/parameters/wireless_PageConsolidated_c5290d5308"
+            "$ref": "#/components/parameters/wireless_PageConsolidated"
           },
           {
             "$ref": "#/components/parameters/IncludeSIMCardGroup"
@@ -2014,7 +2022,7 @@
               "schema": {
                 "properties": {
                   "connection_id": {
-                    "description": "The identifier of the Mobile Voice Connection to associate with the SIM cards. The connection must be owned by the same user and of type \u003ccode\u003emobile_voice\u003c/code\u003e. If omitted, voice is enabled without a connection association.",
+                    "description": "The identifier of the Mobile Voice Connection to associate with the SIM cards. The connection must be owned by the same user and of type \u003ccode\u003emobile_voice\u003c/code\u003e. If omitted, a default Mobile Voice Connection is created and assigned automatically.",
                     "example": "123456789",
                     "type": "string"
                   },
@@ -2101,7 +2109,7 @@
                       "6b14e151-8493-4fa1-8664-1cc4e6d14158"
                     ],
                     "items": {
-                      "$ref": "#/components/schemas/wireless_Id_c5290d5308"
+                      "$ref": "#/components/schemas/wireless_Id"
                     },
                     "type": "array"
                   }
@@ -2353,7 +2361,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_SIMCardAction"
+                      "$ref": "#/components/schemas/SIMCardAction"
                     }
                   },
                   "type": "object"
@@ -2392,7 +2400,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_SIMCardAction"
+                      "$ref": "#/components/schemas/SIMCardAction"
                     }
                   },
                   "type": "object"
@@ -2457,7 +2465,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_SIMCardAction"
+                      "$ref": "#/components/schemas/SIMCardAction"
                     }
                   },
                   "type": "object"
@@ -2495,7 +2503,7 @@
               "schema": {
                 "properties": {
                   "connection_id": {
-                    "description": "The identifier of the Mobile Voice Connection to associate with this SIM card. The connection must be owned by the same user and of type \u003ccode\u003emobile_voice\u003c/code\u003e. If omitted, voice is enabled without a connection association.",
+                    "description": "The identifier of the Mobile Voice Connection to associate with this SIM card. The connection must be owned by the same user and of type \u003ccode\u003emobile_voice\u003c/code\u003e. If omitted, a default Mobile Voice Connection is created and assigned automatically.",
                     "example": "123456789",
                     "type": "string"
                   }
@@ -2512,7 +2520,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_SIMCardAction"
+                      "$ref": "#/components/schemas/SIMCardAction"
                     }
                   },
                   "type": "object"
@@ -2623,7 +2631,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_SIMCardAction"
+                      "$ref": "#/components/schemas/SIMCardAction"
                     }
                   },
                   "type": "object"
@@ -2672,7 +2680,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_SIMCardAction"
+                      "$ref": "#/components/schemas/SIMCardAction"
                     }
                   },
                   "type": "object"
@@ -2711,7 +2719,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_SIMCardAction"
+                      "$ref": "#/components/schemas/SIMCardAction"
                     }
                   },
                   "type": "object"

@@ -326,6 +326,203 @@
         "title": "ConversationMessageListData",
         "type": "object"
       },
+      "ConversationQuality": {
+        "description": "Per-call quality record of an AI Assistant voice call. See [Call quality signals](https://developers.telnyx.com/docs/inference/ai-insights/call-quality) for definitions.",
+        "example": {
+          "assistant_id": "assistant-6fa1f2b4-1b2c-4d3e-9f10-2a3b4c5d6e7f",
+          "assistant_turn_count": 7,
+          "assistant_version_id": "20250812T114318034399",
+          "conversation_id": "1d3c7b9a-5e2f-4a61-8b0d-7c9e2f4a6b13",
+          "duration_ms": 65000,
+          "end_reason": "assistant_hangup",
+          "ended_at": "2026-11-20T12:01:05Z",
+          "error_count": 0,
+          "llm_failure": false,
+          "loop_detected": false,
+          "max_repeated_replies": 1,
+          "response_latency_p50_ms": 820,
+          "response_latency_p95_ms": 1900,
+          "silence_timeout_count": 1,
+          "started_at": "2026-11-20T12:00:00Z",
+          "stt_failure": false,
+          "task_success": true,
+          "time_to_first_speech_ms": 1250,
+          "tts_failure": false,
+          "user_turn_count": 6
+        },
+        "properties": {
+          "assistant_id": {
+            "description": "ID of the assistant that handled the call.",
+            "type": "string"
+          },
+          "assistant_turn_count": {
+            "description": "Spoken assistant replies.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "assistant_version_id": {
+            "description": "Assistant version the call ran, when known.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "conversation_id": {
+            "description": "ID of the conversation.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "duration_ms": {
+            "description": "Call duration in milliseconds.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "end_reason": {
+            "description": "Why the call ended. `timeout` covers both the user idle timeout and the maximum call duration.",
+            "enum": [
+              "user_hangup",
+              "assistant_hangup",
+              "transfer",
+              "error",
+              "timeout",
+              "other"
+            ],
+            "type": "string"
+          },
+          "ended_at": {
+            "description": "When the call ended.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "error_count": {
+            "description": "Errors reported during the call, including the one that ended it.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "llm_failure": {
+            "description": "The language model failed at least once.",
+            "type": "boolean"
+          },
+          "loop_detected": {
+            "description": "The assistant gave 3 or more near-identical replies in a row.",
+            "type": "boolean"
+          },
+          "max_repeated_replies": {
+            "description": "Longest run of consecutive near-identical assistant replies.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "response_latency_p50_ms": {
+            "description": "Median time from the end of the caller's speech to the start of the assistant's reply; null without such a reply.",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "response_latency_p95_ms": {
+            "description": "95th percentile (nearest rank) of the same response latency; null without such a reply.",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "silence_timeout_count": {
+            "description": "User-silence timeouts hit: idle re-prompts plus the idle hangup.",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "started_at": {
+            "description": "When the assistant started.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "stt_failure": {
+            "description": "Speech-to-text failed at least once.",
+            "type": "boolean"
+          },
+          "task_success": {
+            "description": "From the conversation's latest completed insight whose result has a boolean `task_success` field; null until such an insight exists.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "time_to_first_speech_ms": {
+            "description": "Time from the start request to the first assistant audio sent to the call; null when not measured (the assistant never spoke, or a Realtime WebSocket session).",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "tts_failure": {
+            "description": "Text-to-speech failed at least once.",
+            "type": "boolean"
+          },
+          "user_turn_count": {
+            "description": "Caller utterances transcribed to non-empty text.",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "conversation_id",
+          "assistant_id",
+          "assistant_version_id",
+          "started_at",
+          "ended_at",
+          "duration_ms",
+          "time_to_first_speech_ms",
+          "response_latency_p50_ms",
+          "response_latency_p95_ms",
+          "user_turn_count",
+          "assistant_turn_count",
+          "end_reason",
+          "error_count",
+          "stt_failure",
+          "llm_failure",
+          "tts_failure",
+          "loop_detected",
+          "max_repeated_replies",
+          "silence_timeout_count",
+          "task_success"
+        ],
+        "title": "ConversationQuality",
+        "type": "object"
+      },
+      "ConversationQualityData": {
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ConversationQuality"
+          }
+        },
+        "required": [
+          "data"
+        ],
+        "title": "ConversationQualityData",
+        "type": "object"
+      },
+      "ConversationQualityListData": {
+        "properties": {
+          "data": {
+            "items": {
+              "$ref": "#/components/schemas/ConversationQuality"
+            },
+            "type": "array"
+          },
+          "meta": {
+            "$ref": "#/components/schemas/Meta"
+          }
+        },
+        "required": [
+          "data",
+          "meta"
+        ],
+        "title": "ConversationQualityListData",
+        "type": "object"
+      },
       "ConversationsListData": {
         "properties": {
           "data": {
@@ -2312,6 +2509,146 @@
         ]
       }
     },
+    "/ai/conversations/quality": {
+      "get": {
+        "description": "List per-call quality records of AI Assistant voice calls, newest call first, filtered by assistant, assistant version and the time the call ended. See [Call quality signals](https://developers.telnyx.com/docs/inference/ai-insights/call-quality) for definitions.",
+        "operationId": "list_conversation_quality",
+        "parameters": [
+          {
+            "description": "Only calls handled by this assistant.",
+            "example": "assistant-6fa1f2b4-1b2c-4d3e-9f10-2a3b4c5d6e7f",
+            "in": "query",
+            "name": "assistant_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only calls that ran this assistant version.",
+            "example": "20250812T114318034399",
+            "in": "query",
+            "name": "assistant_version_id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only calls that ended at or after this time (ISO 8601).",
+            "example": "2026-11-01T00:00:00Z",
+            "in": "query",
+            "name": "ended_at[gte]",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only calls that ended at or before this time (ISO 8601).",
+            "example": "2026-11-30T23:59:59Z",
+            "in": "query",
+            "name": "ended_at[lte]",
+            "required": false,
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Page number (1-based).",
+            "in": "query",
+            "name": "page[number]",
+            "required": false,
+            "schema": {
+              "default": 1,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Records per page.",
+            "in": "query",
+            "name": "page[size]",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": [
+                    {
+                      "assistant_id": "assistant-6fa1f2b4-1b2c-4d3e-9f10-2a3b4c5d6e7f",
+                      "assistant_turn_count": 7,
+                      "assistant_version_id": "20250812T114318034399",
+                      "conversation_id": "1d3c7b9a-5e2f-4a61-8b0d-7c9e2f4a6b13",
+                      "duration_ms": 65000,
+                      "end_reason": "assistant_hangup",
+                      "ended_at": "2026-11-20T12:01:05Z",
+                      "error_count": 0,
+                      "llm_failure": false,
+                      "loop_detected": false,
+                      "max_repeated_replies": 1,
+                      "response_latency_p50_ms": 820,
+                      "response_latency_p95_ms": 1900,
+                      "silence_timeout_count": 1,
+                      "started_at": "2026-11-20T12:00:00Z",
+                      "stt_failure": false,
+                      "task_success": true,
+                      "time_to_first_speech_ms": 1250,
+                      "tts_failure": false,
+                      "user_turn_count": 6
+                    }
+                  ],
+                  "meta": {
+                    "page_number": 1,
+                    "page_size": 20,
+                    "total_pages": 1,
+                    "total_results": 1
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationQualityListData"
+                }
+              }
+            },
+            "description": "Quality records"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "errors": [
+                    {
+                      "code": "10015",
+                      "detail": "Invalid value for ended_at[gte]",
+                      "title": "Bad Request"
+                    }
+                  ]
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/inference-embedding_ErrorResponse"
+                }
+              }
+            },
+            "description": "Invalid query parameter, for example a malformed `ended_at[gte]` date or a `page[size]` over 100."
+          }
+        },
+        "summary": "List conversation quality records",
+        "tags": [
+          "Conversations"
+        ]
+      }
+    },
     "/ai/conversations/{conversation_id}": {
       "delete": {
         "description": "Delete a specific conversation by its ID. Permanently deletes the conversation and its associated data: the conversation's messages, its insight generation results, any conversation memories, and its webhook request logs. Recordings are not deleted — recordings are managed separately through the /v2/recordings endpoints. This action cannot be undone.",
@@ -2763,6 +3100,67 @@
           }
         },
         "summary": "Get conversation messages",
+        "tags": [
+          "Conversations"
+        ]
+      }
+    },
+    "/ai/conversations/{conversation_id}/quality": {
+      "get": {
+        "description": "Retrieve the per-call quality record of an AI Assistant voice call. See [Call quality signals](https://developers.telnyx.com/docs/inference/ai-insights/call-quality) for definitions.",
+        "operationId": "get_conversation_quality",
+        "parameters": [
+          {
+            "description": "ID of the conversation.",
+            "example": "1d3c7b9a-5e2f-4a61-8b0d-7c9e2f4a6b13",
+            "in": "path",
+            "name": "conversation_id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "example": {
+                  "data": {
+                    "assistant_id": "assistant-6fa1f2b4-1b2c-4d3e-9f10-2a3b4c5d6e7f",
+                    "assistant_turn_count": 7,
+                    "assistant_version_id": "20250812T114318034399",
+                    "conversation_id": "1d3c7b9a-5e2f-4a61-8b0d-7c9e2f4a6b13",
+                    "duration_ms": 65000,
+                    "end_reason": "assistant_hangup",
+                    "ended_at": "2026-11-20T12:01:05Z",
+                    "error_count": 0,
+                    "llm_failure": false,
+                    "loop_detected": false,
+                    "max_repeated_replies": 1,
+                    "response_latency_p50_ms": 820,
+                    "response_latency_p95_ms": 1900,
+                    "silence_timeout_count": 1,
+                    "started_at": "2026-11-20T12:00:00Z",
+                    "stt_failure": false,
+                    "task_success": true,
+                    "time_to_first_speech_ms": 1250,
+                    "tts_failure": false,
+                    "user_turn_count": 6
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/ConversationQualityData"
+                }
+              }
+            },
+            "description": "The quality record"
+          },
+          "404": {
+            "description": "No quality record for this conversation: not an AI Assistant voice call (web chat, SMS, Conversation Relay), data retention is off, or it ended before quality tracking was available."
+          }
+        },
+        "summary": "Get a conversation's quality record",
         "tags": [
           "Conversations"
         ]

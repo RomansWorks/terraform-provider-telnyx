@@ -27,7 +27,7 @@ data "telnyx_speech_to_text_providers" "deepgram" {
 ### Optional
 
 - `max_items` (Number) Stop reading after this many items. By default every page is read.
-- `provider_filter` (String) One of `assemblyai`, `azure`, `cohere`, `deepgram`, `google`, `humain`, `openai`, `parakeet`, `reson8`, `soniox`, `speechmatics`, `telnyx`, `xai`.
+- `provider_filter` (String)
 - `service_type` (String) Service surface a model is available on. `ai_assistant` is the STT surface configured via Call Control voice-assistant transcription; it covers both live-streaming and non-streaming/batch models (matching the `TranscriptionConfig.model` enum on `call-control` voice assistants). One of `ai_assistant`, `file_based`, `in_call`, `streaming`.
 
 ### Read-Only
@@ -39,9 +39,10 @@ data "telnyx_speech_to_text_providers" "deepgram" {
 
 Read-Only:
 
-- `hosted` (Boolean) Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided by a third-party vendor (`false`).
-- `model` (String) Provider-scoped model name.
-- `provider` (String) STT provider name.
+- `community` (Boolean) Whether this entry is a community STT engine (`true`), registered by a Telnyx customer, rather than a built-in provider (`false`). Your organization's own engines are listed in every status they can be used in, drafts included.
+- `hosted` (Boolean) Whether this model runs on Telnyx-hosted infrastructure (`true`) or is provided by a third-party vendor or a community engine (`false`).
+- `model` (String) Provider-scoped model name, `<provider>/<model>`. For a community engine, `<engine>/<model>`.
+- `provider` (String) STT provider name: a built-in provider, or a community engine's registered name.
 - `service_types` (Attributes List) Service surfaces this (provider, model) supports. When the request filters by `service_type`, only the matching nested entry is returned for each matching model. (see [below for nested schema](#nestedatt--speech_to_text_providers--service_types))
 
 <a id="nestedatt--speech_to_text_providers--service_types"></a>
@@ -49,5 +50,5 @@ Read-Only:
 
 Read-Only:
 
-- `languages` (List of String) Languages accepted on this service surface, in the provider's native code format. `auto` indicates the provider performs language detection.
+- `languages` (List of String) Languages accepted on this service surface, in the provider's native code format. `auto` indicates the provider performs language detection. For a community engine's model that lists no languages, the array is empty: the engine accepts any language code.
 - `type` (String) Service surface a model is available on. `ai_assistant` is the STT surface configured via Call Control voice-assistant transcription; it covers both live-streaming and non-streaming/batch models (matching the `TranscriptionConfig.model` enum on `call-control` voice assistants).

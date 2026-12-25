@@ -53,6 +53,7 @@ func MessagingHostedNumber() *engine.Resource {
 			{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the type of the resource."},
 			{Name: "release_on_destroy", Kind: engine.KindBool, Optional: true, Local: true, Description: "Whether destroy deletes the object in Telnyx. By default destroy only removes it from Terraform state. Destroy uses the value in state, so set it to true and apply before destroying."},
 			{Name: "tags", JSON: "tags", Kind: engine.KindSet, Optional: true, Computed: true, InCreate: true, InUpdate: true, InResponse: true, Description: "Tags associated with this phone number.", Elem: &engine.Attr{Kind: engine.KindString}},
+			{Name: "test_mode", JSON: "test_mode", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "If true, one can send test messages from this number to the verified phone number without campaign registration"},
 			{Name: "traffic_type", JSON: "traffic_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The messaging traffic or use case for which the number is currently configured."},
 			{Name: "type", JSON: "type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The type of the phone number"},
 			{Name: "updated_at", JSON: "updated_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date indicating when the resource was updated."},

@@ -10,7 +10,7 @@ func MessagingNumberBulkUpdate() *engine.Resource {
 	return &engine.Resource{
 		TypeName:    "telnyx_messaging_number_bulk_update",
 		Description: "The status of a bulk update of the messaging profile of phone numbers.",
-		Read:        &engine.Op{Method: "GET", Path: "/messaging_numbers/bulk_updates/{order_id}", Envelope: true},
+		Read:        &engine.Op{Method: "GET", Path: "/messaging_numbers_bulk_updates/{order_id}", Envelope: true},
 		IDAttr:      "",
 		Import:      []string{"order_id"},
 		DataSource:  true,

@@ -36,7 +36,7 @@ resource "telnyx_wireguard_peer" "laptop" {
 
 - `created_at` (String) ISO 8601 formatted date-time indicating when the resource was created.
 - `id` (String) Identifies the resource.
-- `last_seen` (String) ISO 8601 formatted date-time indicating when peer sent traffic last time.
+- `last_seen` (String) ISO 8601 formatted date-time indicating when peer sent traffic last time, or null if the peer has not connected yet.
 - `private_key` (String, Sensitive) Your WireGuard `Interface.PrivateKey`.<br /><br />This attribute is only ever utlised if, on POST, you do NOT provide your own `public_key`. In which case, a new Public and Private key pair will be generated for you. When your `private_key` is returned, you must save this immediately as we do not save it within Telnyx. If you lose your Private Key, it can not be recovered.
 - `record_type` (String) Identifies the type of the resource.
 - `updated_at` (String) ISO 8601 formatted date-time indicating when the resource was updated.

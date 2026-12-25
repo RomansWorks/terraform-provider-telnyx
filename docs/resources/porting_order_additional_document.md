@@ -40,7 +40,10 @@ resource "telnyx_porting_order_additional_document" "invoice" {
 - `filename` (String) The filename of the related document.
 - `id` (String) Uniquely identifies this additional document
 - `record_type` (String) Identifies the type of the resource.
+- `reject_details` (String) Human-readable detail matching reject_reason; null unless validation_status is rejected.
+- `reject_reason` (String) Structured reason the document was rejected; null unless validation_status is rejected. other is used only for documents too large for automated processing (upload a smaller file or contact support).
 - `updated_at` (String) ISO 8601 formatted date indicating when the resource was updated.
+- `validation_status` (String) Document validation outcome. pending: the document passed sync checks and awaits a possible async AI verdict, or sync validation failed open on a newly inserted row (transient download error or unexpected exception — sync checks not known to have passed). An async verdict is possible only when the porting order is not in draft status, the document_validation_worker feature flag is enabled, the document type is invoice or csr, the row is not a re-upload conflict, and enqueue succeeded — otherwise the row keeps its sync verdict (pending stays pending; rejected stays rejected). Sync validation produces only pending or rejected; validated and validated_with_warnings are produced exclusively by the async validator. rejected is the document's most recent validation outcome — fix per reject_details and re-upload under a NEW document_id (re-posting the same porting_order_id + document_id + document_type is a conflict: the stored verdict is preserved and no new validation is enqueued) — and is not guaranteed permanent: a later successful async pass can overwrite it. Transient async download failures preserve the stored verdict.
 
 ## Import
 

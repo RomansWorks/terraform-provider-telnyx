@@ -10,7 +10,7 @@ func TenDLCCampaignOsrAttributes() *engine.Resource {
 	return &engine.Resource{
 		TypeName:    "telnyx_10dlc_campaign_osr_attributes",
 		Description: "The OSR (Operator Service Registry) attributes assigned to a 10DLC campaign, such as its message class.",
-		Read:        &engine.Op{Method: "GET", Path: "/10dlc/campaign/{campaignId}/osr_attributes", Envelope: false, Whole: "values"},
+		Read:        &engine.Op{Method: "GET", Path: "/10dlc/campaign/{campaignId}/osr/attributes", Envelope: false, Whole: "values"},
 		IDAttr:      "",
 		Import:      []string{"campaign_id"},
 		DataSource:  true,

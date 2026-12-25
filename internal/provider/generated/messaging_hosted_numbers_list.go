@@ -10,7 +10,7 @@ func MessagingHostedNumbersList() *engine.List {
 	return &engine.List{
 		TypeName:    "telnyx_messaging_hosted_numbers",
 		Description: "Lists messaging hosted numbers, with optional filters. Each item has the attributes of `telnyx_messaging_hosted_number`.",
-		Op:          &engine.Op{Method: "GET", Path: "/messaging/hosted/numbers", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
+		Op:          &engine.Op{Method: "GET", Path: "/messaging_hosted_numbers", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
 		Params: []*engine.Attr{
 			{Name: "filter_messaging_profile_id", JSON: "filter[messaging_profile_id]", Kind: engine.KindString, Optional: true},
 			{Name: "filter_phone_number", JSON: "filter[phone_number]", Kind: engine.KindString, Optional: true},
@@ -51,6 +51,7 @@ func MessagingHostedNumbersList() *engine.List {
 				{Name: "phone_number", JSON: "phone_number", Kind: engine.KindString, Computed: true, InResponse: true, Description: "+E.164 formatted phone number."},
 				{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the type of the resource."},
 				{Name: "tags", JSON: "tags", Kind: engine.KindSet, Computed: true, InResponse: true, Description: "Tags associated with this phone number.", Elem: &engine.Attr{Kind: engine.KindString}},
+				{Name: "test_mode", JSON: "test_mode", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "If true, one can send test messages from this number to the verified phone number without campaign registration"},
 				{Name: "traffic_type", JSON: "traffic_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The messaging traffic or use case for which the number is currently configured."},
 				{Name: "type", JSON: "type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The type of the phone number"},
 				{Name: "updated_at", JSON: "updated_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date indicating when the resource was updated."},

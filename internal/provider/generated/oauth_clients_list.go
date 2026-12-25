@@ -10,7 +10,7 @@ func OauthClientsList() *engine.List {
 	return &engine.List{
 		TypeName:    "telnyx_oauth_clients",
 		Description: "Lists oauth clients, with optional filters. Each item has the attributes of `telnyx_oauth_client`.",
-		Op:          &engine.Op{Method: "GET", Path: "/oauth/clients", Envelope: true, Paging: engine.PagingNumber, PageSize: 100},
+		Op:          &engine.Op{Method: "GET", Path: "/oauth_clients", Envelope: true, Paging: engine.PagingNumber, PageSize: 100},
 		Params: []*engine.Attr{
 			{Name: "filter_allowed_grant_types_contains", JSON: "filter[allowed_grant_types][contains]", Kind: engine.KindString, Optional: true, Enum: []string{"authorization_code", "client_credentials", "refresh_token"}},
 			{Name: "filter_client_id", JSON: "filter[client_id]", Kind: engine.KindString, Optional: true},

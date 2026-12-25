@@ -35,10 +35,10 @@ func OutboundVoiceProfilesList() *engine.List {
 				{Name: "connections_count", JSON: "connections_count", Kind: engine.KindInt, Computed: true, InResponse: true, Description: "Amount of connections associated with this outbound voice profile."},
 				{Name: "created_at", JSON: "created_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date-time indicating when the resource was created."},
 				{Name: "daily_spend_limit", JSON: "daily_spend_limit", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The maximum amount of usage charges, in USD, you want Telnyx to allow on this outbound voice profile in a day before disallowing new calls."},
-				{Name: "daily_spend_limit_enabled", JSON: "daily_spend_limit_enabled", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Specifies whether to enforce the daily_spend_limit on this outbound voice profile."},
+				{Name: "daily_spend_limit_enabled", JSON: "daily_spend_limit_enabled", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Specifies whether to enforce the daily_spend_limit on this outbound voice profile. Supported emergency calls can still be placed after the daily spend limit has been reached."},
 				{Name: "enabled", JSON: "enabled", Kind: engine.KindBool, Computed: true, InResponse: true, Description: "Specifies whether the outbound voice profile can be used. Disabled profiles will result in outbound calls being blocked for the associated Connections."},
 				{Name: "id", JSON: "id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the resource."},
-				{Name: "max_destination_rate", JSON: "max_destination_rate", Kind: engine.KindFloat, Computed: true, InResponse: true, Description: "Maximum rate (price per minute) for a Destination to be allowed when making outbound calls."},
+				{Name: "max_destination_rate", JSON: "max_destination_rate", Kind: engine.KindFloat, Computed: true, InResponse: true, Description: "Maximum rate (price per minute) for a Destination to be allowed when making outbound calls. Supported emergency calls are exempt from this restriction."},
 				{Name: "name", JSON: "name", Kind: engine.KindString, Computed: true, InResponse: true, Description: "A user-supplied name to help with organization."},
 				{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the type of the resource."},
 				{Name: "service_plan", JSON: "service_plan", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Indicates the coverage of the termination regions."},
@@ -46,7 +46,7 @@ func OutboundVoiceProfilesList() *engine.List {
 				{Name: "traffic_type", JSON: "traffic_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Specifies the type of traffic allowed in this profile."},
 				{Name: "updated_at", JSON: "updated_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date-time indicating when the resource was updated."},
 				{Name: "usage_payment_method", JSON: "usage_payment_method", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Setting for how costs for outbound profile are calculated."},
-				{Name: "whitelisted_destinations", JSON: "whitelisted_destinations", Kind: engine.KindSet, Computed: true, InResponse: true, Description: "The list of destinations you want to be able to call using this outbound voice profile formatted in alpha2.", Elem: &engine.Attr{Kind: engine.KindString}},
+				{Name: "whitelisted_destinations", JSON: "whitelisted_destinations", Kind: engine.KindSet, Computed: true, InResponse: true, Description: "The list of destinations you want to be able to call using this outbound voice profile formatted in alpha2. Supported emergency calls are exempt from this restriction.", Elem: &engine.Attr{Kind: engine.KindString}},
 			}},
 	}
 }

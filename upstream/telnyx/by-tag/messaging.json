@@ -39,6 +39,25 @@
         },
         "description": "Bad Request"
       },
+      "messaging_NotFoundResponse": {
+        "content": {
+          "application/json": {
+            "example": {
+              "errors": [
+                {
+                  "code": "10005",
+                  "detail": "The requested resource or URL could not be found.",
+                  "title": "Resource not found"
+                }
+              ]
+            },
+            "schema": {
+              "$ref": "#/components/schemas/messaging_Errors"
+            }
+          }
+        },
+        "description": "Not Found"
+      },
       "messaging_NotFoundResponse_0b38e7044b": {
         "content": {
           "application/json": {
@@ -96,7 +115,7 @@
         },
         "description": "Unauthorized"
       },
-      "messaging_UnprocessableEntityResponse_0b38e7044b": {
+      "messaging_UnprocessableEntityResponse": {
         "content": {
           "application/json": {
             "example": {
@@ -114,25 +133,6 @@
           }
         },
         "description": "Unprocessable Entity"
-      },
-      "profiles_messaging_NotFoundResponse": {
-        "content": {
-          "application/json": {
-            "example": {
-              "errors": [
-                {
-                  "code": "10005",
-                  "detail": "The requested resource or URL could not be found.",
-                  "title": "Resource not found"
-                }
-              ]
-            },
-            "schema": {
-              "$ref": "#/components/schemas/messaging_Errors"
-            }
-          }
-        },
-        "description": "Not Found"
       }
     },
     "schemas": {
@@ -267,8 +267,16 @@
           "daily_spend_limit": "100.00",
           "daily_spend_limit_enabled": false,
           "enabled": true,
+          "features": {
+            "ai_opt_out_detection_enabled": true,
+            "auto_chunk_long_messages": true
+          },
           "health_webhook_url": null,
           "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+          "mm7_metadata": {
+            "mm7_failover_webhook_url": "https://backup.example.com/hooks",
+            "mm7_webhook_url": "https://www.example.com/hooks"
+          },
           "mms_fall_back_to_sms": false,
           "mms_transcoding": false,
           "mobile_only": false,
@@ -334,6 +342,9 @@
             "description": "Specifies whether the messaging profile is enabled or not.",
             "type": "boolean"
           },
+          "features": {
+            "$ref": "#/components/schemas/MessagingProfileFeatures"
+          },
           "health_webhook_url": {
             "description": "DEPRECATED: health check url service checking",
             "format": "url",
@@ -347,6 +358,9 @@
             "format": "uuid",
             "readOnly": true,
             "type": "string"
+          },
+          "mm7_metadata": {
+            "$ref": "#/components/schemas/MM7Metadata"
           },
           "mms_fall_back_to_sms": {
             "default": false,
@@ -365,6 +379,7 @@
           },
           "name": {
             "description": "A user friendly name for the messaging profile.",
+            "maxLength": 200,
             "type": "string"
           },
           "number_pool_settings": {
@@ -384,12 +399,12 @@
           },
           "redaction_enabled": {
             "default": false,
-            "description": "Indicates whether message content redaction is enabled for this profile.",
+            "description": "Indicates whether message content redaction is enabled for this profile. When enabled, message text, MMS media, and the counterparty phone number are redacted in message records and reporting. Requires organization activation — contact support to enable. The field is only present in responses for organizations with redaction access.",
             "type": "boolean"
           },
           "redaction_level": {
             "default": 2,
-            "description": "Determines how much information is redacted in messages for privacy or compliance purposes.",
+            "description": "Determines how much information is redacted for privacy or compliance purposes. Level 1: message records and reporting are redacted, but inbound webhook payloads are not. Level 2 (default): message records, reporting, and inbound webhook payloads are all redacted.",
             "type": "integer"
           },
           "resource_group_id": {
@@ -585,6 +600,7 @@
           "messaging_profile_id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
           "phone_number": "+18005550001",
           "record_type": "messaging_settings",
+          "test_mode": false,
           "traffic_type": "A2P",
           "type": "tollfree",
           "updated_at": "2019-01-23T18:10:02.574Z"
@@ -670,6 +686,10 @@
             },
             "type": "array"
           },
+          "test_mode": {
+            "description": "If true, one can send test messages from this number to the verified phone number without campaign registration",
+            "type": "boolean"
+          },
           "traffic_type": {
             "description": "The messaging traffic or use case for which the number is currently configured.",
             "example": "P2P",
@@ -708,7 +728,7 @@
         "description": "High-level metrics summary for a messaging profile.",
         "type": "object"
       },
-      "UpdatePhoneNumberMessagingSettingsRequest": {
+      "UpdateHostedNumberMessagingSettingsRequest": {
         "example": {
           "messaging_product": "P2P",
           "messaging_profile_id": "dd50eba1-a0c0-4563-9925-b25e842a7cb6"
@@ -751,6 +771,11 @@
             "description": "Optional prefix that can be used to identify your brand, and will appear in the Telnyx generated URLs after the domain name.\n",
             "example": "",
             "type": "string"
+          },
+          "prevent_additional_segments": {
+            "default": false,
+            "description": "When true, preserves the original message body if URL replacement would increase the number of SMS message parts (segments).",
+            "type": "boolean"
           },
           "replace_blacklist_only": {
             "description": "Use the link replacement tool only for links that are specifically blacklisted by Telnyx.\n",
@@ -860,240 +885,6 @@
             "type": "array"
           }
         }
-      },
-      "messaging_MessagingProfile": {
-        "example": {
-          "created_at": "2019-01-23T18:10:02.574Z",
-          "daily_spend_limit": "100.00",
-          "daily_spend_limit_enabled": false,
-          "enabled": true,
-          "features": {
-            "ai_opt_out_detection_enabled": true,
-            "auto_chunk_long_messages": true
-          },
-          "health_webhook_url": null,
-          "id": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
-          "mm7_metadata": {
-            "mm7_failover_webhook_url": "https://backup.example.com/hooks",
-            "mm7_webhook_url": "https://www.example.com/hooks"
-          },
-          "mms_fall_back_to_sms": false,
-          "mms_transcoding": false,
-          "mobile_only": false,
-          "name": "Profile for Messages",
-          "number_pool_settings": {
-            "geomatch": false,
-            "long_code_weight": 2,
-            "skip_unhealthy": false,
-            "sticky_sender": true,
-            "toll_free_weight": 10
-          },
-          "record_type": "messaging_profile",
-          "redaction_enabled": false,
-          "redaction_level": 2,
-          "updated_at": "2019-01-23T18:10:02.574Z",
-          "url_shortener_settings": {
-            "domain": "example.ex",
-            "prefix": "cmpny",
-            "replace_blacklist_only": true,
-            "send_webhooks": false
-          },
-          "v1_secret": "rP1VamejkU2v0qIUxntqLW2c",
-          "webhook_api_version": "2",
-          "webhook_failover_url": "https://backup.example.com/hooks",
-          "webhook_url": "https://www.example.com/hooks",
-          "whitelisted_destinations": [
-            "US"
-          ]
-        },
-        "properties": {
-          "ai_assistant_id": {
-            "description": "The AI assistant ID associated with this messaging profile.",
-            "example": "ai_assistant-a80a9d4a-728c-4593-852c-2e93ad890000",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "alpha_sender": {
-            "description": "The alphanumeric sender ID to use when sending to destinations that require an alphanumeric sender ID.",
-            "pattern": "^[A-Za-z0-9 ]{1,11}$",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "created_at": {
-            "description": "ISO 8601 formatted date indicating when the resource was created.",
-            "format": "date-time",
-            "readOnly": true,
-            "type": "string"
-          },
-          "daily_spend_limit": {
-            "description": "The maximum amount of money (in USD) that can be spent by this profile before midnight UTC.",
-            "pattern": "^[0-9]+(?:\\.[0-9]+)?$",
-            "type": "string"
-          },
-          "daily_spend_limit_enabled": {
-            "description": "Whether to enforce the value configured by `daily_spend_limit`.",
-            "type": "boolean"
-          },
-          "enabled": {
-            "description": "Specifies whether the messaging profile is enabled or not.",
-            "type": "boolean"
-          },
-          "features": {
-            "$ref": "#/components/schemas/MessagingProfileFeatures"
-          },
-          "health_webhook_url": {
-            "description": "DEPRECATED: health check url service checking",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "id": {
-            "description": "Identifies the type of resource.",
-            "format": "uuid",
-            "readOnly": true,
-            "type": "string"
-          },
-          "mm7_metadata": {
-            "$ref": "#/components/schemas/MM7Metadata"
-          },
-          "mms_fall_back_to_sms": {
-            "default": false,
-            "description": "enables SMS fallback for MMS messages.",
-            "type": "boolean"
-          },
-          "mms_transcoding": {
-            "default": false,
-            "description": "enables automated resizing of MMS media.",
-            "type": "boolean"
-          },
-          "mobile_only": {
-            "default": false,
-            "description": "Send messages only to mobile phone numbers.",
-            "type": "boolean"
-          },
-          "name": {
-            "description": "A user friendly name for the messaging profile.",
-            "type": "string"
-          },
-          "number_pool_settings": {
-            "$ref": "#/components/schemas/NumberPoolSettings"
-          },
-          "organization_id": {
-            "description": "The organization that owns this messaging profile.",
-            "type": "string"
-          },
-          "record_type": {
-            "description": "Identifies the type of the resource.",
-            "enum": [
-              "messaging_profile"
-            ],
-            "readOnly": true,
-            "type": "string"
-          },
-          "redaction_enabled": {
-            "default": false,
-            "description": "Indicates whether message content redaction is enabled for this profile. When enabled, message text, MMS media, and the counterparty phone number are redacted in message records and reporting. Requires organization activation — contact support to enable. The field is only present in responses for organizations with redaction access.",
-            "type": "boolean"
-          },
-          "redaction_level": {
-            "default": 2,
-            "description": "Determines how much information is redacted for privacy or compliance purposes. Level 1: message records and reporting are redacted, but inbound webhook payloads are not. Level 2 (default): message records, reporting, and inbound webhook payloads are all redacted.",
-            "type": "integer"
-          },
-          "resource_group_id": {
-            "description": "The resource group ID associated with this messaging profile.",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "smart_encoding": {
-            "default": false,
-            "description": "Enables automatic character encoding optimization for SMS messages. When enabled, the system automatically selects the most efficient encoding (GSM-7 or UCS-2) based on message content to maximize character limits and minimize costs.",
-            "type": "boolean"
-          },
-          "updated_at": {
-            "description": "ISO 8601 formatted date indicating when the resource was updated.",
-            "format": "date-time",
-            "readOnly": true,
-            "type": "string"
-          },
-          "url_shortener_settings": {
-            "$ref": "#/components/schemas/UrlShortenerSettings"
-          },
-          "v1_secret": {
-            "description": "Secret used to authenticate with v1 endpoints.",
-            "type": "string"
-          },
-          "webhook_api_version": {
-            "description": "Determines which webhook format will be used, Telnyx API v1, v2, or a legacy 2010-04-01 format.",
-            "enum": [
-              "1",
-              "2",
-              "2010-04-01"
-            ],
-            "type": "string"
-          },
-          "webhook_failover_url": {
-            "description": "The failover URL where webhooks related to this messaging profile will be sent if sending to the primary URL fails.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "webhook_url": {
-            "description": "The URL where webhooks related to this messaging profile will be sent.",
-            "format": "url",
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "whitelisted_destinations": {
-            "description": "Destinations to which the messaging profile is allowed to send. The elements in the list must be valid ISO 3166-1 alpha-2 country codes. If set to `[\"*\"]`, all destinations will be allowed.",
-            "items": {
-              "description": "ISO 3166-1 alpha-2 country code.",
-              "pattern": "^[A-Z]{2}$",
-              "type": "string"
-            },
-            "type": "array"
-          }
-        },
-        "type": "object"
-      },
-      "messaging_PaginationMeta": {
-        "properties": {
-          "page_number": {
-            "example": 2,
-            "type": "integer"
-          },
-          "page_size": {
-            "example": 25,
-            "type": "integer"
-          },
-          "total_pages": {
-            "example": 3,
-            "type": "integer"
-          },
-          "total_results": {
-            "example": 55,
-            "type": "integer"
-          }
-        },
-        "required": [
-          "total_pages",
-          "total_results",
-          "page_size",
-          "page_number"
-        ],
-        "type": "object"
       },
       "messaging_PaginationMeta_0b38e7044b": {
         "properties": {
@@ -1301,7 +1092,7 @@
             "$ref": "#/components/responses/messaging_UnauthorizedResponse_0b38e7044b"
           },
           "422": {
-            "$ref": "#/components/responses/messaging_UnprocessableEntityResponse_0b38e7044b"
+            "$ref": "#/components/responses/messaging_UnprocessableEntityResponse"
           }
         },
         "summary": "List alphanumeric sender IDs",
@@ -1342,7 +1133,7 @@
             "$ref": "#/components/responses/messaging_UnauthorizedResponse_0b38e7044b"
           },
           "422": {
-            "$ref": "#/components/responses/messaging_UnprocessableEntityResponse_0b38e7044b"
+            "$ref": "#/components/responses/messaging_UnprocessableEntityResponse"
           }
         },
         "summary": "Create an alphanumeric sender ID",
@@ -1437,225 +1228,6 @@
         ]
       }
     },
-    "/messaging/hosted/numbers": {
-      "get": {
-        "description": "List all hosted numbers associated with the authenticated user.",
-        "operationId": "ListMessagingHostedNumbers",
-        "parameters": [
-          {
-            "description": "Filter by messaging profile ID.",
-            "in": "query",
-            "name": "filter[messaging_profile_id]",
-            "required": false,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by exact phone number.",
-            "in": "query",
-            "name": "filter[phone_number]",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Filter by phone number substring.",
-            "in": "query",
-            "name": "filter[phone_number][contains]",
-            "required": false,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "description": "Sort by phone number.",
-            "in": "query",
-            "name": "sort[phone_number]",
-            "required": false,
-            "schema": {
-              "enum": [
-                "asc",
-                "desc"
-              ],
-              "type": "string"
-            }
-          },
-          {
-            "description": "Page number to retrieve (1-based).",
-            "in": "query",
-            "name": "page[number]",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Number of items to return per page.",
-            "in": "query",
-            "name": "page[size]",
-            "required": false,
-            "schema": {
-              "default": 20,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "items": {
-                        "$ref": "#/components/schemas/PhoneNumberWithMessagingSettings"
-                      },
-                      "type": "array"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/messaging_PaginationMeta"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response with a list of hosted numbers."
-          },
-          "401": {
-            "$ref": "#/components/responses/messaging_UnauthorizedResponse"
-          }
-        },
-        "summary": "List messaging hosted numbers",
-        "tags": [
-          "Messaging"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
-    "/messaging/profiles/{id}/actions/regenerate/secret": {
-      "post": {
-        "description": "Regenerate the v1 secret for a messaging profile.",
-        "operationId": "RegenerateMessagingProfileSecret",
-        "parameters": [
-          {
-            "description": "The identifier of the messaging profile.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "$ref": "#/components/schemas/MessagingProfile"
-                    }
-                  },
-                  "title": "Messaging Profile Response",
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response with details about a messaging profile."
-          },
-          "401": {
-            "$ref": "#/components/responses/messaging_UnauthorizedResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/profiles_messaging_NotFoundResponse"
-          }
-        },
-        "summary": "Regenerate messaging profile secret",
-        "tags": [
-          "Messaging"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
-    "/messaging/profiles/{id}/alphanumeric/sender/ids": {
-      "get": {
-        "description": "List all alphanumeric sender IDs associated with a specific messaging profile.",
-        "operationId": "ListProfileAlphanumericSenderIds",
-        "parameters": [
-          {
-            "description": "The identifier of the messaging profile.",
-            "in": "path",
-            "name": "id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "type": "string"
-            }
-          },
-          {
-            "description": "Page number to retrieve (1-based).",
-            "in": "query",
-            "name": "page[number]",
-            "required": false,
-            "schema": {
-              "default": 1,
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Number of items to return per page.",
-            "in": "query",
-            "name": "page[size]",
-            "required": false,
-            "schema": {
-              "default": 20,
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "properties": {
-                    "data": {
-                      "items": {
-                        "$ref": "#/components/schemas/AlphanumericSenderId"
-                      },
-                      "type": "array"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/messaging_PaginationMeta"
-                    }
-                  },
-                  "type": "object"
-                }
-              }
-            },
-            "description": "Successful response with a list of alphanumeric sender IDs."
-          },
-          "401": {
-            "$ref": "#/components/responses/messaging_UnauthorizedResponse"
-          },
-          "404": {
-            "$ref": "#/components/responses/profiles_messaging_NotFoundResponse"
-          }
-        },
-        "summary": "List alphanumeric sender IDs for a messaging profile",
-        "tags": [
-          "Messaging"
-        ],
-        "x-latency-category": "responsive"
-      }
-    },
     "/messaging/profiles/{id}/metrics": {
       "get": {
         "description": "Get detailed metrics for a specific messaging profile, broken down by time interval.",
@@ -1705,7 +1277,7 @@
             "$ref": "#/components/responses/messaging_UnauthorizedResponse"
           },
           "404": {
-            "$ref": "#/components/responses/profiles_messaging_NotFoundResponse"
+            "$ref": "#/components/responses/messaging_NotFoundResponse"
           }
         },
         "summary": "Get detailed messaging profile metrics",
@@ -1875,7 +1447,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/UpdatePhoneNumberMessagingSettingsRequest"
+                "$ref": "#/components/schemas/UpdateHostedNumberMessagingSettingsRequest"
               }
             }
           },
@@ -1983,7 +1555,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/messaging_MessagingProfile"
+                      "$ref": "#/components/schemas/MessagingProfile"
                     }
                   },
                   "title": "Messaging Profile Response",

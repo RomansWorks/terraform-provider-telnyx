@@ -18,7 +18,7 @@ func WireguardPeersList() *engine.List {
 			Attrs: []*engine.Attr{
 				{Name: "created_at", JSON: "created_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date-time indicating when the resource was created."},
 				{Name: "id", JSON: "id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the resource."},
-				{Name: "last_seen", JSON: "last_seen", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date-time indicating when peer sent traffic last time."},
+				{Name: "last_seen", JSON: "last_seen", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date-time indicating when peer sent traffic last time, or null if the peer has not connected yet."},
 				{Name: "public_key", JSON: "public_key", Kind: engine.KindString, Computed: true, InResponse: true, Description: "The WireGuard `PublicKey`.<br /><br />If you do not provide a Public Key, a new Public and Private key pair will be generated for you."},
 				{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the type of the resource."},
 				{Name: "updated_at", JSON: "updated_at", Kind: engine.KindString, Computed: true, InResponse: true, Description: "ISO 8601 formatted date-time indicating when the resource was updated."},

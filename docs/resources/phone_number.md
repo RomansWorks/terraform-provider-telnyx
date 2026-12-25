@@ -32,12 +32,13 @@ resource "telnyx_phone_number" "main" {
 
 ### Optional
 
-- `address_id` (String) Identifies the address associated with the phone number. The API does not return this value, so changes made outside Terraform are not detected.
 - `billing_group_id` (String) Identifies the billing group associated with the phone number.
 - `connection_id` (String) Identifies the connection associated with the phone number.
 - `customer_reference` (String) A customer reference string for customer look ups.
+- `deletion_lock_enabled` (Boolean) Indicates whether deletion lock is enabled for this number. When enabled, this prevents the phone number from being deleted via the API or Telnyx portal.
 - `external_pin` (String, Sensitive) If someone attempts to port your phone number away from Telnyx and your phone number has an external PIN set, Telnyx will attempt to verify that you provided the correct external PIN to the winning carrier. Note that not all carriers cooperate with this security mechanism.
 - `hd_voice_enabled` (Boolean) Indicates whether HD voice is enabled for this number.
+- `noise_suppression` (String) Direction in which noise suppression is applied, or disabled. One of `both`, `disabled`, `inbound`, `outbound`. The API does not return this value, so changes made outside Terraform are not detected.
 - `release_on_destroy` (Boolean) Whether destroy deletes the object in Telnyx. By default destroy only removes it from Terraform state. Destroy uses the value in state, so set it to true and apply before destroying.
 - `tags` (Set of String) A list of user-assigned tags to help manage the phone number.
 
@@ -51,7 +52,6 @@ resource "telnyx_phone_number" "main" {
 - `connection_name` (String) The user-assigned name of the connection to be associated with this phone number.
 - `country_iso_alpha2` (String) The ISO 3166-1 alpha-2 country code of the phone number.
 - `created_at` (String) ISO 8601 formatted date indicating when the resource was created.
-- `deletion_lock_enabled` (Boolean) Indicates whether deletion lock is enabled for this number. When enabled, this prevents the phone number from being deleted via the API or Telnyx portal.
 - `emergency_address_id` (String) Identifies the emergency address associated with the phone number.
 - `emergency_enabled` (Boolean) Indicates whether emergency services are enabled for this number.
 - `emergency_status` (String) Indicates the status of the provisioning of emergency services for the phone number. This field contains information about activity that may be ongoing for a number where it either is being provisioned or deprovisioned but is not yet enabled/disabled.

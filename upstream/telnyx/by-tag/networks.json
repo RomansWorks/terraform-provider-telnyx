@@ -1,7 +1,18 @@
 {
   "components": {
     "parameters": {
-      "PageConsolidated": {
+      "ResourceId": {
+        "description": "Identifies the resource.",
+        "in": "path",
+        "name": "id",
+        "required": true,
+        "schema": {
+          "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "netapps_PageConsolidated": {
         "description": "Consolidated page parameter (deepObject style). Originally: page[number], page[size]",
         "explode": true,
         "in": "query",
@@ -16,7 +27,7 @@
             },
             "size": {
               "default": 20,
-              "description": "The size of the page",
+              "description": "The size of the page. Values outside 1..250 are clamped to the nearest bound.",
               "maximum": 250,
               "minimum": 1,
               "type": "integer"
@@ -25,17 +36,6 @@
           "type": "object"
         },
         "style": "deepObject"
-      },
-      "ResourceId": {
-        "description": "Identifies the resource.",
-        "in": "path",
-        "name": "id",
-        "required": true,
-        "schema": {
-          "example": "6a09cdc3-8948-47f0-aa62-74ac943d6c58",
-          "format": "uuid",
-          "type": "string"
-        }
       }
     },
     "responses": {
@@ -346,6 +346,19 @@
           }
         },
         "type": "object"
+      },
+      "netapps_InterfaceStatus": {
+        "description": "The current status of the interface deployment.",
+        "enum": [
+          "created",
+          "provisioning",
+          "provisioned",
+          "deleting",
+          "failed"
+        ],
+        "example": "provisioned",
+        "readOnly": true,
+        "type": "string"
       }
     },
     "securitySchemes": {
@@ -487,7 +500,7 @@
             "style": "deepObject"
           },
           {
-            "$ref": "#/components/parameters/PageConsolidated"
+            "$ref": "#/components/parameters/netapps_PageConsolidated"
           }
         ],
         "responses": {
@@ -702,13 +715,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "items": {
-                        "$ref": "#/components/schemas/DefaultGateway"
-                      },
-                      "type": "array"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/PaginationMeta"
+                      "$ref": "#/components/schemas/DefaultGateway"
                     }
                   },
                   "type": "object"
@@ -744,13 +751,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "items": {
-                        "$ref": "#/components/schemas/DefaultGateway"
-                      },
-                      "type": "array"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/PaginationMeta"
+                      "$ref": "#/components/schemas/DefaultGateway"
                     }
                   },
                   "type": "object"
@@ -796,13 +797,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "items": {
-                        "$ref": "#/components/schemas/DefaultGateway"
-                      },
-                      "type": "array"
-                    },
-                    "meta": {
-                      "$ref": "#/components/schemas/PaginationMeta"
+                      "$ref": "#/components/schemas/DefaultGateway"
                     }
                   },
                   "type": "object"
@@ -845,7 +840,7 @@
                   "type": "string"
                 },
                 "status": {
-                  "$ref": "#/components/schemas/InterfaceStatus",
+                  "$ref": "#/components/schemas/netapps_InterfaceStatus",
                   "description": "The interface status to filter on."
                 },
                 "type": {
@@ -859,7 +854,7 @@
             "style": "deepObject"
           },
           {
-            "$ref": "#/components/parameters/PageConsolidated"
+            "$ref": "#/components/parameters/netapps_PageConsolidated"
           }
         ],
         "responses": {

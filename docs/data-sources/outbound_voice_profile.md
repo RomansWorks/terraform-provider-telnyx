@@ -34,9 +34,9 @@ data "telnyx_outbound_voice_profile" "example" {
 - `connections_count` (Number) Amount of connections associated with this outbound voice profile.
 - `created_at` (String) ISO 8601 formatted date-time indicating when the resource was created.
 - `daily_spend_limit` (String) The maximum amount of usage charges, in USD, you want Telnyx to allow on this outbound voice profile in a day before disallowing new calls.
-- `daily_spend_limit_enabled` (Boolean) Specifies whether to enforce the daily_spend_limit on this outbound voice profile.
+- `daily_spend_limit_enabled` (Boolean) Specifies whether to enforce the daily_spend_limit on this outbound voice profile. Supported emergency calls can still be placed after the daily spend limit has been reached.
 - `enabled` (Boolean) Specifies whether the outbound voice profile can be used. Disabled profiles will result in outbound calls being blocked for the associated Connections.
-- `max_destination_rate` (Number) Maximum rate (price per minute) for a Destination to be allowed when making outbound calls.
+- `max_destination_rate` (Number) Maximum rate (price per minute) for a Destination to be allowed when making outbound calls. Supported emergency calls are exempt from this restriction.
 - `name` (String) A user-supplied name to help with organization.
 - `record_type` (String) Identifies the type of the resource.
 - `service_plan` (String) Indicates the coverage of the termination regions. One of `global`.
@@ -44,7 +44,7 @@ data "telnyx_outbound_voice_profile" "example" {
 - `traffic_type` (String) Specifies the type of traffic allowed in this profile. One of `conversational`.
 - `updated_at` (String) ISO 8601 formatted date-time indicating when the resource was updated.
 - `usage_payment_method` (String) Setting for how costs for outbound profile are calculated. One of `rate-deck`.
-- `whitelisted_destinations` (Set of String) The list of destinations you want to be able to call using this outbound voice profile formatted in alpha2.
+- `whitelisted_destinations` (Set of String) The list of destinations you want to be able to call using this outbound voice profile formatted in alpha2. Supported emergency calls are exempt from this restriction.
 
 <a id="nestedatt--call_recording"></a>
 ### Nested Schema for `call_recording`

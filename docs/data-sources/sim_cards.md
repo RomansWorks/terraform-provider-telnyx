@@ -24,6 +24,7 @@ data "telnyx_sim_cards" "trackers" {
 
 ### Optional
 
+- `filter_enterprise` (String) When true, returns only SIM cards on the enterprise organization EID whitelist. When false or omitted, applies no enterprise filtering. One of `false`, `true`.
 - `filter_iccid` (String) A search string to partially match for the SIM card's ICCID.
 - `filter_msisdn` (String) A search string to match for the SIM card's MSISDN.
 - `filter_sim_card_group_id` (String)

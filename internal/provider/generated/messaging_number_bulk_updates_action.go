@@ -10,7 +10,7 @@ func MessagingNumberBulkUpdatesAction() *engine.Action {
 	return &engine.Action{
 		TypeName:    "telnyx_messaging_number_bulk_updates",
 		Description: "Moves many phone numbers to a messaging profile in one request.",
-		Op:          &engine.Op{Method: "POST", Path: "/messaging_numbers/bulk_updates", Envelope: false},
+		Op:          &engine.Op{Method: "POST", Path: "/messaging_numbers_bulk_updates", Envelope: false},
 		Attrs: []*engine.Attr{
 			{Name: "assign_only", JSON: "assign_only", Kind: engine.KindBool, Optional: true, InCreate: true, Description: "If true, only assign numbers to the profile without changing other settings."},
 			{Name: "messaging_profile_id", JSON: "messaging_profile_id", Kind: engine.KindString, Required: true, InCreate: true, Description: "Configure the messaging profile these phone numbers are assigned to: * Set this field to `\"\"` to unassign each number from their respective messaging profile * Set this field to a quoted UUID of a messaging profile to assign these numbers to that messaging profile"},

@@ -27,7 +27,7 @@ func DynamicEmergencyAddress() *engine.Resource {
 			{Name: "locality", JSON: "locality", Kind: engine.KindString, Required: true, ForceNew: true, InCreate: true, InResponse: true},
 			{Name: "postal_code", JSON: "postal_code", Kind: engine.KindString, Required: true, ForceNew: true, InCreate: true, InResponse: true},
 			{Name: "record_type", JSON: "record_type", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Identifies the type of the resource."},
-			{Name: "sip_geolocation_id", JSON: "sip_geolocation_id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Unique location reference string to be used in SIP INVITE from / p-asserted headers."},
+			{Name: "sip_geolocation_id", JSON: "sip_geolocation_id", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Unique location reference for the dynamic emergency address. Include this value in the `Geolocation` header of the SIP INVITE."},
 			{Name: "status", JSON: "status", Kind: engine.KindString, Computed: true, InResponse: true, Description: "Status of dynamic emergency address"},
 			{Name: "street_name", JSON: "street_name", Kind: engine.KindString, Required: true, ForceNew: true, InCreate: true, InResponse: true},
 			{Name: "street_post_directional", JSON: "street_post_directional", Kind: engine.KindString, Optional: true, Computed: true, ForceNew: true, InCreate: true, InResponse: true},

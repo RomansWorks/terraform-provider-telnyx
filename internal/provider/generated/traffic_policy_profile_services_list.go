@@ -10,7 +10,7 @@ func TrafficPolicyProfileServicesList() *engine.List {
 	return &engine.List{
 		TypeName:    "telnyx_traffic_policy_profile_services",
 		Description: "The PCEF services a traffic policy profile can allow or block.",
-		Op:          &engine.Op{Method: "GET", Path: "/traffic/policy/profiles/services", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
+		Op:          &engine.Op{Method: "GET", Path: "/traffic_policy_profiles/services", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
 		Params: []*engine.Attr{
 			{Name: "filter_group", JSON: "filter[group]", Kind: engine.KindString, Optional: true},
 			{Name: "filter_name", JSON: "filter[name]", Kind: engine.KindString, Optional: true},

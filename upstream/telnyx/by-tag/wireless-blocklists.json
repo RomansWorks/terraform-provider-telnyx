@@ -95,6 +95,20 @@
       }
     },
     "schemas": {
+      "Country": {
+        "properties": {
+          "country_code": {
+            "description": "ISO 3166-1 Alpha-2 Country Code.",
+            "example": "US",
+            "type": "string"
+          }
+        },
+        "required": [
+          "country_code"
+        ],
+        "title": "Country",
+        "type": "object"
+      },
       "CountryCode": {
         "description": "ISO 3166-1 Alpha-2 Country Code.",
         "example": "US",
@@ -160,10 +174,38 @@
         },
         "type": "object"
       },
+      "MCC": {
+        "properties": {
+          "mcc": {
+            "description": "Mobile Country Code.",
+            "example": "310",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mcc"
+        ],
+        "title": "Mobile Country Code",
+        "type": "object"
+      },
       "MobileCountryCode": {
         "description": "Mobile Country Code.",
         "example": "311",
         "type": "string"
+      },
+      "PLMN": {
+        "properties": {
+          "plmn": {
+            "description": "Public land mobile network code (MCC + MNC).",
+            "example": "310260",
+            "type": "string"
+          }
+        },
+        "required": [
+          "plmn"
+        ],
+        "title": "Public land mobile network",
+        "type": "object"
       },
       "PLMNCode": {
         "description": "Public land mobile network code (MCC + MNC).",
@@ -191,119 +233,7 @@
         },
         "type": "object"
       },
-      "documents_Error": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ],
-        "type": "object"
-      },
-      "wireless_Country": {
-        "properties": {
-          "country_code": {
-            "description": "ISO 3166-1 Alpha-2 Country Code.",
-            "example": "US",
-            "type": "string"
-          }
-        },
-        "required": [
-          "country_code"
-        ],
-        "title": "Country",
-        "type": "object"
-      },
-      "wireless_Error_c5290d5308": {
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "detail": {
-            "type": "string"
-          },
-          "meta": {
-            "additionalProperties": true,
-            "type": "object"
-          },
-          "source": {
-            "properties": {
-              "parameter": {
-                "description": "Indicates which query parameter caused the error.",
-                "type": "string"
-              },
-              "pointer": {
-                "description": "JSON pointer (RFC6901) to the offending entity.",
-                "type": "string"
-              }
-            },
-            "type": "object"
-          },
-          "title": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "title"
-        ],
-        "type": "object"
-      },
-      "wireless_MCC": {
-        "properties": {
-          "mcc": {
-            "description": "Mobile Country Code.",
-            "example": "310",
-            "type": "string"
-          }
-        },
-        "required": [
-          "mcc"
-        ],
-        "title": "Mobile Country Code",
-        "type": "object"
-      },
-      "wireless_PLMN": {
-        "properties": {
-          "plmn": {
-            "description": "Public land mobile network code (MCC + MNC).",
-            "example": "310260",
-            "type": "string"
-          }
-        },
-        "required": [
-          "plmn"
-        ],
-        "title": "Public land mobile network",
-        "type": "object"
-      },
-      "wireless_WirelessBlocklist": {
+      "WirelessBlocklist": {
         "properties": {
           "created_at": {
             "description": "ISO 8601 formatted date-time indicating when the resource was created.",
@@ -363,6 +293,76 @@
             "type": "array"
           }
         },
+        "type": "object"
+      },
+      "documents_Error": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "source": {
+            "properties": {
+              "parameter": {
+                "description": "Indicates which query parameter caused the error.",
+                "type": "string"
+              },
+              "pointer": {
+                "description": "JSON pointer (RFC6901) to the offending entity.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
+        "type": "object"
+      },
+      "wireless_Error_c5290d5308": {
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "meta": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "source": {
+            "properties": {
+              "parameter": {
+                "description": "Indicates which query parameter caused the error.",
+                "type": "string"
+              },
+              "pointer": {
+                "description": "JSON pointer (RFC6901) to the offending entity.",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "title"
+        ],
         "type": "object"
       }
     },
@@ -545,21 +545,21 @@
                       "oneOf": [
                         {
                           "items": {
-                            "$ref": "#/components/schemas/wireless_Country"
+                            "$ref": "#/components/schemas/Country"
                           },
                           "title": "Country",
                           "type": "array"
                         },
                         {
                           "items": {
-                            "$ref": "#/components/schemas/wireless_MCC"
+                            "$ref": "#/components/schemas/MCC"
                           },
                           "title": "MCC",
                           "type": "array"
                         },
                         {
                           "items": {
-                            "$ref": "#/components/schemas/wireless_PLMN"
+                            "$ref": "#/components/schemas/PLMN"
                           },
                           "title": "PLMN",
                           "type": "array"
@@ -666,7 +666,7 @@
                   "properties": {
                     "data": {
                       "items": {
-                        "$ref": "#/components/schemas/wireless_WirelessBlocklist"
+                        "$ref": "#/components/schemas/WirelessBlocklist"
                       },
                       "type": "array"
                     },
@@ -769,7 +769,7 @@
                   },
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_WirelessBlocklist"
+                      "$ref": "#/components/schemas/WirelessBlocklist"
                     }
                   },
                   "type": "object"
@@ -857,7 +857,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_WirelessBlocklist"
+                      "$ref": "#/components/schemas/WirelessBlocklist"
                     }
                   },
                   "type": "object"
@@ -931,7 +931,7 @@
                 "schema": {
                   "properties": {
                     "data": {
-                      "$ref": "#/components/schemas/wireless_WirelessBlocklist"
+                      "$ref": "#/components/schemas/WirelessBlocklist"
                     }
                   },
                   "type": "object"

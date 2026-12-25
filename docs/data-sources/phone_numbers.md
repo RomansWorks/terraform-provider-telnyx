@@ -17,25 +17,38 @@ Lists phone numbers, with optional filters. Each item has the attributes of `tel
 
 ### Optional
 
+- `filter_all_numbers` (String) This parameter has no effect. It does not include deleted or ported-out numbers. One of `false`, `true`.
 - `filter_billing_group_id` (String) Filter by the billing_group_id associated with phone numbers. To filter to only phone numbers that have no billing group associated them, set the value of this filter to the string 'null'.
+- `filter_bundle_id` (String) Filter by the bundle the phone number is assigned to.
 - `filter_connection_id` (String) Filter by connection_id.
 - `filter_country_iso_alpha2` (String) Filter by phone number country ISO alpha-2 code. Can be a single value or an array of values.
 - `filter_customer_reference` (String) Filter numbers via the customer_reference set.
 - `filter_emergency_address_id` (String) Filter by the emergency_address_id associated with phone numbers. To filter only phone numbers that have no emergency address associated with them, set the value of this filter to the string 'null'.
+- `filter_emergency_status` (String) Filter by emergency status using a scalar value (filter[emergency_status]) or nested equality (filter[emergency_status][eq]).
+- `filter_has_bundle` (String) If "true", return only numbers assigned to a bundle. If "false", only numbers without a bundle. One of `false`, `true`.
+- `filter_inbound_call_interception_enabled` (String) If "true", return only numbers with inbound call interception configured. If "false", only numbers without. One of `false`, `true`.
+- `filter_inbound_interception_app_id` (String) Filter by the ID of the inbound interception application.
+- `filter_inbound_interception_app_name` (String) Filter by the name of the inbound interception application.
+- `filter_mobile_voice_enabled` (String) If "true", return only numbers with mobile voice enabled. One of `false`, `true`.
+- `filter_no_connection_or_forward_only` (String) If "true", return only numbers with no connection set or a connection that only forwards. Cannot be used with connection filters. One of `false`, `true`.
 - `filter_number_type` (String) Filter phone numbers by phone number type. One of `local`, `mobile`, `national`, `shared_cost`, `toll_free`.
+- `filter_outbound_call_interception_enabled` (String) If "true", return only numbers with outbound call interception configured. If "false", only numbers without. One of `false`, `true`.
+- `filter_outbound_interception_app_id` (String) Filter by the ID of the outbound interception application.
+- `filter_outbound_interception_app_name` (String) Filter by the name of the outbound interception application.
 - `filter_phone_number` (String) Filter by phone number. Requires at least three digits. Non-numerical characters will result in no values being returned.
 - `filter_source` (String) Filter phone numbers by their source. Use 'ported' for numbers ported from other carriers, or 'purchased' for numbers bought directly from Telnyx. One of `ported`, `purchased`.
-- `filter_status` (String) Filter by phone number status. One of `active`, `deleted`, `emergency-only`, `port-failed`, `port-out-pending`, `port-pending`, `ported-out`, `purchase-failed`, `purchase-pending`.
+- `filter_status` (String) Filter by phone number status. One of `active`, `deleted`, `emergency-only`, `port-failed`, `port-out-pending`, `port-pending`, `ported-out`, `provision-pending`, `purchase-failed`, `purchase-pending`, `requirement-info-exception`, `requirement-info-pending`, `requirement-info-under-review`.
 - `filter_tag` (String) Filter by phone number tags.
+- `filter_toll_free` (String) If present, filter to numbers that are ("true") or are not ("false") toll-free. One of `false`, `true`.
 - `filter_voice_connection_name` (String) Filter by connection name.
 - `filter_voice_connection_name_contains` (String) Filter contains connection name. Requires at least three characters.
 - `filter_voice_connection_name_ends_with` (String) Filter ends with connection name. Requires at least three characters.
 - `filter_voice_connection_name_starts_with` (String) Filter starts with connection name. Requires at least three characters.
 - `filter_voice_usage_payment_method` (String) Filter by usage_payment_method. One of `channel`, `pay-per-minute`.
-- `filter_without_tags` (String) When set to 'true', filters for phone numbers that do not have any tags applied. All other values are ignored. One of `false`, `true`.
+- `filter_without_tags` (String) When true, returns numbers with no tags. When false, no tag filtering is applied. One of `false`, `true`.
 - `handle_messaging_profile_error` (String) One of `false`, `true`.
 - `max_items` (Number) Stop reading after this many items. By default every page is read.
-- `sort` (String) One of `connection_name`, `phone_number`, `purchased_at`, `usage_payment_method`.
+- `sort` (String) One of `-tags`, `connection_name`, `phone_number`, `purchased_at`, `tags`, `usage_payment_method`.
 
 ### Read-Only
 

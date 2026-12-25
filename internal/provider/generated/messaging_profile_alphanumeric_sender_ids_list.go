@@ -10,7 +10,7 @@ func MessagingProfileAlphanumericSenderIdsList() *engine.List {
 	return &engine.List{
 		TypeName:    "telnyx_messaging_profile_alphanumeric_sender_ids",
 		Description: "Lists the alphanumeric sender IDs registered on a messaging profile.",
-		Op:          &engine.Op{Method: "GET", Path: "/messaging/profiles/{id}/alphanumeric/sender/ids", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
+		Op:          &engine.Op{Method: "GET", Path: "/messaging_profiles/{id}/alphanumeric_sender_ids", Envelope: true, Paging: engine.PagingNumber, PageSize: 250},
 		Params: []*engine.Attr{
 			{Name: "messaging_profile_id", Kind: engine.KindString, Required: true, PathParams: []string{"id"}, Description: "The messaging profile id."},
 		},

@@ -44,6 +44,7 @@ resource "telnyx_mobile_phone_number" "main" {
 - `cnam_listing` (Attributes) Caller ID name (CNAM) listing settings. (see [below for nested schema](#nestedatt--cnam_listing))
 - `connection_id` (String) The ID of the connection associated with this number.
 - `customer_reference` (String) A customer reference string.
+- `hd_voice_enabled` (Boolean) Enable or disable HD voice for the phone number. The API does not return this value, so changes made outside Terraform are not detected.
 - `inbound` (Attributes) Settings for inbound calls. (see [below for nested schema](#nestedatt--inbound))
 - `inbound_call_screening` (String) The inbound call screening setting. One of `disabled`, `flag_calls`, `reject_calls`.
 - `noise_suppression` (Boolean) The API does not return this value, so changes made outside Terraform are not detected.

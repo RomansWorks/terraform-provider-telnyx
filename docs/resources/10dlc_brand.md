@@ -37,16 +37,20 @@ resource "telnyx_10dlc_brand" "acme" {
 
 ### Required
 
+- `city` (String) City name
 - `country` (String) ISO2 2 characters country code. Example: US - United States
 - `display_name` (String) Display or marketing name of the brand.
 - `email` (String) Valid email address of brand support contact.
 - `entity_type` (String) Entity type behind the brand. This is the form of business establishment. One of `GOVERNMENT`, `NON_PROFIT`, `PRIVATE_PROFIT`, `PUBLIC_PROFIT`, `SOLE_PROPRIETOR`.
+- `phone` (String) Valid phone number in e.164 international format.
+- `postal_code` (String) Postal codes. Use 5 digit zipcode for United States
+- `state` (String) State. Must be 2 letters code for United States.
+- `street` (String) Street number and name.
 - `vertical` (String) Vertical or industry segment of the brand. One of `AGRICULTURE`, `COMMUNICATION`, `CONSTRUCTION`, `EDUCATION`, `ENERGY`, `ENTERTAINMENT`, `FINANCIAL`, `GAMBLING`, `GOVERNMENT`, `HEALTHCARE`, `HOSPITALITY`, `HUMAN_RESOURCES`, `INSURANCE`, `LEGAL`, `MANUFACTURING`, `NGO`, `POLITICAL`, `POSTAL`, `PROFESSIONAL`, `REAL_ESTATE`, `RETAIL`, `TECHNOLOGY`, `TRANSPORTATION`.
 
 ### Optional
 
 - `business_contact_email` (String) Business contact email. Required if `entityType` is `PUBLIC_PROFIT`.
-- `city` (String) City name
 - `company_name` (String) (Required for Non-profit/private/public) Legal company name.
 - `ein` (String) (Required for Non-profit) Government assigned corporate tax ID. EIN is 9-digits in U.S.
 - `first_name` (String) First name of business contact.
@@ -55,12 +59,8 @@ resource "telnyx_10dlc_brand" "acme" {
 - `last_name` (String) Last name of business contact.
 - `mobile_phone` (String) Mobile phone number of a sole proprietor brand in E.164 format. It receives the SMS one-time password that verifies the brand.
 - `mock` (Boolean) Create a mock brand for testing. Mock brands are not sent to the registry and cannot be changed into real brands.
-- `phone` (String) Valid phone number in e.164 international format.
-- `postal_code` (String) Postal codes. Use 5 digit zipcode for United States
-- `state` (String) State. Must be 2 letters code for United States.
 - `stock_exchange` (String) (Required for public company) stock exchange. One of `AMEX`, `AMX`, `ASX`, `B3`, `BME`, `BSE`, `FRA`, `ICEX`, `JPX`, `JSE`, `KRX`, `LON`, `NASDAQ`, `NONE`, `NSE`, `NYSE`, `OMX`, `SEHK`, `SSE`, `STO`, `SWX`, `SZSE`, `TSX`, `TWSE`, `VSE`.
 - `stock_symbol` (String) (Required for public company) stock symbol.
-- `street` (String) Street number and name.
 - `webhook_failover_url` (String) Failover webhook to which brand status updates are sent.
 - `webhook_url` (String) Webhook to which brand status updates are sent.
 - `website` (String) Brand website URL.

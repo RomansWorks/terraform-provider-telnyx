@@ -51,7 +51,7 @@ resource "telnyx_dynamic_emergency_address" "example" {
 - `created_at` (String) ISO 8601 formatted date of when the resource was created
 - `id` (String) The object's id.
 - `record_type` (String) Identifies the type of the resource.
-- `sip_geolocation_id` (String) Unique location reference string to be used in SIP INVITE from / p-asserted headers.
+- `sip_geolocation_id` (String) Unique location reference for the dynamic emergency address. Include this value in the `Geolocation` header of the SIP INVITE.
 - `status` (String) Status of dynamic emergency address
 - `updated_at` (String) ISO 8601 formatted date of when the resource was last updated
 

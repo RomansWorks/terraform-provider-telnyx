@@ -22,6 +22,7 @@ The external vetting records of a 10DLC brand, with each provider's vetting clas
 ### Optional
 
 - `max_items` (Number) Stop reading after this many items. By default every page is read.
+- `vetting_status` (List of String)
 
 ### Read-Only
 
@@ -34,8 +35,11 @@ Read-Only:
 
 - `create_date` (String) Vetting submission date. This is the date when the vetting request is generated in ISO 8601 format.
 - `evp_id` (String) External vetting provider ID for the brand.
+- `expiration_date` (String) Date the vet actually expired, in ISO 8601 format. Null while the record is active, and can also be null on some expired records.
+- `valid_until` (String) Expiry date assigned to the vet by the vetting provider, in ISO 8601 format. This may differ from the date the vet actually expired (see expirationDate).
 - `vetted_date` (String) Vetting effective date. This is the date when vetting was completed, or the starting effective date in ISO 8601 format. If this date is missing, then the vetting was not complete or not valid.
 - `vetting_class` (String) Identifies the vetting classification.
 - `vetting_id` (String) Unique ID that identifies a vetting transaction performed by a vetting provider. This ID is provided by the vetting provider at time of vetting.
 - `vetting_score` (Number) Vetting score ranging from 0-100.
+- `vetting_status` (String) Status of the vetting record.
 - `vetting_token` (String, Sensitive) Required by some providers for vetting record confirmation.

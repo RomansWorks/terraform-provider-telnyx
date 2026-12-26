@@ -264,6 +264,34 @@ func TestJSONKeepsConfigWhenServerAddsKeys(t *testing.T) {
 	}
 }
 
+// Objects inside arrays can get server defaults too, such as the nodes of an
+// assistant's conversation_flow.
+func TestJSONKeepsConfigWhenServerAddsKeysInArrays(t *testing.T) {
+	a := &Attr{Kind: KindJSON}
+	prior := str(`{"nodes": [{"id": "a", "ids": []}, {"id": "b"}]}`)
+	for name, c := range map[string]struct {
+		api   string
+		drift bool
+	}{
+		"added keys":      {`{"nodes": [{"id": "a", "ids": [], "model": null}, {"id": "b", "tools": []}]}`, false},
+		"changed value":   {`{"nodes": [{"id": "a", "ids": []}, {"id": "c"}]}`, true},
+		"removed key":     {`{"nodes": [{"id": "a"}, {"id": "b"}]}`, true},
+		"added element":   {`{"nodes": [{"id": "a", "ids": []}, {"id": "b"}, {"id": "c"}]}`, true},
+		"removed element": {`{"nodes": [{"id": "a", "ids": []}]}`, true},
+		"reordered":       {`{"nodes": [{"id": "b"}, {"id": "a", "ids": []}]}`, true},
+		"filled array":    {`{"nodes": [{"id": "a", "ids": ["x"]}, {"id": "b"}]}`, true},
+		"not an array":    {`{"nodes": {"id": "a"}}`, true},
+	} {
+		v, err := fromJSON(a, decode(t, c.api), prior, modeRead)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if drift := !v.Equal(prior); drift != c.drift {
+			t.Errorf("%s: drift = %v, want %v", name, drift, c.drift)
+		}
+	}
+}
+
 // A nullable field is sent as null when unset, and with its value when set.
 func TestObjectToJSONNullable(t *testing.T) {
 	attrs := []*Attr{

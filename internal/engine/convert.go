@@ -10,6 +10,7 @@ import (
 	"math/big"
 	"net/url"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -359,7 +360,8 @@ func JSONEqual(a, b string) bool {
 
 // jsonSubset reports whether every key of the JSON document sub is present
 // in doc with an equal value, comparing nested objects the same way. Arrays
-// and scalars must be equal.
+// must have the same length, and their elements are compared in order the
+// same way. Scalars must be equal.
 func jsonSubset(sub, doc string) bool {
 	var a, b any
 	da := json.NewDecoder(bytes.NewReader([]byte(sub)))
@@ -373,6 +375,10 @@ func jsonSubset(sub, doc string) bool {
 }
 
 func subset(a, b any) bool {
+	if as, ok := a.([]any); ok {
+		bs, ok := b.([]any)
+		return ok && slices.EqualFunc(as, bs, subset)
+	}
 	am, ok := a.(map[string]any)
 	if !ok {
 		return reflect.DeepEqual(a, b)
